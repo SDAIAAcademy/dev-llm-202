@@ -34,3 +34,6 @@ __pycache__/
 .DS_Store
 Thumbs.db
 /*.log
+
+# What the labs save for later labs and lab notes
+labs/artifacts/

@@ -1,0 +1,50 @@
+{"qid": "Q-01", "lang": "en", "variety": "en", "text": "Someone dumped old furniture on the pavement in District 3.", "relevant": ["R-1101", "R-1102", "R-1103"]}
+{"qid": "Q-02", "lang": "en", "variety": "en", "text": "Traffic signal TS-6039 is stuck on red in District 11 since Friday.", "relevant": ["R-1088", "R-1089", "R-1090"]}
+{"qid": "Q-03", "lang": "en", "variety": "en", "text": "The restaurant in District 2 is dirty and the kitchen staff wear no gloves.", "relevant": ["R-0652", "R-0653"]}
+{"qid": "Q-04", "lang": "en", "variety": "en", "text": "Street light LP-4806 is not working on Street 339 for three days.", "relevant": ["R-0556", "R-0557", "R-0558", "R-0559", "R-0560"]}
+{"qid": "Q-05", "lang": "en", "variety": "en", "text": "The stop sign has fallen down near School 29 in District 5.", "relevant": ["R-0876", "R-0877", "R-0878", "R-0879", "R-0880", "R-0881", "R-0882"]}
+{"qid": "Q-06", "lang": "en", "variety": "en", "text": "The sprinklers in the garden are broken and water is wasted on Street 265 in District 2 since yesterday.", "relevant": ["R-1776", "R-1777", "R-1778", "R-1779", "R-1780"]}
+{"qid": "Q-07", "lang": "en", "variety": "en", "text": "Rain water is pooling and the street is flooded near School 9 in District 8 for three days.", "relevant": ["R-1113", "R-1114"]}
+{"qid": "Q-08", "lang": "en", "variety": "en", "text": "The pavement tiles are broken near Mosque 4 in District 5, people trip on them.", "relevant": ["R-1029", "R-1030"]}
+{"qid": "Q-09", "lang": "en", "variety": "en", "text": "Rain water is pooling and the street is flooded near Health Centre 1 in District 8 this morning.", "relevant": ["R-0546", "R-0547", "R-0548"]}
+{"qid": "Q-10", "lang": "en", "variety": "en", "text": "Street light LP-3259 is not working near Health Centre 14 in District 9 this morning.", "relevant": ["R-0889", "R-0890", "R-0891", "R-0892", "R-0893"]}
+{"qid": "Q-11", "lang": "en", "variety": "en", "text": "The pedestrian crossing paint has faded on Street 215 in District 5, drivers do not stop.", "relevant": ["R-0279", "R-0280", "R-0281", "R-0282"]}
+{"qid": "Q-12", "lang": "en", "variety": "en", "text": "Building debris and rubble left on the street after construction in District 2 since yesterday.", "relevant": ["R-0243", "R-0244", "R-0245", "R-0246", "R-0247", "R-0248", "R-0249"]}
+{"qid": "Q-13", "lang": "en", "variety": "en", "text": "There is a deep pothole on Street 165 in District 8, it has been there since Friday.", "relevant": ["R-1518", "R-1519", "R-1520", "R-1521", "R-1522", "R-1523"]}
+{"qid": "Q-14", "lang": "en", "variety": "en", "text": "Manhole cover MH-6878 is missing on the road in District 4, it is dangerous.", "relevant": ["R-1017", "R-1018", "R-1019"]}
+{"qid": "Q-15", "lang": "en", "variety": "en", "text": "Manhole cover MH-6972 is missing on the road near School 5 in District 2, it is dangerous.", "relevant": ["R-0469", "R-0470", "R-0471", "R-0472", "R-0473"]}
+{"qid": "Q-16", "lang": "en", "variety": "en", "text": "The pavement tiles are broken near Market 8 in District 5, people trip on them.", "relevant": ["R-0327", "R-0328", "R-0329", "R-0330"]}
+{"qid": "Q-17", "lang": "en", "variety": "en", "text": "Building debris and rubble left on the street after construction in District 9 for two weeks.", "relevant": ["R-0019", "R-0020", "R-0021"]}
+{"qid": "Q-18", "lang": "en", "variety": "en", "text": "The drain is blocked near Market 27 in District 6 and water does not go down.", "relevant": ["R-1310", "R-1311", "R-1312"]}
+{"qid": "Q-19", "lang": "en", "variety": "en", "text": "The waste container WC-9300 is overflowing on Street 441 in District 6 since last week.", "relevant": ["R-0003", "R-0004"]}
+{"qid": "Q-20", "lang": "en", "variety": "en", "text": "Manhole cover MH-8908 is missing on the road on Street 780 in District 9, it is dangerous.", "relevant": ["R-1355", "R-1356", "R-1357", "R-1358", "R-1359", "R-1360"]}
+{"qid": "Q-21", "lang": "en", "variety": "en", "text": "The lights are off near School 30 in District 1, the street is dark at night.", "relevant": ["R-0425", "R-0426"]}
+{"qid": "Q-22", "lang": "en", "variety": "en", "text": "Street light LP-0561 is not working near Health Centre 1 in District 1 for two weeks.", "relevant": ["R-0691", "R-0692", "R-0693", "R-0694", "R-0695", "R-0696"]}
+{"qid": "Q-23", "lang": "en", "variety": "en", "text": "Traffic signal TS-4371 is stuck on red in District 6 for three days.", "relevant": ["R-0627", "R-0628", "R-0629", "R-0630"]}
+{"qid": "Q-24", "lang": "en", "variety": "en", "text": "The pedestrian crossing paint has faded near Park 19 in District 4, drivers do not stop.", "relevant": ["R-1583", "R-1584", "R-1585", "R-1586", "R-1587"]}
+{"qid": "Q-25", "lang": "en", "variety": "en", "text": "The sprinklers in the garden are broken and water is wasted in District 2 for three days.", "relevant": ["R-0169", "R-0170", "R-0171"]}
+{"qid": "Q-26", "lang": "ar", "variety": "gulf", "text": "ريحة الحاويات مو طبيعية في حي 6 من أمس.", "relevant": ["R-0730", "R-0731"]}
+{"qid": "Q-27", "lang": "ar", "variety": "msa", "text": "رشاشات الري في الحديقة معطلة والماء يهدر قرب المدرسة 25 في الحي 1 منذ يوم الجمعة.", "relevant": ["R-0005", "R-0006", "R-0007", "R-0008", "R-0009"]}
+{"qid": "Q-28", "lang": "ar", "variety": "msa", "text": "جدار مبنى قديم مائل وقد يسقط في الحي 5.", "relevant": ["R-0677", "R-0678"]}
+{"qid": "Q-29", "lang": "ar", "variety": "gulf", "text": "الزبالة ما انشالت في شارع 333 حي 4 الصبح.", "relevant": ["R-1249", "R-1250", "R-1251", "R-1252"]}
+{"qid": "Q-30", "lang": "ar", "variety": "gulf", "text": "الزبالة ما انشالت في شارع 502 حي 7 من يوم الجمعة.", "relevant": ["R-0957", "R-0958", "R-0959"]}
+{"qid": "Q-31", "lang": "ar", "variety": "msa", "text": "سقطت لوحة قف قرب الحديقة 2 في الحي 6.", "relevant": ["R-1821", "R-1822", "R-1823"]}
+{"qid": "Q-32", "lang": "ar", "variety": "msa", "text": "إشارة المرور TS-1288 عالقة على الأحمر قرب المركز الصحي 28 في الحي 1 صباح اليوم.", "relevant": ["R-1846", "R-1847"]}
+{"qid": "Q-33", "lang": "ar", "variety": "msa", "text": "تتجمع مياه الأمطار والشارع غارق قرب الحديقة 3 في الحي 3 منذ أمس.", "relevant": ["R-0147", "R-0148"]}
+{"qid": "Q-34", "lang": "ar", "variety": "gulf", "text": "مخلفات بناء مرمية بالشارع بعد الشغل عند حديقة 12 في حي 10 من يوم الجمعة.", "relevant": ["R-0813", "R-0814"]}
+{"qid": "Q-35", "lang": "ar", "variety": "msa", "text": "الإنارة مطفأة في الحي 12 والشارع مظلم ليلا.", "relevant": ["R-1603", "R-1604", "R-1605"]}
+{"qid": "Q-36", "lang": "ar", "variety": "gulf", "text": "فيه حفرة كبيرة في شارع 335 من يوم الجمعة والسيارات تتضرر.", "relevant": ["R-1850", "R-1851", "R-1852"]}
+{"qid": "Q-37", "lang": "ar", "variety": "msa", "text": "الإنارة مطفأة قرب المركز الصحي 10 في الحي 4 والشارع مظلم ليلا.", "relevant": ["R-1155", "R-1156", "R-1157", "R-1158"]}
+{"qid": "Q-38", "lang": "ar", "variety": "gulf", "text": "فيه حفرة كبيرة في شارع 823 حي 6 من أمس والسيارات تتضرر.", "relevant": ["R-1180", "R-1181", "R-1182", "R-1183", "R-1184", "R-1185", "R-1186"]}
+{"qid": "Q-39", "lang": "ar", "variety": "msa", "text": "مصباح العمود LP-3738 يومض باستمرار في شارع 285 في الحي 6.", "relevant": ["R-1253", "R-1254", "R-1255", "R-1256"]}
+{"qid": "Q-40", "lang": "ar", "variety": "gulf", "text": "البالوعة مسدودة في شارع 677 حي 4 والموية ما تنزل.", "relevant": ["R-0388", "R-0389", "R-0390", "R-0391"]}
+{"qid": "Q-41", "lang": "ar", "variety": "msa", "text": "أعمدة الإنارة تبقى مضاءة في النهار في الحي 9 منذ أمس.", "relevant": ["R-0913", "R-0914"]}
+{"qid": "Q-42", "lang": "ar", "variety": "gulf", "text": "البقالة عند مدرسة 29 في حي 5 تبيع أغراض منتهية من أسبوعين.", "relevant": ["R-0658", "R-0659"]}
+{"qid": "Q-43", "lang": "ar", "variety": "gulf", "text": "الشارع ظلام عند مدرسة 3 في حي 5، اللمبات كلها طافية.", "relevant": ["R-1306", "R-1307", "R-1308"]}
+{"qid": "Q-44", "lang": "ar", "variety": "msa", "text": "حفرة كبيرة في الشارع في شارع 698 تسبب خطرا على السيارات.", "relevant": ["R-1115", "R-1116", "R-1117", "R-1118", "R-1119", "R-1120"]}
+{"qid": "Q-45", "lang": "ar", "variety": "msa", "text": "مصباح العمود LP-7924 يومض باستمرار في الحي 10.", "relevant": ["R-1554", "R-1555", "R-1556", "R-1557", "R-1558", "R-1559"]}
+{"qid": "Q-46", "lang": "ar", "variety": "gulf", "text": "لوحة قف طايحة عند مدرسة 26 في حي 2.", "relevant": ["R-1565", "R-1566"]}
+{"qid": "Q-47", "lang": "ar", "variety": "msa", "text": "إشارة المرور TS-8130 عالقة على الأحمر في شارع 549 منذ ثلاثة أيام.", "relevant": ["R-1894", "R-1895", "R-1896", "R-1897", "R-1898"]}
+{"qid": "Q-48", "lang": "ar", "variety": "msa", "text": "فتحة تصريف المياه مسدودة في الحي 11.", "relevant": ["R-1708", "R-1709"]}
+{"qid": "Q-49", "lang": "ar", "variety": "gulf", "text": "البالوعة مسدودة في حي 10 والموية ما تنزل.", "relevant": ["R-0765", "R-0766"]}
+{"qid": "Q-50", "lang": "ar", "variety": "msa", "text": "إشارة المرور TS-9964 عالقة على الأحمر في شارع 745 منذ أسبوعين.", "relevant": ["R-0492", "R-0493"]}

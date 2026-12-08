@@ -1,0 +1,12 @@
+{
+ "before": {
+  "vocab": 2256,
+  "tokens": 30896,
+  "texts": 1179
+ },
+ "after": {
+  "vocab": 1092,
+  "tokens": 21660,
+  "texts": 1179
+ }
+}

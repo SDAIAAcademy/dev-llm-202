@@ -9,14 +9,15 @@
     "en": "Applied Natural Language Processing Engineering",
     "ar": "هندسة معالجة اللغات الطبيعية التطبيقية"
   },
-  "tagline": "REPLACE: one line under the title: what participants can do after the course",
+  "tagline": "Trace Arabic and English requests through tokenisers, embeddings and attention, then route them and extract their entities three ways, adapt an encoder in limited memory and ship a measured service",
   "description": "The Academy's Applied NLP course. Participants trace Arabic and English text through tokenisers, embeddings and attention, build semantic search, and solve routing and entity-extraction tasks three ways: a classical baseline, a prompted generative model and a fine-tuned encoder. They adapt a model with low-rank adapters in free notebook memory and ship a small service with a model card. The data is a stream of synthetic citizen requests to a municipality.",
   "track": "ai-engineering",
   "level": 200,
   "audience": "Practitioners. Software engineers, data engineers and data scientists who put language, document and voice features into products and services.",
   "prerequisites": [
     "FND-AIC-101 How Machine Learning Works",
-    "Trains a classifier in a notebook and reads precision, recall and F1"
+    "Trains a classifier in a notebook and reads precision, recall and F1",
+    "Setup: a laptop processor with uv, or Google Colab. Nothing downloads a model: the course ships its own small encoder. Run 00_setup_check before Day 1; see labs/README.md."
   ],
   "site": {
     "url": "https://sdaiaacademy.github.io/dev-llm-202/",
@@ -61,8 +62,8 @@
     }
   ],
   "case_study": {
-    "name": "REPLACE: the name of the fictional organisation every lab works on",
-    "summary": "REPLACE: two sentences on the case study and its synthetic data"
+    "name": "The municipality's request intake (fictional, unnamed city)",
+    "summary": "A city municipality receives free-text requests from citizens in English, Modern Standard Arabic and Gulf dialect, and must route each to one of eight departments and pull out where and what: district, street, landmark, asset code and date. Participants work on 2,000 synthetic requests from 687 incidents, 50 search queries and 50 parallel triples, all generated with a fixed seed; places are numbered codes, requesters are file codes and no person or place has a name."
   },
   "format": "intensive",
   "format_note": "Intensive: 3 teaching days and a capstone day, with guided pre-work and a tracked follow-up task",
@@ -78,63 +79,181 @@
     {
       "id": "day1",
       "kind": "day",
-      "title": "REPLACE: the theme of this unit, in a few words",
+      "title": "Representing text",
       "deck": "slides/day1.html",
+      "subtitle": "From characters to tokens, from tokens to vectors, from vectors to attention",
       "sessions": [
         {
-          "title": "REPLACE: the title of Session 1",
+          "title": "Subword tokenisers",
+          "summary": "How byte-pair encoding cuts text, and what that costs per language",
           "outcomes": [
-            "REPLACE: what a participant can do after this session; list in lo the course outcomes it serves"
+            "Explain how byte-pair encoding builds a vocabulary from merges",
+            "Count tokens per word for English and Arabic by hand and in code",
+            "Price the same request in three tokenisers"
           ],
-          "lo": [],
+          "lo": [
+            "LO1"
+          ],
+          "minutes": 60,
           "lab": {
             "id": "1.1",
-            "title": "REPLACE: what participants build in lab 1.1",
-            "summary": "REPLACE: one line on what participants build and take away; then list the steps of the lab in course.json, their minutes adding up to 25",
-            "minutes": 25,
-            "href": "D1_1.ipynb"
+            "title": "Compare token counts of three tokenisers on parallel text",
+            "minutes": 35,
+            "summary": "Count by hand without AI, then in code, the tokens three tokenisers give for 50 English, Modern Standard Arabic and Gulf-dialect requests that say the same thing, and price the difference.",
+            "href": "D1_1_tokenisers.ipynb",
+            "steps": [
+              {
+                "text": "Tokenise two words by hand from the merge list, AI off",
+                "minutes": 7
+              },
+              {
+                "text": "Count tokens for 50 parallel triples with three tokenisers",
+                "minutes": 8
+              },
+              {
+                "text": "Tokens per word by tokeniser and variety",
+                "minutes": 7
+              },
+              {
+                "text": "Turn the token gap into a cost ratio for 10,000 requests",
+                "minutes": 6
+              },
+              {
+                "text": "Find the words split worst and say why",
+                "minutes": 7
+              }
+            ],
+            "stretch": "Train a fourth tokeniser on Arabic only and place it in the table"
           }
         },
         {
-          "title": "REPLACE: the title of Session 2",
+          "title": "Arabic script, diacritics and normalisation",
+          "summary": "One word, many spellings: what to fold together before a model sees it",
           "outcomes": [
-            "REPLACE: what a participant can do after this session; list in lo the course outcomes it serves"
+            "Identify diacritics, tatweel, alef forms and Arabic-Indic digits in raw requests",
+            "Implement a normaliser step by step and test each step",
+            "Measure what normalising changes in vocabulary, tokens and duplicates"
           ],
-          "lo": [],
+          "lo": [
+            "LO1",
+            "LO2"
+          ],
+          "minutes": 60,
           "lab": {
             "id": "1.2",
-            "title": "REPLACE: what participants build in lab 1.2",
-            "summary": "REPLACE: one line on what participants build and take away; then list the steps of the lab in course.json, their minutes adding up to 25",
-            "minutes": 25,
-            "href": "D1_2.ipynb"
+            "title": "Normalise Arabic requests and measure the change",
+            "minutes": 35,
+            "summary": "Added lab. Find the spelling variants in 1,179 Arabic requests, write the normaliser one rule at a time, and measure vocabulary size, tokens and exact duplicates before and after.",
+            "href": "D1_2_normalise.ipynb",
+            "steps": [
+              {
+                "text": "Count the spellings of five frequent words",
+                "minutes": 6
+              },
+              {
+                "text": "Remove diacritics and tatweel; test",
+                "minutes": 7
+              },
+              {
+                "text": "Fold alef, ta marbuta and alef maqsura; map the digits",
+                "minutes": 8
+              },
+              {
+                "text": "Vocabulary and tokens before and after",
+                "minutes": 7
+              },
+              {
+                "text": "Duplicates found, and two merges that lose meaning",
+                "minutes": 7
+              }
+            ],
+            "stretch": "List three Gulf-dialect words the normaliser leaves different from their Modern Standard forms"
           }
         },
         {
-          "title": "REPLACE: the title of Session 3",
+          "title": "Embeddings, vector indexes and semantic search",
+          "summary": "Requests as vectors, an index to search them, and recall at ten to score it",
           "outcomes": [
-            "REPLACE: what a participant can do after this session; list in lo the course outcomes it serves"
+            "Embed requests with a count-based model and with the course encoder",
+            "Search a vector index for the nearest requests",
+            "Measure recall at ten per model and per language"
           ],
-          "lo": [],
+          "lo": [
+            "LO2"
+          ],
+          "minutes": 60,
           "lab": {
             "id": "1.3",
-            "title": "REPLACE: what participants build in lab 1.3",
-            "summary": "REPLACE: one line on what participants build and take away; then list the steps of the lab in course.json, their minutes adding up to 25",
-            "minutes": 25,
-            "href": "D1_3.ipynb"
+            "title": "Build and score semantic search over 2,000 requests",
+            "minutes": 35,
+            "summary": "Embed the 2,000 requests with two models, index them with FAISS, run 50 labelled queries and report recall at ten per model and per language, then read three misses.",
+            "href": "D1_3_semantic_search.ipynb",
+            "steps": [
+              {
+                "text": "Model A: TF-IDF reduced to 128 dimensions",
+                "minutes": 6
+              },
+              {
+                "text": "Model B: the course encoder, mean-pooled",
+                "minutes": 6
+              },
+              {
+                "text": "Index both with FAISS and search",
+                "minutes": 6
+              },
+              {
+                "text": "Recall at ten per model and language",
+                "minutes": 10
+              },
+              {
+                "text": "Read three misses and name the cause",
+                "minutes": 7
+              }
+            ],
+            "stretch": "Swap the exact index for an approximate one and measure what recall it loses"
           }
         },
         {
-          "title": "REPLACE: the title of Session 4",
+          "title": "Attention and positions",
+          "summary": "Inside one encoder layer: queries, keys, values and where word order comes from",
           "outcomes": [
-            "REPLACE: what a participant can do after this session; list in lo the course outcomes it serves"
+            "Compute one attention head by hand and check it against the model",
+            "Explain what position embeddings add to token embeddings",
+            "Follow a sentence from tokens to a predicted department"
           ],
-          "lo": [],
+          "lo": [
+            "LO1"
+          ],
+          "minutes": 60,
           "lab": {
             "id": "1.4",
-            "title": "REPLACE: what participants build in lab 1.4",
-            "summary": "REPLACE: one line on what participants build and take away; then list the steps of the lab in course.json, their minutes adding up to 25",
-            "minutes": 25,
-            "href": "D1_4.ipynb"
+            "title": "Trace a sentence through the small encoder",
+            "minutes": 35,
+            "summary": "Added lab. Follow one Arabic and one English request through the course encoder: ids, embeddings plus positions, one attention head computed by hand and checked, the pooled vector and a linear head's department.",
+            "href": "D1_4_attention_trace.ipynb",
+            "steps": [
+              {
+                "text": "Tokens, ids and embedding rows for two requests",
+                "minutes": 6
+              },
+              {
+                "text": "Add positions and check the model's first step",
+                "minutes": 6
+              },
+              {
+                "text": "One attention head by hand, checked against the model",
+                "minutes": 10
+              },
+              {
+                "text": "Which tokens each token attends to",
+                "minutes": 6
+              },
+              {
+                "text": "From the pooled vector to a department",
+                "minutes": 7
+              }
+            ],
+            "stretch": "Shuffle the word order and see which numbers change"
           }
         }
       ]
@@ -142,63 +261,183 @@
     {
       "id": "day2",
       "kind": "day",
-      "title": "REPLACE: the theme of this unit, in a few words",
+      "title": "Models that decide",
       "deck": "slides/day2.html",
+      "subtitle": "Checkpoints, baselines, a prompted model and a fine-tuned encoder on one routing task",
       "sessions": [
         {
-          "title": "REPLACE: the title of Session 1",
+          "title": "Encoders, decoders and pretrained checkpoints",
+          "summary": "What a checkpoint holds, what its card promises, and which kind of model suits a decision",
           "outcomes": [
-            "REPLACE: what a participant can do after this session; list in lo the course outcomes it serves"
+            "Distinguish encoder, decoder and encoder-decoder models by their attention masks",
+            "Count a checkpoint's parameters and memory by number format",
+            "Read a model card for its data, limits and licence"
           ],
-          "lo": [],
+          "lo": [
+            "LO1",
+            "LO5",
+            "LO6"
+          ],
+          "minutes": 60,
           "lab": {
             "id": "2.1",
-            "title": "REPLACE: what participants build in lab 2.1",
-            "summary": "REPLACE: one line on what participants build and take away; then list the steps of the lab in course.json, their minutes adding up to 25",
-            "minutes": 25,
-            "href": "D2_1.ipynb"
+            "title": "Read a checkpoint and its model card",
+            "minutes": 35,
+            "summary": "Added lab. Open the course encoder: count its parameters layer by layer, price its memory in four number formats, let it fill a masked token, compare full and causal attention masks, and check its card.",
+            "href": "D2_1_checkpoint.ipynb",
+            "steps": [
+              {
+                "text": "Config and parameters by layer, by hand and in code",
+                "minutes": 8
+              },
+              {
+                "text": "Memory in float32, float16, int8 and 4-bit",
+                "minutes": 6
+              },
+              {
+                "text": "Fill a masked token in both languages",
+                "minutes": 6
+              },
+              {
+                "text": "Full against causal attention mask",
+                "minutes": 8
+              },
+              {
+                "text": "Three limits from the card, checked on data",
+                "minutes": 7
+              }
+            ],
+            "stretch": "Find which of the card's limits your later labs will hit first"
           }
         },
         {
-          "title": "REPLACE: the title of Session 2",
+          "title": "Baselines first, and the heads on top",
+          "summary": "Cheap baselines set the bar; a classification head and a token-classification head turn vectors into decisions",
           "outcomes": [
-            "REPLACE: what a participant can do after this session; list in lo the course outcomes it serves"
+            "Build a majority, a keyword and a TF-IDF baseline for routing",
+            "Distinguish a sequence-classification head from a token-classification head",
+            "Report macro F1 per class and per language"
           ],
-          "lo": [],
+          "lo": [
+            "LO3",
+            "LO4"
+          ],
+          "minutes": 60,
           "lab": {
             "id": "2.2",
-            "title": "REPLACE: what participants build in lab 2.2",
-            "summary": "REPLACE: one line on what participants build and take away; then list the steps of the lab in course.json, their minutes adding up to 25",
-            "minutes": 25,
-            "href": "D2_2.ipynb"
+            "title": "Baselines before any model",
+            "minutes": 35,
+            "summary": "Added lab. Route the test requests with a majority rule, keyword rules and TF-IDF with logistic regression on words and on character n-grams, and report per-class and per-language F1.",
+            "href": "D2_2_baselines.ipynb",
+            "steps": [
+              {
+                "text": "Majority class and its F1",
+                "minutes": 5
+              },
+              {
+                "text": "Keyword rules in two languages",
+                "minutes": 8
+              },
+              {
+                "text": "TF-IDF on words and on character n-grams",
+                "minutes": 9
+              },
+              {
+                "text": "Per-class and per-language F1",
+                "minutes": 7
+              },
+              {
+                "text": "Read the confusion matrix",
+                "minutes": 6
+              }
+            ],
+            "stretch": "Find training requests whose label disagrees with their text"
           }
         },
         {
-          "title": "REPLACE: the title of Session 3",
+          "title": "A prompted model as a zero-shot classifier",
+          "summary": "Routing with a prompt and no training, scored with precision, recall and F1",
           "outcomes": [
-            "REPLACE: what a participant can do after this session; list in lo the course outcomes it serves"
+            "Write a routing prompt with department descriptions and a closed label set",
+            "Parse and validate a generative model's answer into one label",
+            "Compute precision, recall and F1 per class, and macro against micro"
           ],
-          "lo": [],
+          "lo": [
+            "LO3"
+          ],
+          "minutes": 60,
           "lab": {
             "id": "2.3",
-            "title": "REPLACE: what participants build in lab 2.3",
-            "summary": "REPLACE: one line on what participants build and take away; then list the steps of the lab in course.json, their minutes adding up to 25",
-            "minutes": 25,
-            "href": "D2_3.ipynb"
+            "title": "A prompted model as a zero-shot router",
+            "minutes": 35,
+            "summary": "Added lab. Mask identifiers, route test requests with a free hosted model through a cached client, parse each answer into one of eight labels, and compute precision, recall and F1 by hand and with a library.",
+            "href": "D2_3_zero_shot.ipynb",
+            "steps": [
+              {
+                "text": "Mask phone and file numbers before anything leaves",
+                "minutes": 6
+              },
+              {
+                "text": "A routing prompt with a closed label set",
+                "minutes": 7
+              },
+              {
+                "text": "Run it, parse and validate the answers",
+                "minutes": 8
+              },
+              {
+                "text": "Precision, recall and F1 by hand for one class",
+                "minutes": 7
+              },
+              {
+                "text": "Macro and micro F1, tokens and latency",
+                "minutes": 7
+              }
+            ],
+            "stretch": "Add two examples to the prompt and measure the change and the extra tokens"
           }
         },
         {
-          "title": "REPLACE: the title of Session 4",
+          "title": "Labels, splits and leakage; fine-tuning an encoder",
+          "summary": "A split that leaks flatters every model; fine-tune the encoder on an honest one",
           "outcomes": [
-            "REPLACE: what a participant can do after this session; list in lo the course outcomes it serves"
+            "Detect leakage from resubmitted requests across a random split",
+            "Fine-tune the course encoder for routing on a split by citizen file",
+            "Compare three routers on per-class F1, latency and cost in one table"
           ],
-          "lo": [],
+          "lo": [
+            "LO3"
+          ],
+          "minutes": 60,
           "lab": {
             "id": "2.4",
-            "title": "REPLACE: what participants build in lab 2.4",
-            "summary": "REPLACE: one line on what participants build and take away; then list the steps of the lab in course.json, their minutes adding up to 25",
-            "minutes": 25,
-            "href": "D2_4.ipynb"
+            "title": "Route requests three ways and compare",
+            "minutes": 35,
+            "summary": "Measure the leak of a random split, fine-tune the course encoder on the split by citizen file, and put the baseline, the prompted model and the fine-tuned encoder in one table of per-class F1, latency and cost.",
+            "href": "D2_4_three_ways.ipynb",
+            "steps": [
+              {
+                "text": "Random against group split: measure the leak",
+                "minutes": 7
+              },
+              {
+                "text": "Fine-tune the encoder on the group split",
+                "minutes": 10
+              },
+              {
+                "text": "Score all three on the same test set",
+                "minutes": 6
+              },
+              {
+                "text": "Latency per request and cost per 1,000",
+                "minutes": 6
+              },
+              {
+                "text": "One table and a recommendation",
+                "minutes": 6
+              }
+            ],
+            "stretch": "Find the class where the three routers disagree most and read five of its requests"
           }
         }
       ]
@@ -206,63 +445,180 @@
     {
       "id": "day3",
       "kind": "day",
-      "title": "REPLACE: the theme of this unit, in a few words",
+      "title": "Adapting and shipping",
       "deck": "slides/day3.html",
+      "subtitle": "Entities, adapters in limited memory, and a service measured on a processor",
       "sessions": [
         {
-          "title": "REPLACE: the title of Session 1",
+          "title": "Token classification for entities",
+          "summary": "Labels on every token, scored on whole entities",
           "outcomes": [
-            "REPLACE: what a participant can do after this session; list in lo the course outcomes it serves"
+            "Mask personal identifiers before any training",
+            "Align word-level entity labels to subword tokens",
+            "Score extraction at entity level and list its errors"
           ],
-          "lo": [],
+          "lo": [
+            "LO4"
+          ],
+          "minutes": 60,
           "lab": {
             "id": "3.1",
-            "title": "REPLACE: what participants build in lab 3.1",
-            "summary": "REPLACE: one line on what participants build and take away; then list the steps of the lab in course.json, their minutes adding up to 25",
-            "minutes": 25,
-            "href": "D3_1.ipynb"
+            "title": "Train an entity extractor and inspect errors",
+            "minutes": 35,
+            "summary": "Mask identifiers, convert entity spans to BIO labels on subwords, fine-tune a token-classification head on the course encoder, and report entity-level F1 by type and language with an error list.",
+            "href": "D3_1_entities.ipynb",
+            "steps": [
+              {
+                "text": "Mask identifiers and prove none remain",
+                "minutes": 6
+              },
+              {
+                "text": "Spans to word labels to subword labels",
+                "minutes": 8
+              },
+              {
+                "text": "Fine-tune the token-classification head",
+                "minutes": 8
+              },
+              {
+                "text": "Entity-level F1 by type and language",
+                "minutes": 6
+              },
+              {
+                "text": "An error list: missed, extra, wrong boundary, wrong type",
+                "minutes": 7
+              }
+            ],
+            "stretch": "Add a rule for asset codes and compare it with the model on that type"
           }
         },
         {
-          "title": "REPLACE: the title of Session 2",
+          "title": "Low-rank adapters",
+          "summary": "Freeze the model, train two thin matrices, and count what that saves",
           "outcomes": [
-            "REPLACE: what a participant can do after this session; list in lo the course outcomes it serves"
+            "Implement a low-rank adapter around a frozen linear layer",
+            "Count trainable parameters and training memory",
+            "Compare an adapter run with full fine-tuning on the same split"
           ],
-          "lo": [],
+          "lo": [
+            "LO5"
+          ],
+          "minutes": 60,
           "lab": {
             "id": "3.2",
-            "title": "REPLACE: what participants build in lab 3.2",
-            "summary": "REPLACE: one line on what participants build and take away; then list the steps of the lab in course.json, their minutes adding up to 25",
-            "minutes": 25,
-            "href": "D3_2.ipynb"
+            "title": "Adapt a model with low-rank adapters",
+            "minutes": 35,
+            "summary": "Write a low-rank adapter layer, wrap the encoder's attention projections, train the router with it and with full fine-tuning, and compare trainable parameters, training memory and F1.",
+            "href": "D3_2_lora.ipynb",
+            "steps": [
+              {
+                "text": "A low-rank adapter layer and its test",
+                "minutes": 8
+              },
+              {
+                "text": "Wrap the query and value projections; freeze the rest",
+                "minutes": 6
+              },
+              {
+                "text": "Train with the adapter",
+                "minutes": 7
+              },
+              {
+                "text": "Full fine-tuning on the same split",
+                "minutes": 6
+              },
+              {
+                "text": "Memory and scores in one table",
+                "minutes": 8
+              }
+            ],
+            "stretch": "Try ranks 2, 8 and 32 and plot F1 against trainable parameters"
           }
         },
         {
-          "title": "REPLACE: the title of Session 3",
+          "title": "Quantised low-rank adapters",
+          "summary": "Store the frozen weights in four bits and train the adapter on top",
           "outcomes": [
-            "REPLACE: what a participant can do after this session; list in lo the course outcomes it serves"
+            "Quantise weights to four bits by blocks and measure the error",
+            "Train an adapter on a quantised frozen base",
+            "Choose the configuration that fits a memory budget"
           ],
-          "lo": [],
+          "lo": [
+            "LO5"
+          ],
+          "minutes": 60,
           "lab": {
             "id": "3.3",
-            "title": "REPLACE: what participants build in lab 3.3",
-            "summary": "REPLACE: one line on what participants build and take away; then list the steps of the lab in course.json, their minutes adding up to 25",
-            "minutes": 25,
-            "href": "D3_3.ipynb"
+            "title": "Fit training into a memory budget",
+            "minutes": 35,
+            "summary": "Added lab. Quantise the encoder's frozen weights to four bits by blocks, measure the rounding error, train an adapter on the quantised base, and pick the configuration that fits a stated memory budget.",
+            "href": "D3_3_qlora.ipynb",
+            "steps": [
+              {
+                "text": "Blockwise 4-bit quantisation by hand",
+                "minutes": 8
+              },
+              {
+                "text": "Rounding error by block size",
+                "minutes": 6
+              },
+              {
+                "text": "A frozen quantised layer with an adapter",
+                "minutes": 7
+              },
+              {
+                "text": "Train and score on the router task",
+                "minutes": 7
+              },
+              {
+                "text": "Which configuration fits the budget",
+                "minutes": 7
+              }
+            ],
+            "stretch": "Quantise the embeddings too and measure what the scores lose"
           }
         },
         {
-          "title": "REPLACE: the title of Session 4",
+          "title": "CPU latency and a demo",
+          "summary": "One function for routing and extraction, timed on a processor, served with a demo and documented in a card",
           "outcomes": [
-            "REPLACE: what a participant can do after this session; list in lo the course outcomes it serves"
+            "Measure median and 95th percentile latency on a processor",
+            "Serve routing and extraction behind a small web service with a demo page",
+            "Write a model card with results by class and language"
           ],
-          "lo": [],
+          "lo": [
+            "LO6"
+          ],
+          "minutes": 60,
           "lab": {
             "id": "3.4",
-            "title": "REPLACE: what participants build in lab 3.4",
-            "summary": "REPLACE: one line on what participants build and take away; then list the steps of the lab in course.json, their minutes adding up to 25",
-            "minutes": 25,
-            "href": "D3_4.ipynb"
+            "title": "Serve, time and document the service",
+            "minutes": 35,
+            "summary": "Added lab, and the capstone's start. Join the supplied router and extractor in one function, time it against a processor latency target, serve it with a demo page, and write a model card with results by class and language.",
+            "href": "D3_4_service.ipynb",
+            "steps": [
+              {
+                "text": "One predict function: route and extract",
+                "minutes": 6
+              },
+              {
+                "text": "Median and 95th percentile latency against the target",
+                "minutes": 7
+              },
+              {
+                "text": "A small web service with a demo page",
+                "minutes": 8
+              },
+              {
+                "text": "A smoke test through the service",
+                "minutes": 5
+              },
+              {
+                "text": "The model card: results by class and language",
+                "minutes": 9
+              }
+            ],
+            "stretch": "Batch requests and measure throughput against latency"
           }
         }
       ]
@@ -270,37 +626,38 @@
     {
       "id": "capstone",
       "kind": "capstone",
-      "title": "Capstone project presentations",
+      "title": "Capstone: a routing and extraction service and its defence",
       "deck": "slides/capstone.html",
-      "subtitle": "REPLACE: the catalog gives 10 minutes for each presentation and nothing about questions; decide whether the questions are inside those minutes, set capstone.talk_minutes and capstone.qa_minutes in course.json and the timers of the now-presenting slide, and remove this line"
+      "subtitle": "Ten-minute defences: six minutes of talk, four of questions on a held-out slice"
     }
   ],
   "capstone": {
     "summary": "A routing and extraction service for synthetic requests, submitted as a repository with a demo and a model card, with a ten-minute defence",
-    "submission": "REPLACE: what participants submit and how: a public repository link, or a shared folder for a course without code",
-    "talk_minutes": 10,
+    "submission": "Individual. A public GitHub repository link: a routing and extraction service for the municipality's next month of synthetic requests (labs/capstone/), with a demo, a model card that reports results by class and language and states where the service is weaker, the three-way routing comparison, training logs and the commit history kept. Then a ten-minute defence: six minutes of talk, then four of questions in which the participant scores the service on a held-out slice the assessor chooses and explains three of its errors.",
+    "talk_minutes": 6,
     "rubric": [
       {
-        "criterion": "REPLACE: rubric criterion 1 and its weight (the weights add up to 100)",
+        "criterion": "Three-way routing comparison on a leak-free split: per-class F1 by language, latency and cost in one table",
         "weight": 25
       },
       {
-        "criterion": "REPLACE: rubric criterion 2 and its weight (the weights add up to 100)",
-        "weight": 25
-      },
-      {
-        "criterion": "REPLACE: rubric criterion 3 and its weight (the weights add up to 100)",
+        "criterion": "Entity extraction: entity-level F1 by type and language, with an error list",
         "weight": 20
       },
       {
-        "criterion": "REPLACE: rubric criterion 4 and its weight (the weights add up to 100)",
+        "criterion": "Adaptation: a low-rank or quantised adapter run with memory use and scores against full fine-tuning",
+        "weight": 15
+      },
+      {
+        "criterion": "Service and demo: meets the processor latency target, passes the smoke test, the demo runs",
         "weight": 20
       },
       {
-        "criterion": "REPLACE: rubric criterion 5 and its weight (the weights add up to 100)",
-        "weight": 10
+        "criterion": "Model card and responsible use: results by class and language, the weaker variety stated, identifiers masked before training",
+        "weight": 20
       }
-    ]
+    ],
+    "qa_minutes": 4
   },
   "labs": {
     "kind": "notebooks",
@@ -350,5 +707,10 @@
         "Streamlit"
       ]
     }
-  ]
+  ],
+  "checks": {
+    "sessions_per_day": 4,
+    "session_lab": true,
+    "lab_minutes": 35
+  }
 }
