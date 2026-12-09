@@ -8,9 +8,10 @@
 # request, ask for one code. You mask personal identifiers first, run the prompt through a cached client, turn each
 # answer into a valid label, and score it with precision, recall and F1.
 #
-# **Reference state.** `data/requests.jsonl` (test split), `data/departments.json`, `llm.py` (the client: a free
-# hosted endpoint that needs no key, a cache in `data/cache/prompted.jsonl` holding the course's own run, and a
-# scripted stand-in when the endpoint cannot be reached). Nothing from Lab 2.2.
+# **Reference state.** `data/requests.jsonl` (test split), `data/departments.json`, `llm.py` (the client: a cache
+# in `data/cache/prompted.jsonl` holding the course's own run of a free hosted model, a scripted stand-in for any
+# prompt the cache has not seen, and live calls to the free endpoint only when you opt in with
+# `DLL_LLM_PROVIDER=hosted`). Nothing from Lab 2.2.
 #
 # **Tasks**
 # - [ ] 1 · Mask phone and file numbers before anything leaves (6')
@@ -45,18 +46,19 @@ import llm
 import nlp_utils as U
 
 TEST = U.load_requests("test")
-# Your prompt goes live on a few requests only: the first test request of each department. The free endpoint
-# answered one request every 45 seconds per network address when this course was built, and a classroom often
-# shares one address. The course's run of its own prompt on the test split is supplied for tasks 4 and 5
-# (data/reference/D2_3_prompted.json); the course authors make it with DLL_PROMPT_ALL=1, taking the departments
-# in turn so that any part of the run is a balanced sample.
+# Your prompt runs on a few requests only: the first test request of each department. With
+# `DLL_LLM_PROVIDER=hosted` they go live; the free endpoint answered one request every 45 seconds per network
+# address when this course was built, and a classroom often shares one address. The course's run of its own
+# prompt on the test split is supplied for tasks 4 and 5 (data/reference/D2_3_prompted.json); the course authors
+# make it with DLL_PROMPT_ALL=1 and DLL_LLM_PROVIDER=hosted, taking the departments in turn so that any part of
+# the run is a balanced sample.
 ALL = os.environ.get("DLL_PROMPT_ALL") == "1"
 LIVE = [next(r for r in TEST if r["label"] == d) for d in U.DEPTS][: U.pick(8, 4)]
 if ALL:
     groups = [[r for r in TEST if r["label"] == d] for d in U.DEPTS]
     LIVE = [g[i] for i in range(max(map(len, groups))) for g in groups if i < len(g)]
 DEPTS = U.departments()
-print(len(LIVE), "requests go live | endpoint:", llm.settings()["base"], "| provider:", llm.settings()["provider"])
+print(len(LIVE), "requests to route | endpoint:", llm.settings()["base"], "| provider:", llm.settings()["provider"])
 
 # %% [markdown]
 # ## 1 · Mask before anything leaves (6')
@@ -155,10 +157,11 @@ except NotImplementedError:
     print("✏️ parse() is not written yet: a reference version stands in")
 
 # %% [markdown]
-# Your prompt, live, on one request of each department. If your `messages()` builds exactly the course's prompt,
-# the cache answers at once; any other prompt is a new call, up to a minute each at the free limit. After
-# `BUDGET_S` seconds the keyword stand-in answers the rest, and says so; set `DLL_LLM_PROVIDER=standin` to skip
-# the network from the start.
+# Your prompt on one request of each department. If your `messages()` builds exactly the course's prompt, the
+# cache answers at once. Any other prompt is answered by the keyword stand-in, labelled as such, unless you opt in
+# to live calls with `DLL_LLM_PROVIDER=hosted` (in `labs/.env`, or in the environment before you start Jupyter):
+# then each new prompt is a call to the free endpoint, up to a minute each at the free limit, and after
+# `BUDGET_S` seconds the stand-in answers the rest, and says so.
 
 # %%
 def row(r, reply):
@@ -262,8 +265,8 @@ U.save_json(U.artifacts("D2_3") / "prompted.json", {"scores": SCORES, "runs": RU
 # ## ✱ Stretch · Two examples in the prompt
 #
 # Add one English and one Arabic example (from the training split, masked) to the system message, run it on the
-# eight live requests, and compare the answers and the tokens per request with the course prompt's. Each new prompt
-# is a new call: the cache answers only the prompts it has seen.
+# eight requests with `DLL_LLM_PROVIDER=hosted`, and compare the answers and the tokens per request with the course
+# prompt's. Each new prompt is a new call: the cache answers only the prompts it has seen.
 
 # %% [markdown]
 # ## Checkpoint

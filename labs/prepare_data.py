@@ -17,7 +17,7 @@ Files written (all UTF-8, LF):
     data/queries.jsonl       50 search queries (25 English, 25 Arabic) with their relevant requests
     data/parallel.jsonl      50 parallel triples: English, Modern Standard Arabic, Gulf dialect
     data/departments.json    the eight departments and what each handles
-Planted problems are listed in solutions/answer_key.md.
+Planted problems are listed in the course README, under "Case study".
 """
 from __future__ import annotations
 

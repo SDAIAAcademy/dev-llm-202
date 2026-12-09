@@ -316,8 +316,8 @@ user: &lt;request&gt;…masked text…&lt;/request&gt;</code></pre>
     <div class="arrow">→</div>
     <div class="step c-coral"><b>Score</b><code>UNKNOWN</code> counts as wrong</div>
   </div>
-  <div class="callout warn mt"><b>Label the source.</b> When the endpoint cannot answer, the course falls back to a scripted keyword stand-in. Its rows are marked <code>standin</code> and are never reported as the model's.</div>
-  <aside class="notes"><p>The free endpoint allows about one answer every 45 seconds per address, so a classroom shares the course's cached run and each participant sends only a few live requests. Answers are cached by a key, so a rerun costs nothing.</p></aside>
+  <div class="callout warn mt"><b>Label the source.</b> A prompt the cache has not seen, with live calls off, gets a scripted keyword stand-in. Its rows are marked <code>standin</code> and are never reported as the model's.</div>
+  <aside class="notes"><p>The free endpoint allowed about one answer every 45 seconds per address, so by default the labs replay the course's cached run and make no network call. A participant who opts in with DLL_LLM_PROVIDER=hosted sends at most eight live requests. Answers are cached by a key, so a rerun costs nothing.</p></aside>
 </section>
 
 <section class="slide" id="f1-by-hand" data-lo="LO3" data-label="F1 by hand" data-minutes="5">
@@ -353,7 +353,7 @@ user: &lt;request&gt;…masked text…&lt;/request&gt;</code></pre>
 </section>
 
 <section class="slide lab" id="lab-2-3" data-auto="lab" data-lab="2.3" data-minutes="35">
-  <aside class="notes"><p>Not graded; AI tutor. Each participant sends only a few live requests; the rest come from the course's cached run. If the endpoint is refusing, the client waits and then falls back to the stand-in: make sure participants read the source column before they quote a figure. Typical problems: masking after building the prompt, a parser that accepts a code inside a longer word. Early finishers: the stretch adds two examples to the prompt.</p></aside>
+  <aside class="notes"><p>Not graded; AI tutor. By default nothing leaves the machine: the course prompt is answered from the cache and any other prompt by the labelled stand-in. To see their own prompt answered live, participants set DLL_LLM_PROVIDER=hosted and send at most eight requests. If the endpoint is refusing, the client waits and then falls back to the stand-in: make sure participants read the source column before they quote a figure. Typical problems: masking after building the prompt, a parser that accepts a code inside a longer word. Early finishers: the stretch adds two examples to the prompt.</p></aside>
 </section>
 
 <!-- ======================= SESSION 4 ======================= -->
@@ -424,7 +424,7 @@ user: &lt;request&gt;…masked text…&lt;/request&gt;</code></pre>
     <tr><td>Per 1,000 requests</td><td>processor seconds, or tokens sent</td></tr>
   </table>
   <div class="callout tip mt"><b>A recommendation names one number.</b> "Use X for Y, because Z": the number that decided it, and what you would measure next.</div>
-  <aside class="notes"><p>The prompted model's latency includes the network and a shared queue, measured on another day; say so in the table. A common answer: a cheap router for the frequent, direct requests, with low-confidence requests handed to a better one or to a person.</p></aside>
+  <aside class="notes"><p>The prompted model's latency includes the network and a shared queue, measured on another day; say so in the table. Ask what each participant's router would do with a request it is unsure of.</p></aside>
 </section>
 
 <section class="slide" id="check-split" data-label="Checkpoint" data-lo="LO3" data-minutes="3">

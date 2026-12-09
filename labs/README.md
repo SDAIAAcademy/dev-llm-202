@@ -62,13 +62,14 @@ On macOS and Linux: `DLL_VARIANT=7 uv run jupyter lab`.
 
 ## The prompted model (Labs 2.3 and 2.4)
 
-`llm.py` sends chat requests to an OpenAI-compatible endpoint. By default it uses a free endpoint that answers
-without a key (`https://text.pollinations.ai/openai`), a third-party service: when this course was built it
-allowed one reply every 45 seconds per network address. The course's own answers are cached in
-`data/cache/prompted.jsonl`, so the course prompt is answered at once; any other prompt is a new call. Lab 2.3
-sends only eight requests live and switches to the stand-in after five minutes. To use another endpoint, copy
-`.env.example` to `.env` and fill it in; never commit `.env`. `DLL_LLM_PROVIDER=standin` skips the network: a
-keyword stand-in answers, every result it gives is marked `standin`, and it must never be reported as a model.
+`llm.py` answers from the course's cached run of a free hosted model (`data/cache/prompted.jsonl`), so the
+course prompt is answered at once. By default it makes **no network call**: a prompt the cache has not seen is
+answered by a keyword stand-in, every result it gives is marked `standin`, and it must never be reported as a
+model. To send your own prompts live, opt in with `DLL_LLM_PROVIDER=hosted` (copy `.env.example` to `.env`, or
+set it before you start Jupyter; never commit `.env`). The endpoint is then a free one that answers without a
+key (`https://text.pollinations.ai/openai`), a third-party service: when this course was built it allowed one
+reply every 45 seconds per network address. Lab 2.3 sends at most eight requests live and switches to the
+stand-in after five minutes. `.env` also takes any other OpenAI-compatible endpoint.
 
 **Only synthetic, masked text is sent.** Lab 2.3 masks contact numbers and file codes before anything leaves.
 

@@ -5,14 +5,17 @@ Settings (environment variables, or labs/.env; see .env.example):
     DLL_LLM_BASE_URL   the endpoint's base address (default: a free endpoint that needs no key)
     DLL_LLM_MODEL      the model name to ask for (default: openai)
     DLL_LLM_API_KEY    a key, when your endpoint needs one (empty by default)
-    DLL_LLM_PROVIDER   'hosted' (default); 'standin' to skip the network entirely; 'cache' to answer
-                       from the cache only (a miss comes back with source='missing')
+    DLL_LLM_PROVIDER   'standin' (default): the cached answers, and the keyword stand-in for anything
+                       not cached, with no network call; 'hosted' to opt in to live calls, so that a
+                       cache miss goes to the endpoint; 'cache' to answer from the cache only (a miss
+                       comes back with source='missing')
     DLL_LLM_MIN_INTERVAL  seconds to wait between two network calls (default 0); the free endpoint
                        allowed one reply every 45 seconds per network address in December 2026
 
-Only synthetic, masked text from this course is ever sent. Answers are cached in
-data/cache/prompted.jsonl, keyed by a digest of the model and the messages, so a rerun with the
-same prompt is answered from the file: the course's own run is committed there.
+Nothing is sent unless DLL_LLM_PROVIDER=hosted is set. Only synthetic, masked text from this course
+is ever sent. Answers are cached in data/cache/prompted.jsonl, keyed by a digest of the model and the
+messages, so a rerun with the same prompt is answered from the file: the course's own run is committed
+there.
 
 The stand-in is NOT a model: it matches keywords to departments. Every result it produces is
 marked source='standin' and must be reported as such, never as a measured model result.
@@ -48,7 +51,7 @@ def settings() -> dict:
     return {"base": os.environ.get("DLL_LLM_BASE_URL", DEFAULT_BASE).rstrip("/"),
             "model": os.environ.get("DLL_LLM_MODEL", "openai"),
             "key": os.environ.get("DLL_LLM_API_KEY", ""),
-            "provider": os.environ.get("DLL_LLM_PROVIDER", "hosted"),
+            "provider": os.environ.get("DLL_LLM_PROVIDER", "standin"),
             "min_interval": float(os.environ.get("DLL_LLM_MIN_INTERVAL", "0") or 0)}
 
 

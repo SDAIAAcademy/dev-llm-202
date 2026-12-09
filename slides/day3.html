@@ -17,12 +17,12 @@
     <tr><td>Encoder</td><td class="num">0.708</td><td class="num">0.78</td><td class="num">0.15</td></tr>
   </table>
   <ul class="bullets mt">
-    <li>Random split: <b>55</b> test requests had a near-duplicate in training; split by citizen file: <b>7</b>. The character baseline scored 0.967 against 0.953.</li>
+    <li>Re-split inside the training split, random: <b>55</b> held-out requests had a near-duplicate in training; by citizen file: <b>7</b>. The baseline scored 0.967 against 0.953 there.</li>
     <li>Both trained routers fail most on <b>indirect</b> requests: the training split holds none.</li>
     <li>Median time per request: 2.2 ms for the baseline and 18.2 ms for the encoder on a processor; 3.9 s for the prompted model over the network.</li>
   </ul>
   <p class="caption">Course run, variant 0: the 150 test requests the hosted run answered. Times are machine dependent.</p>
-  <aside class="notes"><p>Baseline: TF-IDF on characters; encoder: the course encoder, fine-tuned. The prompted time is network time on another day. Per 1,000 requests: 2.2 and 18.2 seconds of processor time for the two local routers, about 234,000 tokens for the prompted one. By variety, English and Modern Standard Arabic: baseline 0.88 and 0.86, encoder 0.70 and 0.63. The encoder beats the baseline only on Gulf dialect, and both trained routers fail on indirect requests, which neither saw in training. A defensible recommendation: the baseline for direct requests, with low-confidence ones sent to a person, or to the prompted model if the data may leave. Ask each participant for the number that decided theirs.</p></aside>
+  <aside class="notes"><p>Baseline: TF-IDF on characters; encoder: the course encoder, fine-tuned. The prompted time is network time on another day. Per 1,000 requests: 2.2 and 18.2 seconds of processor time for the two local routers, about 234,000 tokens for the prompted one. By variety, English and Modern Standard Arabic: baseline 0.88 and 0.86, encoder 0.70 and 0.63. The encoder beats the baseline only on Gulf dialect, and both trained routers fail on indirect requests, which neither saw in training. Take recommendations from the room: a defensible one names the number that decided it, says what happens to requests the router is unsure of, and says what it would measure next. Ask each participant for the number that decided theirs.</p></aside>
 </section>
 
 <section class="slide" id="mask-before-training" data-lo="LO4 LO6" data-label="Mask first" data-minutes="3">
@@ -226,7 +226,7 @@ model.print_trainable_parameters()</code></pre>
     <li>The 0.025 gap in F1 is one run each: within what another seed could move.</li>
   </ul>
   <p class="caption">Course run, variant 0: a rank-8 adapter against full fine-tuning; F1 is macro F1. Training times are machine dependent and not compared here.</p>
-  <aside class="notes"><p>Do not let the room conclude that adapters are better: with one run each, the honest reading is "no worse here". Redo the arithmetic for a 1-billion-parameter model with the same share trained: 16 GB of gradients and optimiser state for full fine-tuning, about 0.4 GB for the adapter (12 bytes for each of 32 million trained parameters).</p></aside>
+  <aside class="notes"><p>Do not let the room conclude that adapters are better: with one run each, the honest reading is "no worse here". Redo the arithmetic for a 1-billion-parameter model with the same share trained: 12 GB of gradients and optimiser state for full fine-tuning (16 GB with the weights), about 0.4 GB for the adapter (12 bytes for each of 32 million trained parameters).</p></aside>
 </section>
 
 <section class="slide" id="blockwise-quantisation" data-lo="LO5" data-label="Four bits" data-minutes="5">

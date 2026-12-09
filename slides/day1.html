@@ -24,7 +24,7 @@
     <div class="card c-purple"><h4>AI-full</h4><p class="small mb0">The capstone, which you defend live.</p></div>
   </div>
   <div class="callout warn mt"><b>Data rule.</b> Only synthetic, masked text goes to a hosted model. Nothing classified Restricted or higher goes into a generative AI tool.</div>
-  <aside class="notes"><p>Read the three levels aloud. The data rule follows the national data classification: Restricted, Secret and Top Secret data never go into a generative AI tool. In this course everything is synthetic, but the habit of masking first is assessed.</p></aside>
+  <aside class="notes"><p>Read the three levels aloud. The course's data rule uses the levels of the national Data Classification Policy: nothing classified Restricted, Secret or Top Secret goes into a generative AI tool. In this course everything is synthetic, but the habit of masking first is assessed.</p></aside>
 </section>
 
 <section class="slide" id="the-request-intake" data-label="Case study" data-minutes="2">
@@ -266,7 +266,7 @@ def strip(text):
 </section>
 
 <section class="slide lab" id="lab-1-2" data-auto="lab" data-lab="1.2" data-minutes="35">
-  <aside class="notes"><p>Not graded; AI tutor. Typical problems: removing the shadda but not the superscript alef, mapping only one of the two digit sets, folding before stripping marks (order matters for alef with a mark). The final check compares the participant's normaliser with nlp_utils.normalise on every request. Early finishers: the stretch adds a rule and measures its effect.</p></aside>
+  <aside class="notes"><p>Not graded; AI tutor. Typical problems: removing the shadda but not the superscript alef, mapping only one of the two digit sets, folding before stripping marks (order matters for alef with a mark). The final check compares the participant's normaliser with nlp_utils.normalise on every request. Early finishers: the stretch lists three Gulf-dialect words the normaliser leaves different from their Modern Standard forms.</p></aside>
 </section>
 
 <!-- ======================= SESSION 3 ======================= -->
@@ -380,7 +380,7 @@ found = [[ids[r] for r in row] for row in rows]</code></pre>
 </section>
 
 <section class="slide lab" id="lab-1-3" data-auto="lab" data-lab="1.3" data-minutes="35">
-  <aside class="notes"><p>Graded lab; AI tutor. Typical problems: forgetting to normalise before the encoder, float64 arrays rejected by FAISS, recall computed against the query itself. The variant changes which misses each participant reads. Early finishers: the stretch combines both models' scores.</p></aside>
+  <aside class="notes"><p>Graded lab; AI tutor. Typical problems: forgetting to normalise before the encoder, float64 arrays rejected by FAISS, recall computed against the query itself. The variant changes which misses each participant reads. Early finishers: the stretch swaps the exact index for an approximate one and measures what recall it loses.</p></aside>
 </section>
 
 <!-- ======================= SESSION 4 ======================= -->
@@ -479,7 +479,7 @@ found = [[ids[r] for r in row] for row in rows]</code></pre>
 </section>
 
 <section class="slide lab" id="lab-1-4" data-auto="lab" data-lab="1.4" data-minutes="35">
-  <aside class="notes"><p>Not graded; AI tutor. Typical problems: forgetting the token-type (segment) embedding in the first step, using the wrong slice of the query matrix for head 0, not dividing by √d. The lab loads the encoder with eager attention so that it returns its weights. Early finishers: the stretch compares the heads.</p></aside>
+  <aside class="notes"><p>Not graded; AI tutor. Typical problems: forgetting the token-type (segment) embedding in the first step, using the wrong slice of the query matrix for head 0, not dividing by √d. The lab loads the encoder with eager attention so that it returns its weights. Early finishers: the stretch shuffles the word order and sees which numbers change.</p></aside>
 </section>
 
 <section class="slide" id="wrap-up" data-minutes="2">
