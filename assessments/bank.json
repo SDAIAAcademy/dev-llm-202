@@ -3,24 +3,24 @@
   "version": 1,
   "questions": [
     {
-      "id": "q-example-1",
+      "id": "q-bpe-trace",
       "type": "single",
-      "prompt": "REPLACE: a practice question on LO1, as a short scenario",
+      "prompt": "A toy tokeniser has four merges, applied in rank order: rank 0 joins o + r, rank 1 joins d + r, rank 2 joins dr + a, rank 3 joins dra + in. Starting from single characters, how does it cut the word drains?",
       "options": [
-        "REPLACE: a wrong option that a common misconception makes tempting",
-        "REPLACE: the right answer",
-        "REPLACE: a wrong option that a common misconception makes tempting",
-        "REPLACE: a wrong option that a common misconception makes tempting"
+        "dra · i · n · s",
+        "drain · s",
+        "dr · a · i · n · s",
+        "drains, as one token"
       ],
       "correct": [
-        1
+        0
       ],
-      "explanation": "REPLACE: why the right answer is right, in one sentence",
+      "explanation": "Ranks 1 and 2 build dra; rank 3 needs a symbol in, which no merge ever made, so i, n and s stay single: four tokens.",
       "misconceptions": [
-        "REPLACE: the misconception behind this option",
         "",
-        "REPLACE: the misconception behind this option",
-        "REPLACE: the misconception behind this option"
+        "Applies rank 3 as if i and n had already been joined into one symbol",
+        "Stops after rank 1, though rank 2 can still apply to dr and a",
+        "Assumes any word built from known letters ends as one token"
       ],
       "lo": [
         "LO1"
@@ -29,12 +29,43 @@
       "session": 1,
       "level": "apply",
       "pool": "practice",
-      "weight": 1
+      "timer": 90,
+      "slide": "apply-merges"
     },
     {
-      "id": "q-example-2",
+      "id": "q-normalise-mismatch",
+      "type": "single",
+      "prompt": "A team normalises its training requests (no diacritics, one alef form, Western digits) but the live service passes raw text to the model. Which requests will the service handle worse than the test scores promised?",
+      "options": [
+        "Every request, equally, because the model was trained on different data",
+        "Only English requests, because the normaliser was written for Arabic",
+        "Requests that hold diacritics, other alef forms or Arabic-Indic digits",
+        "None: a subword tokeniser splits unseen spellings, so nothing changes"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Only text the normaliser would have changed reaches the model in a form it never saw in training; the rest is identical.",
+      "misconceptions": [
+        "Ignores that requests without those characters are unchanged by the normaliser",
+        "Expects the gap in English, though the normaliser changes almost nothing in English text",
+        "",
+        "Splitting into pieces avoids unknown tokens but still gives different tokens than in training"
+      ],
+      "lo": [
+        "LO1"
+      ],
+      "day": "day1",
+      "session": 2,
+      "level": "analyze",
+      "pool": "practice",
+      "timer": 90,
+      "slide": "normalise-where"
+    },
+    {
+      "id": "q-attention-row-sum",
       "type": "tf",
-      "prompt": "REPLACE: a statement on LO2 that is true",
+      "prompt": "In self-attention, the weights in one row of the attention matrix, after the softmax, add up to one.",
       "options": [
         "True",
         "False"
@@ -42,107 +73,376 @@
       "correct": [
         0
       ],
-      "explanation": "REPLACE: why the right answer is right, in one sentence",
+      "explanation": "The softmax turns each row of scores into weights that are positive and sum to one, so each output is a weighted average of value vectors.",
       "misconceptions": [
         "",
-        "REPLACE: the misconception behind this option"
+        "Confuses the attention weights with the raw scores before the softmax"
+      ],
+      "lo": [
+        "LO1"
+      ],
+      "day": "day1",
+      "session": 4,
+      "level": "understand",
+      "pool": "practice",
+      "timer": 45,
+      "slide": "one-head-by-hand"
+    },
+    {
+      "id": "q-family-for-tagging",
+      "type": "single",
+      "prompt": "The intake wants a tag on every token of a request (district, street, asset code, or none), and nothing generated. Which kind of model fits best?",
+      "options": [
+        "A decoder with a causal mask, prompted to list the entities it finds in the request",
+        "An encoder with a token-classification head",
+        "An encoder-decoder that rewrites the request with tags inserted",
+        "A decoder whose next-token scores are read as tags"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Tagging needs a decision per token that can use the words on both sides; an encoder's full mask gives every token that context.",
+      "misconceptions": [
+        "Generation can list entities but gives no tag per token and must be parsed",
+        "",
+        "Rewriting the text adds generation where only labels are needed",
+        "A causal mask hides the words after each token, which often decide its tag"
+      ],
+      "lo": [
+        "LO1"
+      ],
+      "day": "day2",
+      "session": 1,
+      "level": "understand",
+      "pool": "practice",
+      "timer": 90,
+      "slide": "three-families"
+    },
+    {
+      "id": "q-recall-at-ten",
+      "type": "single",
+      "prompt": "A search query has four relevant requests in the collection. The top ten results hold three of them. What is the recall at ten for this query?",
+      "options": [
+        "0.30",
+        "0.40",
+        "1.00",
+        "0.75"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "Recall at ten is the share of the relevant requests found in the top ten: three of four, 0.75.",
+      "misconceptions": [
+        "Divides by the ten results, which is precision at ten",
+        "Counts all four relevant requests as found",
+        "Counts the query as solved because at least one relevant request appeared",
+        ""
       ],
       "lo": [
         "LO2"
       ],
       "day": "day1",
-      "session": 1,
-      "level": "understand",
+      "session": 3,
+      "level": "apply",
       "pool": "practice",
-      "weight": 1
+      "timer": 90,
+      "slide": "recall-at-ten"
     },
     {
-      "id": "q-example-3",
+      "id": "q-recall-by-language",
       "type": "single",
-      "prompt": "REPLACE: a practice question on LO3, as a short scenario",
+      "prompt": "A search scores a recall at ten of 0.60 over all queries, 0.85 for English queries and 0.30 for Arabic ones. What should the report lead with?",
       "options": [
-        "REPLACE: a wrong option that a common misconception makes tempting",
-        "REPLACE: the right answer",
-        "REPLACE: a wrong option that a common misconception makes tempting",
-        "REPLACE: a wrong option that a common misconception makes tempting"
+        "The overall 0.60, since it covers every query",
+        "The Arabic figure, with the misses read to find why they were missed",
+        "The English figure, since it shows what the model can do",
+        "A larger embedding model before anything else, since 0.60 is low for search"
       ],
       "correct": [
         1
       ],
-      "explanation": "REPLACE: why the right answer is right, in one sentence",
+      "explanation": "The average hides that Arabic queries mostly fail; reading the misses says whether the cause is spelling, language or phrasing.",
       "misconceptions": [
-        "REPLACE: the misconception behind this option",
+        "An average over languages hides the citizens the search fails",
         "",
-        "REPLACE: the misconception behind this option",
-        "REPLACE: the misconception behind this option"
+        "Reports the best case as if it held for everyone",
+        "Changes the model before knowing why the Arabic queries miss"
+      ],
+      "lo": [
+        "LO2"
+      ],
+      "day": "day1",
+      "session": 3,
+      "level": "analyze",
+      "pool": "practice",
+      "timer": 90
+    },
+    {
+      "id": "q-cosine-dot",
+      "type": "tf",
+      "prompt": "When every vector has length one, ranking by cosine similarity and ranking by dot product give the same order.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Cosine is the dot product divided by both lengths; with lengths of one the two are equal.",
+      "misconceptions": [
+        "",
+        "Thinks cosine and dot product measure different things even for unit vectors"
+      ],
+      "lo": [
+        "LO2"
+      ],
+      "day": "day1",
+      "session": 3,
+      "level": "understand",
+      "pool": "practice",
+      "timer": 45,
+      "slide": "requests-as-vectors"
+    },
+    {
+      "id": "q-flat-index",
+      "type": "single",
+      "prompt": "A team indexes 2,000 requests, each a vector of 128 numbers, and searches them a few times a second. Which index should it start with?",
+      "options": [
+        "An exact flat index that compares the query with every vector",
+        "An approximate graph index, because exact search does not scale",
+        "A clustered index with a hundred clusters, searched one cluster at a time",
+        "No index: store the vectors in a spreadsheet and sort by hand"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "At 2,000 vectors an exact search is a few hundred thousand multiplications, fast and with no recall lost to approximation.",
+      "misconceptions": [
+        "",
+        "Pays for approximation, and its lost recall, at a size where exact search is fast",
+        "Clusters can miss neighbours in other clusters, and buy nothing at this size",
+        "Gives up the vector search the task asks for"
+      ],
+      "lo": [
+        "LO2"
+      ],
+      "day": "day1",
+      "session": 3,
+      "level": "evaluate",
+      "pool": "practice",
+      "timer": 90,
+      "slide": "vector-index"
+    },
+    {
+      "id": "q-f1-waste",
+      "type": "single",
+      "prompt": "A router sends 50 requests to the waste department and 40 of them belong there. The test set holds 80 waste requests. What are precision, recall and F1 for waste?",
+      "options": [
+        "Precision 0.50, recall 0.80, F1 0.62",
+        "Precision 0.80, recall 0.50, F1 0.62",
+        "Precision 0.80, recall 0.50, F1 0.65",
+        "Precision 0.80, recall 0.80, F1 0.80"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Precision 40 / 50 = 0.80, recall 40 / 80 = 0.50, F1 = 2 × 0.80 × 0.50 / 1.30 = 0.62.",
+      "misconceptions": [
+        "Swaps precision and recall",
+        "",
+        "Takes the arithmetic mean of precision and recall instead of the harmonic mean",
+        "Uses the 50 routed requests as the denominator of recall too"
       ],
       "lo": [
         "LO3"
       ],
-      "day": "day1",
-      "session": 1,
+      "day": "day2",
+      "session": 3,
       "level": "apply",
       "pool": "practice",
-      "weight": 1
+      "timer": 90,
+      "slide": "f1-by-hand"
     },
     {
-      "id": "q-example-4",
+      "id": "q-micro-accuracy",
+      "type": "single",
+      "prompt": "Every request gets exactly one department. A colleague reports micro F1 over all departments. Which other figure is it the same as?",
+      "options": [
+        "Macro F1",
+        "The F1 of the largest department",
+        "Accuracy",
+        "The mean of precision and recall"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Pooling the counts of all classes makes every wrong answer one false positive and one false negative, so micro precision, recall and F1 all equal accuracy.",
+      "misconceptions": [
+        "Macro averages per-class F1 equally, which micro does not",
+        "Micro pools every class, not only the largest",
+        "",
+        "Micro F1 is a harmonic mean of pooled counts, not an arithmetic mean"
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": "day2",
+      "session": 2,
+      "level": "understand",
+      "pool": "practice",
+      "timer": 90,
+      "slide": "per-class-f1"
+    },
+    {
+      "id": "q-random-split-ok",
       "type": "tf",
-      "prompt": "REPLACE: a statement on LO4 that is true",
+      "prompt": "When citizens often resubmit the same request, a random split is acceptable, because the resubmissions are real data the service will see.",
       "options": [
         "True",
         "False"
-      ],
-      "correct": [
-        0
-      ],
-      "explanation": "REPLACE: why the right answer is right, in one sentence",
-      "misconceptions": [
-        "",
-        "REPLACE: the misconception behind this option"
-      ],
-      "lo": [
-        "LO4"
-      ],
-      "day": "day1",
-      "session": 1,
-      "level": "understand",
-      "pool": "practice",
-      "weight": 1
-    },
-    {
-      "id": "q-example-5",
-      "type": "single",
-      "prompt": "REPLACE: a practice question on LO5, as a short scenario",
-      "options": [
-        "REPLACE: a wrong option that a common misconception makes tempting",
-        "REPLACE: the right answer",
-        "REPLACE: a wrong option that a common misconception makes tempting",
-        "REPLACE: a wrong option that a common misconception makes tempting"
       ],
       "correct": [
         1
       ],
-      "explanation": "REPLACE: why the right answer is right, in one sentence",
+      "explanation": "A random split puts copies on both sides, so the test grades memory; in use, a new citizen's request was never in training.",
       "misconceptions": [
-        "REPLACE: the misconception behind this option",
-        "",
-        "REPLACE: the misconception behind this option",
-        "REPLACE: the misconception behind this option"
+        "Confuses data that occurs in use with data that may sit on both sides of a split",
+        ""
       ],
       "lo": [
-        "LO5"
+        "LO3"
       ],
-      "day": "day1",
+      "day": "day2",
+      "session": 4,
+      "level": "evaluate",
+      "pool": "practice",
+      "timer": 45,
+      "slide": "resubmissions-leak"
+    },
+    {
+      "id": "q-latency-compare",
+      "type": "single",
+      "prompt": "The table shows 2 ms per request for the fine-tuned encoder on a laptop and 4 seconds for a hosted model measured last week. What should the table say about this comparison?",
+      "options": [
+        "That the hosted model is 2,000 times slower than the encoder and should be dropped from the comparison",
+        "Nothing: the latency column is enough as it stands",
+        "That the two figures should be averaged into one latency for the comparison",
+        "That the hosted time includes the network and a shared queue on another day"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "The two figures measure different things in different conditions; the table must say so before anyone decides on them.",
+      "misconceptions": [
+        "Draws a ratio from figures that were not measured the same way",
+        "Leaves a reader to compare unlike figures",
+        "Averages two different quantities into one meaningless number",
+        ""
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": "day2",
+      "session": 4,
+      "level": "evaluate",
+      "pool": "practice",
+      "timer": 90,
+      "slide": "one-table"
+    },
+    {
+      "id": "q-parse-unknown",
+      "type": "single",
+      "prompt": "The routing prompt asks for one of eight codes. Which answer should the parser turn into UNKNOWN?",
+      "options": [
+        "The department is ROADS, the road surface",
+        "LIGHT.",
+        "I cannot tell from this request",
+        "food"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "The other three each hold exactly one valid code once case, punctuation and the words around it are set aside; this one holds none.",
+      "misconceptions": [
+        "Rejects a valid code because of the words around it",
+        "Rejects a valid code because of a full stop",
+        "",
+        "Rejects a valid code because of its case"
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": "day2",
+      "session": 3,
+      "level": "apply",
+      "pool": "practice",
+      "timer": 90,
+      "slide": "parse-and-validate"
+    },
+    {
+      "id": "q-bio-asset",
+      "type": "single",
+      "prompt": "The asset code MH-2051 is one ASSET entity, and the tokeniser cuts it into four pieces: MH, -, 20, 51. Which tags should the pieces get?",
+      "options": [
+        "B-ASSET, O, O, O",
+        "B-ASSET, B-ASSET, B-ASSET, B-ASSET",
+        "I-ASSET, I-ASSET, I-ASSET, I-ASSET",
+        "B-ASSET, I-ASSET, I-ASSET, I-ASSET"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "The first piece begins the entity and every other piece inside the span continues it.",
+      "misconceptions": [
+        "Tags only the first piece and drops the rest of the span",
+        "Starts a new entity at every piece, giving four entities",
+        "Never marks where the entity begins",
+        ""
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": "day3",
       "session": 1,
       "level": "apply",
       "pool": "practice",
-      "weight": 1
+      "timer": 90,
+      "slide": "bio-on-subwords"
     },
     {
-      "id": "q-example-6",
+      "id": "q-mask-before-training",
+      "type": "single",
+      "prompt": "A team masks contact numbers in the service before the model sees a request, but trains on unmasked text. What is the remaining risk?",
+      "options": [
+        "None, since the service never shows a contact number to the model at any point",
+        "The numbers can stay in the model's weights, its checkpoints and its training logs",
+        "The model will run slower on masked text",
+        "The masks will be counted as entities"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "A model can memorise what it trains on, and files from training keep it; masking before training keeps identifiers out of all of them.",
+      "misconceptions": [
+        "Looks only at serving and forgets training artefacts",
+        "",
+        "Masking changes the text, not the model's speed",
+        "Masks are not entity labels unless the annotation makes them so"
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": "day3",
+      "session": 1,
+      "level": "evaluate",
+      "pool": "practice",
+      "timer": 90,
+      "slide": "mask-before-training"
+    },
+    {
+      "id": "q-token-vs-entity",
       "type": "tf",
-      "prompt": "REPLACE: a statement on LO6 that is true",
+      "prompt": "An extractor can reach a token accuracy above 0.95 while its entity-level F1 is far lower.",
       "options": [
         "True",
         "False"
@@ -150,19 +450,282 @@
       "correct": [
         0
       ],
-      "explanation": "REPLACE: why the right answer is right, in one sentence",
+      "explanation": "Most tokens are outside every entity and easy to tag O; entity-level F1 counts only whole entities with the right type and boundaries.",
       "misconceptions": [
         "",
-        "REPLACE: the misconception behind this option"
+        "Assumes the two scores measure the same thing on the same scale"
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": "day3",
+      "session": 1,
+      "level": "understand",
+      "pool": "practice",
+      "timer": 45,
+      "slide": "entity-level"
+    },
+    {
+      "id": "q-error-kind",
+      "type": "single",
+      "prompt": "The gold entity is Street 61 (STREET). The extractor marks Street 61 as a DIST entity. Which error kind is it?",
+      "options": [
+        "Missed",
+        "Extra",
+        "Wrong type",
+        "Wrong boundary"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "The span is exactly right and only the type differs.",
+      "misconceptions": [
+        "A miss means no prediction overlaps the entity",
+        "An extra means the prediction overlaps no entity",
+        "",
+        "The boundaries match; only the label is wrong"
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": "day3",
+      "session": 1,
+      "level": "analyze",
+      "pool": "practice",
+      "timer": 90,
+      "slide": "entity-level"
+    },
+    {
+      "id": "q-memory-fp16",
+      "type": "single",
+      "prompt": "A model has 2 billion parameters. About how much memory do its weights take in float16?",
+      "options": [
+        "4 GB",
+        "8 GB",
+        "1 GB",
+        "32 GB"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "float16 takes two bytes per parameter: 2 billion × 2 bytes = 4 GB.",
+      "misconceptions": [
+        "",
+        "Uses four bytes per parameter, which is float32",
+        "Uses half a byte per parameter, which is 4-bit",
+        "Counts training memory with Adam in float32, sixteen bytes per parameter"
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": "day2",
+      "session": 1,
+      "level": "apply",
+      "pool": "practice",
+      "timer": 90,
+      "slide": "number-formats"
+    },
+    {
+      "id": "q-lora-count",
+      "type": "single",
+      "prompt": "A projection matrix is 512 by 2,048. How many numbers does a rank-4 low-rank adapter on it train?",
+      "options": [
+        "2,048",
+        "1,048,576",
+        "10,240",
+        "8,192"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "A is 4 × 512 and B is 2,048 × 4: 4 × (512 + 2,048) = 10,240.",
+      "misconceptions": [
+        "Counts only A",
+        "Counts the frozen matrix itself",
+        "",
+        "Counts only B"
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": "day3",
+      "session": 2,
+      "level": "apply",
+      "pool": "practice",
+      "timer": 90,
+      "slide": "lora"
+    },
+    {
+      "id": "q-4bit-faster",
+      "type": "tf",
+      "prompt": "Storing the frozen base in 4 bits makes each training step faster.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The weights are dequantised in every forward pass, which adds work; the saving is memory.",
+      "misconceptions": [
+        "Assumes fewer bits always mean less computation",
+        ""
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": "day3",
+      "session": 3,
+      "level": "understand",
+      "pool": "practice",
+      "timer": 45,
+      "slide": "memory-budget"
+    },
+    {
+      "id": "q-budget-13b",
+      "type": "single",
+      "prompt": "A team must adapt a 13-billion-parameter model on an accelerator with 24 GB. Counting weights, gradients and optimiser state only, which configuration fits?",
+      "options": [
+        "Full fine-tuning in float32 with Adam",
+        "An adapter on a float16 base",
+        "Full fine-tuning in float16 with Adam in float16",
+        "An adapter on a 4-bit base"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "A 4-bit base in blocks of 64 takes about 13 × 0.53 ≈ 7 GB, leaving room for the adapter and activations; the float16 base alone is 26 GB.",
+      "misconceptions": [
+        "Needs about 16 bytes per parameter, over 200 GB",
+        "The float16 base alone needs 26 GB, above the budget",
+        "Even at 8 bytes per parameter it needs over 100 GB",
+        ""
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": "day3",
+      "session": 3,
+      "level": "evaluate",
+      "pool": "practice",
+      "timer": 90,
+      "slide": "memory-budget"
+    },
+    {
+      "id": "q-p95-target",
+      "type": "single",
+      "prompt": "A service's latency, one request at a time on one thread: median 20 ms, 95th percentile 70 ms. The target is a 95th percentile of at most 50 ms. What do you report?",
+      "options": [
+        "Target met: the median is well under 50 ms",
+        "Target not met: the 95th percentile, 70 ms, is above 50 ms",
+        "Target met on average: the mean of the two is 45 ms",
+        "No conclusion until the test runs on more threads"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The target is stated on the 95th percentile, which is above it; the median does not decide.",
+      "misconceptions": [
+        "Compares the median with a target set on the 95th percentile",
+        "",
+        "Averages two percentiles into a figure the target does not use",
+        "More threads change the measurement, not the result on one thread"
       ],
       "lo": [
         "LO6"
       ],
-      "day": "day1",
-      "session": 1,
-      "level": "understand",
+      "day": "day3",
+      "session": 4,
+      "level": "evaluate",
       "pool": "practice",
-      "weight": 1
+      "timer": 90,
+      "slide": "latency"
+    },
+    {
+      "id": "q-demo-interfaces",
+      "type": "tf",
+      "prompt": "A course demo service should listen on every network interface, so that colleagues can try it from their own machines.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "A demo is not a hardened public service; listening on 127.0.0.1 keeps it reachable from this computer only.",
+      "misconceptions": [
+        "Treats a demo as if it had the security of a production service",
+        ""
+      ],
+      "lo": [
+        "LO6"
+      ],
+      "day": "day3",
+      "session": 4,
+      "level": "evaluate",
+      "pool": "practice",
+      "timer": 45,
+      "slide": "small-service"
+    },
+    {
+      "id": "q-card-signoff",
+      "type": "single",
+      "prompt": "Who should sign off the model card of the routing service before it is used?",
+      "options": [
+        "The person who trained the model, because they know its figures best",
+        "The assistant that drafted the card",
+        "Someone accountable for the intake who did not train the model",
+        "Nobody: the card is generated from measured figures"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Segregation of duties: the person who checks and accepts the card is not the person whose work it describes.",
+      "misconceptions": [
+        "Lets the developer approve their own work",
+        "An assistant cannot be accountable for a decision",
+        "",
+        "Generated figures still need someone to accept what they mean for use"
+      ],
+      "lo": [
+        "LO6"
+      ],
+      "day": "day3",
+      "session": 4,
+      "level": "evaluate",
+      "pool": "practice",
+      "timer": 90,
+      "slide": "service-card"
+    },
+    {
+      "id": "q-below-threshold",
+      "type": "single",
+      "prompt": "The service is 0.45 confident that a request belongs to drainage. Its threshold is 0.6. What should it return?",
+      "options": [
+        "The department REVIEW, so that a member of intake staff decides",
+        "DRAIN, the most likely department",
+        "The second most likely department",
+        "An error message, and the citizen is asked to write the request again"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Below the threshold the service does not guess: a person decides, and the share sent to people is reported in the card.",
+      "misconceptions": [
+        "",
+        "Sends a request the model is unsure about to a department anyway",
+        "Picks a less likely answer, which is worse",
+        "Puts the model's uncertainty on the citizen"
+      ],
+      "lo": [
+        "LO6"
+      ],
+      "day": "day3",
+      "session": 4,
+      "level": "apply",
+      "pool": "practice",
+      "timer": 90,
+      "slide": "predict-and-review"
     }
   ]
 }
