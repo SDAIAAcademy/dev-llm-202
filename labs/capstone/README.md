@@ -45,6 +45,13 @@ A link to a **public GitHub repository**, yours alone, holding:
 
 Never commit a key, a `.env` file or real personal data. Only synthetic, masked text may go to a hosted model.
 
+**The prompted model needs live calls.** `labs/llm.py` makes no network call by default: a prompt it has not
+cached is answered by the keyword stand-in, which must never be reported as a model. Set
+`DLL_LLM_PROVIDER=hosted` (in `labs/.env`) to send your masked requests to the endpoint. The free endpoint answered
+one request every 45 seconds per network address when the course was built, so all 600 requests would take hours:
+score the prompted model on a subset with every department present, as Lab 2.4 does, and say how many requests it
+covers.
+
 ## The defence: ten minutes
 
 - **Six minutes of talk**: the table that decided your router, the extractor's weakest type, what the
