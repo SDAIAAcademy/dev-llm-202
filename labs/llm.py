@@ -137,7 +137,6 @@ def chat(messages: list[dict], max_tokens: int = 8, temperature: float = 0.0, re
             wait = s["min_interval"] - (time.monotonic() - _LAST_CALL[0])
             if wait > 0:
                 time.sleep(wait)
-            _LAST_CALL[0] = time.monotonic()
             t0 = time.perf_counter()
             try:
                 req = urllib.request.Request(s["base"] + ("" if s["base"].endswith("/openai") else "/chat/completions"),
@@ -150,6 +149,7 @@ def chat(messages: list[dict], max_tokens: int = 8, temperature: float = 0.0, re
                        "model": data.get("model", s["model"]), "prompt_tokens": usage.get("prompt_tokens"),
                        "completion_tokens": usage.get("completion_tokens"), "cached_ms": round(ms, 1)}
                 _write_cache(row)
+                _LAST_CALL[0] = time.monotonic()  # the interval runs from the last answer
                 return {**row, "source": "hosted", "ms": round(ms, 1)}
             except urllib.error.HTTPError as err:
                 last = err

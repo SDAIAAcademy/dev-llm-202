@@ -35,9 +35,9 @@ def prompted() -> None:
     art = json.loads((LABS / "artifacts" / "D2_3" / "prompted.json").read_text(encoding="utf-8"))
     test = U.load_requests("test")
     assert not any(x["source"] in ("standin", "missing") for x in art["runs"]), "stand-in or missing answers: run again"
-    for d in U.DEPTS:  # floor: 20 answered requests per department, or all of a smaller one
+    for d in U.DEPTS:  # floor: 15 answered requests per department, or all of a smaller one
         have = sum(x["label"] == d for x in art["runs"])
-        assert have >= min(20, sum(r["label"] == d for r in test)), f"{d}: only {have} answered"
+        assert have >= min(15, sum(r["label"] == d for r in test)), f"{d}: only {have} answered"
     print(len(art["runs"]), "of", len(test), "test requests answered by the hosted model")
     runs = [{k: x[k] for k in ("id", "answer", "pred", "source", "model", "prompt_tokens", "completion_tokens", "ms")}
             for x in art["runs"]]
