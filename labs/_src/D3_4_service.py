@@ -248,8 +248,8 @@ try:
         code, body = post({"text": sample})
         U.check(code == 200 and body.get("department") in U.DEPTS + ["REVIEW"], f"POST /predict answers: {body.get('department')}")
     U.check(post({})[0] == 400 and post({"text": "x" * 1001})[0] == 400, "missing or oversized text is refused with 400")
-except NotImplementedError:
-    print("✏️ do_POST() is not written yet")
+except (NotImplementedError, ConnectionError):  # an unwritten do_POST() closes the connection without a reply
+    print("✏️ do_POST() is not written yet: the server closed the connection without an answer")
 finally:
     SERVER.shutdown()
     SERVER.server_close()
