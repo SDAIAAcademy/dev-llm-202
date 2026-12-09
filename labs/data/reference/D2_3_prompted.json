@@ -1,0 +1,1516 @@
+{
+ "note": "The course's run of the Lab 2.3 prompt on 150 of the 410 test requests, departments taken in turn; ms is the time of the original network call (machine and network dependent).",
+ "scores": {
+  "macro_f1": 1.0,
+  "micro_f1": 1.0,
+  "en": 1.0,
+  "msa": 1.0,
+  "gulf": 1.0,
+  "direct": 1.0,
+  "indirect": 1.0,
+  "tokens_per_request": 234.4,
+  "median_ms": 3899.9
+ },
+ "runs": [
+  {
+   "id": "R-0038",
+   "answer": "ROADS",
+   "pred": "ROADS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 229,
+   "completion_tokens": 6,
+   "ms": 19072.2
+  },
+  {
+   "id": "R-0094",
+   "answer": "LIGHT",
+   "pred": "LIGHT",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 224,
+   "completion_tokens": 5,
+   "ms": 4181.4
+  },
+  {
+   "id": "R-0060",
+   "answer": "WASTE",
+   "pred": "WASTE",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 219,
+   "completion_tokens": 6,
+   "ms": 24708.0
+  },
+  {
+   "id": "R-0025",
+   "answer": "PARKS",
+   "pred": "PARKS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 227,
+   "completion_tokens": 7,
+   "ms": 4234.0
+  },
+  {
+   "id": "R-0068",
+   "answer": "DRAIN",
+   "pred": "DRAIN",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 224,
+   "completion_tokens": 6,
+   "ms": 4144.8
+  },
+  {
+   "id": "R-0010",
+   "answer": "BUILD",
+   "pred": "BUILD",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 222,
+   "completion_tokens": 5,
+   "ms": 5256.8
+  },
+  {
+   "id": "R-0051",
+   "answer": "FOOD",
+   "pred": "FOOD",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 228,
+   "completion_tokens": 6,
+   "ms": 4124.9
+  },
+  {
+   "id": "R-0071",
+   "answer": "SIGNS",
+   "pred": "SIGNS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 230,
+   "completion_tokens": 6,
+   "ms": 3593.6
+  },
+  {
+   "id": "R-0039",
+   "answer": "ROADS",
+   "pred": "ROADS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 232,
+   "completion_tokens": 6,
+   "ms": 3923.9
+  },
+  {
+   "id": "R-0105",
+   "answer": "LIGHT",
+   "pred": "LIGHT",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 235,
+   "completion_tokens": 5,
+   "ms": 5088.2
+  },
+  {
+   "id": "R-0097",
+   "answer": "WASTE",
+   "pred": "WASTE",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 223,
+   "completion_tokens": 6,
+   "ms": 4382.0
+  },
+  {
+   "id": "R-0084",
+   "answer": "PARKS",
+   "pred": "PARKS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 230,
+   "completion_tokens": 7,
+   "ms": 1562.0
+  },
+  {
+   "id": "R-0083",
+   "answer": "DRAIN",
+   "pred": "DRAIN",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 233,
+   "completion_tokens": 6,
+   "ms": 6419.6
+  },
+  {
+   "id": "R-0020",
+   "answer": "BUILD",
+   "pred": "BUILD",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 232,
+   "completion_tokens": 5,
+   "ms": 4041.4
+  },
+  {
+   "id": "R-0738",
+   "answer": "FOOD",
+   "pred": "FOOD",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 222,
+   "completion_tokens": 6,
+   "ms": 3950.2
+  },
+  {
+   "id": "R-0159",
+   "answer": "SIGNS",
+   "pred": "SIGNS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 233,
+   "completion_tokens": 6,
+   "ms": 3432.9
+  },
+  {
+   "id": "R-0042",
+   "answer": "ROADS",
+   "pred": "ROADS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 235,
+   "completion_tokens": 6,
+   "ms": 3583.4
+  },
+  {
+   "id": "R-0186",
+   "answer": "LIGHT",
+   "pred": "LIGHT",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 230,
+   "completion_tokens": 5,
+   "ms": 3698.0
+  },
+  {
+   "id": "R-0132",
+   "answer": "WASTE",
+   "pred": "WASTE",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 228,
+   "completion_tokens": 6,
+   "ms": 4673.3
+  },
+  {
+   "id": "R-0236",
+   "answer": "PARKS",
+   "pred": "PARKS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 228,
+   "completion_tokens": 7,
+   "ms": 3307.9
+  },
+  {
+   "id": "R-0272",
+   "answer": "DRAIN",
+   "pred": "DRAIN",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 232,
+   "completion_tokens": 6,
+   "ms": 25576.7
+  },
+  {
+   "id": "R-0134",
+   "answer": "BUILD",
+   "pred": "BUILD",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 232,
+   "completion_tokens": 5,
+   "ms": 3815.2
+  },
+  {
+   "id": "R-0836",
+   "answer": "FOOD",
+   "pred": "FOOD",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 229,
+   "completion_tokens": 6,
+   "ms": 3297.6
+  },
+  {
+   "id": "R-0160",
+   "answer": "SIGNS",
+   "pred": "SIGNS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 237,
+   "completion_tokens": 6,
+   "ms": 3634.0
+  },
+  {
+   "id": "R-0140",
+   "answer": "ROADS",
+   "pred": "ROADS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 221,
+   "completion_tokens": 6,
+   "ms": 3335.4
+  },
+  {
+   "id": "R-0268",
+   "answer": "LIGHT",
+   "pred": "LIGHT",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 222,
+   "completion_tokens": 5,
+   "ms": 5541.4
+  },
+  {
+   "id": "R-0155",
+   "answer": "WASTE",
+   "pred": "WASTE",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 219,
+   "completion_tokens": 6,
+   "ms": 4101.9
+  },
+  {
+   "id": "R-0237",
+   "answer": "PARKS",
+   "pred": "PARKS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 231,
+   "completion_tokens": 7,
+   "ms": 4531.9
+  },
+  {
+   "id": "R-0273",
+   "answer": "DRAIN",
+   "pred": "DRAIN",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 238,
+   "completion_tokens": 6,
+   "ms": 3751.3
+  },
+  {
+   "id": "R-0499",
+   "answer": "BUILD",
+   "pred": "BUILD",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 222,
+   "completion_tokens": 5,
+   "ms": 3262.0
+  },
+  {
+   "id": "R-0837",
+   "answer": "FOOD",
+   "pred": "FOOD",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 232,
+   "completion_tokens": 6,
+   "ms": 4262.3
+  },
+  {
+   "id": "R-0172",
+   "answer": "SIGNS",
+   "pred": "SIGNS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 262,
+   "completion_tokens": 6,
+   "ms": 3819.2
+  },
+  {
+   "id": "R-0144",
+   "answer": "ROADS",
+   "pred": "ROADS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 221,
+   "completion_tokens": 6,
+   "ms": 6334.7
+  },
+  {
+   "id": "R-0354",
+   "answer": "LIGHT",
+   "pred": "LIGHT",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 225,
+   "completion_tokens": 5,
+   "ms": 3299.5
+  },
+  {
+   "id": "R-0180",
+   "answer": "WASTE",
+   "pred": "WASTE",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 257,
+   "completion_tokens": 6,
+   "ms": 5212.1
+  },
+  {
+   "id": "R-0241",
+   "answer": "PARKS",
+   "pred": "PARKS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 233,
+   "completion_tokens": 7,
+   "ms": 5540.8
+  },
+  {
+   "id": "R-0277",
+   "answer": "DRAIN",
+   "pred": "DRAIN",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 228,
+   "completion_tokens": 6,
+   "ms": 4103.6
+  },
+  {
+   "id": "R-0711",
+   "answer": "BUILD",
+   "pred": "BUILD",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 229,
+   "completion_tokens": 5,
+   "ms": 2902.0
+  },
+  {
+   "id": "R-0935",
+   "answer": "FOOD",
+   "pred": "FOOD",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 228,
+   "completion_tokens": 6,
+   "ms": 3674.2
+  },
+  {
+   "id": "R-0173",
+   "answer": "SIGNS",
+   "pred": "SIGNS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 265,
+   "completion_tokens": 6,
+   "ms": 5249.9
+  },
+  {
+   "id": "R-0145",
+   "answer": "ROADS",
+   "pred": "ROADS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 223,
+   "completion_tokens": 6,
+   "ms": 3935.0
+  },
+  {
+   "id": "R-0367",
+   "answer": "LIGHT",
+   "pred": "LIGHT",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 226,
+   "completion_tokens": 5,
+   "ms": 3289.5
+  },
+  {
+   "id": "R-0364",
+   "answer": "WASTE",
+   "pred": "WASTE",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 229,
+   "completion_tokens": 6,
+   "ms": 4411.1
+  },
+  {
+   "id": "R-0265",
+   "answer": "PARKS",
+   "pred": "PARKS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 224,
+   "completion_tokens": 7,
+   "ms": 3294.3
+  },
+  {
+   "id": "R-0352",
+   "answer": "DRAIN",
+   "pred": "DRAIN",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 229,
+   "completion_tokens": 6,
+   "ms": 3928.9
+  },
+  {
+   "id": "R-1152",
+   "answer": "BUILD",
+   "pred": "BUILD",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 226,
+   "completion_tokens": 5,
+   "ms": 4167.3
+  },
+  {
+   "id": "R-1245",
+   "answer": "FOOD",
+   "pred": "FOOD",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 227,
+   "completion_tokens": 6,
+   "ms": 4109.9
+  },
+  {
+   "id": "R-0190",
+   "answer": "SIGNS",
+   "pred": "SIGNS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 224,
+   "completion_tokens": 6,
+   "ms": 4155.2
+  },
+  {
+   "id": "R-0146",
+   "answer": "ROADS",
+   "pred": "ROADS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 224,
+   "completion_tokens": 6,
+   "ms": 3465.4
+  },
+  {
+   "id": "R-0369",
+   "answer": "LIGHT",
+   "pred": "LIGHT",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 232,
+   "completion_tokens": 5,
+   "ms": 3966.6
+  },
+  {
+   "id": "R-0373",
+   "answer": "WASTE",
+   "pred": "WASTE",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 237,
+   "completion_tokens": 6,
+   "ms": 3414.4
+  },
+  {
+   "id": "R-0313",
+   "answer": "PARKS",
+   "pred": "PARKS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 227,
+   "completion_tokens": 7,
+   "ms": 4897.3
+  },
+  {
+   "id": "R-0353",
+   "answer": "DRAIN",
+   "pred": "DRAIN",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 224,
+   "completion_tokens": 6,
+   "ms": 3725.1
+  },
+  {
+   "id": "R-1262",
+   "answer": "BUILD",
+   "pred": "BUILD",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 227,
+   "completion_tokens": 5,
+   "ms": 3599.6
+  },
+  {
+   "id": "R-1305",
+   "answer": "FOOD",
+   "pred": "FOOD",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 226,
+   "completion_tokens": 6,
+   "ms": 4715.2
+  },
+  {
+   "id": "R-0192",
+   "answer": "SIGNS",
+   "pred": "SIGNS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 223,
+   "completion_tokens": 6,
+   "ms": 2980.6
+  },
+  {
+   "id": "R-0176",
+   "answer": "ROADS",
+   "pred": "ROADS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 228,
+   "completion_tokens": 6,
+   "ms": 4252.7
+  },
+  {
+   "id": "R-0380",
+   "answer": "LIGHT",
+   "pred": "LIGHT",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 226,
+   "completion_tokens": 5,
+   "ms": 4614.1
+  },
+  {
+   "id": "R-0375",
+   "answer": "WASTE",
+   "pred": "WASTE",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 224,
+   "completion_tokens": 6,
+   "ms": 3157.1
+  },
+  {
+   "id": "R-0315",
+   "answer": "PARKS",
+   "pred": "PARKS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 216,
+   "completion_tokens": 7,
+   "ms": 3640.0
+  },
+  {
+   "id": "R-0366",
+   "answer": "DRAIN",
+   "pred": "DRAIN",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 230,
+   "completion_tokens": 6,
+   "ms": 3458.9
+  },
+  {
+   "id": "R-1290",
+   "answer": "BUILD",
+   "pred": "BUILD",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 224,
+   "completion_tokens": 5,
+   "ms": 2560.9
+  },
+  {
+   "id": "R-1496",
+   "answer": "FOOD",
+   "pred": "FOOD",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 229,
+   "completion_tokens": 6,
+   "ms": 2833.7
+  },
+  {
+   "id": "R-0202",
+   "answer": "SIGNS",
+   "pred": "SIGNS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 231,
+   "completion_tokens": 6,
+   "ms": 3478.6
+  },
+  {
+   "id": "R-0203",
+   "answer": "ROADS",
+   "pred": "ROADS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 246,
+   "completion_tokens": 6,
+   "ms": 3349.6
+  },
+  {
+   "id": "R-0406",
+   "answer": "LIGHT",
+   "pred": "LIGHT",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 230,
+   "completion_tokens": 5,
+   "ms": 3687.8
+  },
+  {
+   "id": "R-0376",
+   "answer": "WASTE",
+   "pred": "WASTE",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 228,
+   "completion_tokens": 6,
+   "ms": 5319.1
+  },
+  {
+   "id": "R-0318",
+   "answer": "PARKS",
+   "pred": "PARKS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 238,
+   "completion_tokens": 7,
+   "ms": 9735.4
+  },
+  {
+   "id": "R-0383",
+   "answer": "DRAIN",
+   "pred": "DRAIN",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 231,
+   "completion_tokens": 6,
+   "ms": 3633.7
+  },
+  {
+   "id": "R-1292",
+   "answer": "BUILD",
+   "pred": "BUILD",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 225,
+   "completion_tokens": 5,
+   "ms": 3613.3
+  },
+  {
+   "id": "R-1524",
+   "answer": "FOOD",
+   "pred": "FOOD",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 227,
+   "completion_tokens": 6,
+   "ms": 3986.4
+  },
+  {
+   "id": "R-0251",
+   "answer": "SIGNS",
+   "pred": "SIGNS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 230,
+   "completion_tokens": 6,
+   "ms": 3894.8
+  },
+  {
+   "id": "R-0204",
+   "answer": "ROADS",
+   "pred": "ROADS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 249,
+   "completion_tokens": 6,
+   "ms": 4428.1
+  },
+  {
+   "id": "R-0415",
+   "answer": "LIGHT",
+   "pred": "LIGHT",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 224,
+   "completion_tokens": 5,
+   "ms": 3951.1
+  },
+  {
+   "id": "R-0441",
+   "answer": "WASTE",
+   "pred": "WASTE",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 225,
+   "completion_tokens": 6,
+   "ms": 3836.8
+  },
+  {
+   "id": "R-0359",
+   "answer": "PARKS",
+   "pred": "PARKS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 225,
+   "completion_tokens": 7,
+   "ms": 3384.2
+  },
+  {
+   "id": "R-0390",
+   "answer": "DRAIN",
+   "pred": "DRAIN",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 222,
+   "completion_tokens": 6,
+   "ms": 3733.4
+  },
+  {
+   "id": "R-1316",
+   "answer": "BUILD",
+   "pred": "BUILD",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 226,
+   "completion_tokens": 5,
+   "ms": 4058.9
+  },
+  {
+   "id": "R-1691",
+   "answer": "FOOD",
+   "pred": "FOOD",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 228,
+   "completion_tokens": 6,
+   "ms": 5178.5
+  },
+  {
+   "id": "R-0255",
+   "answer": "SIGNS",
+   "pred": "SIGNS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 229,
+   "completion_tokens": 6,
+   "ms": 3759.3
+  },
+  {
+   "id": "R-0205",
+   "answer": "ROADS",
+   "pred": "ROADS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 228,
+   "completion_tokens": 6,
+   "ms": 3943.6
+  },
+  {
+   "id": "R-0416",
+   "answer": "LIGHT",
+   "pred": "LIGHT",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 231,
+   "completion_tokens": 5,
+   "ms": 3809.3
+  },
+  {
+   "id": "R-0500",
+   "answer": "WASTE",
+   "pred": "WASTE",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 230,
+   "completion_tokens": 6,
+   "ms": 3758.6
+  },
+  {
+   "id": "R-0360",
+   "answer": "PARKS",
+   "pred": "PARKS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 224,
+   "completion_tokens": 7,
+   "ms": 3779.7
+  },
+  {
+   "id": "R-0432",
+   "answer": "DRAIN",
+   "pred": "DRAIN",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 220,
+   "completion_tokens": 6,
+   "ms": 3595.8
+  },
+  {
+   "id": "R-1389",
+   "answer": "BUILD",
+   "pred": "BUILD",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 222,
+   "completion_tokens": 5,
+   "ms": 3512.0
+  },
+  {
+   "id": "R-1692",
+   "answer": "FOOD",
+   "pred": "FOOD",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 224,
+   "completion_tokens": 6,
+   "ms": 4426.0
+  },
+  {
+   "id": "R-0257",
+   "answer": "SIGNS",
+   "pred": "SIGNS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 224,
+   "completion_tokens": 6,
+   "ms": 3786.3
+  },
+  {
+   "id": "R-0229",
+   "answer": "ROADS",
+   "pred": "ROADS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 229,
+   "completion_tokens": 6,
+   "ms": 3710.7
+  },
+  {
+   "id": "R-0435",
+   "answer": "LIGHT",
+   "pred": "LIGHT",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 223,
+   "completion_tokens": 5,
+   "ms": 3254.1
+  },
+  {
+   "id": "R-0501",
+   "answer": "WASTE",
+   "pred": "WASTE",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 228,
+   "completion_tokens": 6,
+   "ms": 3617.9
+  },
+  {
+   "id": "R-0461",
+   "answer": "PARKS",
+   "pred": "PARKS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 238,
+   "completion_tokens": 7,
+   "ms": 3624.3
+  },
+  {
+   "id": "R-0459",
+   "answer": "DRAIN",
+   "pred": "DRAIN",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 232,
+   "completion_tokens": 6,
+   "ms": 3684.1
+  },
+  {
+   "id": "R-1421",
+   "answer": "BUILD",
+   "pred": "BUILD",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 249,
+   "completion_tokens": 5,
+   "ms": 4103.1
+  },
+  {
+   "id": "R-1892",
+   "answer": "FOOD",
+   "pred": "FOOD",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 254,
+   "completion_tokens": 6,
+   "ms": 3678.2
+  },
+  {
+   "id": "R-0280",
+   "answer": "SIGNS",
+   "pred": "SIGNS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 234,
+   "completion_tokens": 6,
+   "ms": 3689.7
+  },
+  {
+   "id": "R-0296",
+   "answer": "ROADS",
+   "pred": "ROADS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 224,
+   "completion_tokens": 6,
+   "ms": 3962.2
+  },
+  {
+   "id": "R-0443",
+   "answer": "LIGHT",
+   "pred": "LIGHT",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 220,
+   "completion_tokens": 5,
+   "ms": 4826.5
+  },
+  {
+   "id": "R-0506",
+   "answer": "WASTE",
+   "pred": "WASTE",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 236,
+   "completion_tokens": 6,
+   "ms": 4386.7
+  },
+  {
+   "id": "R-0464",
+   "answer": "DRAIN",
+   "pred": "DRAIN",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 229,
+   "completion_tokens": 6,
+   "ms": 3058.6
+  },
+  {
+   "id": "R-1423",
+   "answer": "BUILD",
+   "pred": "BUILD",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 238,
+   "completion_tokens": 5,
+   "ms": 3408.0
+  },
+  {
+   "id": "R-0281",
+   "answer": "SIGNS",
+   "pred": "SIGNS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 221,
+   "completion_tokens": 6,
+   "ms": 4604.1
+  },
+  {
+   "id": "R-0298",
+   "answer": "ROADS",
+   "pred": "ROADS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 235,
+   "completion_tokens": 6,
+   "ms": 4553.1
+  },
+  {
+   "id": "R-0496",
+   "answer": "LIGHT",
+   "pred": "LIGHT",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 217,
+   "completion_tokens": 5,
+   "ms": 3696.9
+  },
+  {
+   "id": "R-0536",
+   "answer": "WASTE",
+   "pred": "WASTE",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 222,
+   "completion_tokens": 6,
+   "ms": 2670.5
+  },
+  {
+   "id": "R-0603",
+   "answer": "PARKS",
+   "pred": "PARKS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 231,
+   "completion_tokens": 7,
+   "ms": 3139.7
+  },
+  {
+   "id": "R-0469",
+   "answer": "DRAIN",
+   "pred": "DRAIN",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 228,
+   "completion_tokens": 6,
+   "ms": 3505.7
+  },
+  {
+   "id": "R-1954",
+   "answer": "BUILD",
+   "pred": "BUILD",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 232,
+   "completion_tokens": 5,
+   "ms": 3196.4
+  },
+  {
+   "id": "R-0335",
+   "answer": "SIGNS",
+   "pred": "SIGNS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 233,
+   "completion_tokens": 6,
+   "ms": 3335.4
+  },
+  {
+   "id": "R-0326",
+   "answer": "ROADS",
+   "pred": "ROADS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 229,
+   "completion_tokens": 6,
+   "ms": 2734.2
+  },
+  {
+   "id": "R-0533",
+   "answer": "LIGHT",
+   "pred": "LIGHT",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 222,
+   "completion_tokens": 5,
+   "ms": 5461.8
+  },
+  {
+   "id": "R-0567",
+   "answer": "WASTE",
+   "pred": "WASTE",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 217,
+   "completion_tokens": 6,
+   "ms": 6153.3
+  },
+  {
+   "id": "R-0644",
+   "answer": "PARKS",
+   "pred": "PARKS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 221,
+   "completion_tokens": 7,
+   "ms": 4062.1
+  },
+  {
+   "id": "R-0470",
+   "answer": "DRAIN",
+   "pred": "DRAIN",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 231,
+   "completion_tokens": 6,
+   "ms": 5424.8
+  },
+  {
+   "id": "R-1966",
+   "answer": "BUILD",
+   "pred": "BUILD",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 244,
+   "completion_tokens": 5,
+   "ms": 3905.0
+  },
+  {
+   "id": "R-0440",
+   "answer": "SIGNS",
+   "pred": "SIGNS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 232,
+   "completion_tokens": 6,
+   "ms": 3262.2
+  },
+  {
+   "id": "R-0329",
+   "answer": "ROADS",
+   "pred": "ROADS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 221,
+   "completion_tokens": 6,
+   "ms": 4020.5
+  },
+  {
+   "id": "R-0560",
+   "answer": "LIGHT",
+   "pred": "LIGHT",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 225,
+   "completion_tokens": 5,
+   "ms": 3486.2
+  },
+  {
+   "id": "R-0583",
+   "answer": "WASTE",
+   "pred": "WASTE",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 222,
+   "completion_tokens": 6,
+   "ms": 3437.9
+  },
+  {
+   "id": "R-0482",
+   "answer": "DRAIN",
+   "pred": "DRAIN",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 230,
+   "completion_tokens": 6,
+   "ms": 4520.0
+  },
+  {
+   "id": "R-1967",
+   "answer": "BUILD",
+   "pred": "BUILD",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 228,
+   "completion_tokens": 5,
+   "ms": 3825.1
+  },
+  {
+   "id": "R-0445",
+   "answer": "SIGNS",
+   "pred": "SIGNS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 231,
+   "completion_tokens": 6,
+   "ms": 4161.6
+  },
+  {
+   "id": "R-0330",
+   "answer": "ROADS",
+   "pred": "ROADS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 229,
+   "completion_tokens": 6,
+   "ms": 4176.5
+  },
+  {
+   "id": "R-0590",
+   "answer": "LIGHT",
+   "pred": "LIGHT",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 221,
+   "completion_tokens": 5,
+   "ms": 4162.9
+  },
+  {
+   "id": "R-0584",
+   "answer": "WASTE",
+   "pred": "WASTE",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 224,
+   "completion_tokens": 6,
+   "ms": 4206.3
+  },
+  {
+   "id": "R-0701",
+   "answer": "PARKS",
+   "pred": "PARKS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 220,
+   "completion_tokens": 7,
+   "ms": 5590.8
+  },
+  {
+   "id": "R-0484",
+   "answer": "DRAIN",
+   "pred": "DRAIN",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 225,
+   "completion_tokens": 6,
+   "ms": 4413.6
+  },
+  {
+   "id": "R-1968",
+   "answer": "BUILD",
+   "pred": "BUILD",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 230,
+   "completion_tokens": 5,
+   "ms": 3645.9
+  },
+  {
+   "id": "R-0446",
+   "answer": "SIGNS",
+   "pred": "SIGNS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 235,
+   "completion_tokens": 6,
+   "ms": 2917.8
+  },
+  {
+   "id": "R-0618",
+   "answer": "LIGHT",
+   "pred": "LIGHT",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 225,
+   "completion_tokens": 5,
+   "ms": 4816.5
+  },
+  {
+   "id": "R-0625",
+   "answer": "WASTE",
+   "pred": "WASTE",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 222,
+   "completion_tokens": 6,
+   "ms": 4664.2
+  },
+  {
+   "id": "R-0833",
+   "answer": "PARKS",
+   "pred": "PARKS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 219,
+   "completion_tokens": 7,
+   "ms": 3591.3
+  },
+  {
+   "id": "R-0447",
+   "answer": "SIGNS",
+   "pred": "SIGNS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 233,
+   "completion_tokens": 6,
+   "ms": 4196.8
+  },
+  {
+   "id": "R-0344",
+   "answer": "ROADS",
+   "pred": "ROADS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 228,
+   "completion_tokens": 6,
+   "ms": 5130.7
+  },
+  {
+   "id": "R-0691",
+   "answer": "LIGHT",
+   "pred": "LIGHT",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 219,
+   "completion_tokens": 5,
+   "ms": 3541.5
+  },
+  {
+   "id": "R-0660",
+   "answer": "WASTE",
+   "pred": "WASTE",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 223,
+   "completion_tokens": 6,
+   "ms": 5742.6
+  },
+  {
+   "id": "R-0866",
+   "answer": "PARKS",
+   "pred": "PARKS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 223,
+   "completion_tokens": 7,
+   "ms": 3907.6
+  },
+  {
+   "id": "R-0513",
+   "answer": "DRAIN",
+   "pred": "DRAIN",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 220,
+   "completion_tokens": 6,
+   "ms": 3779.3
+  },
+  {
+   "id": "R-0527",
+   "answer": "SIGNS",
+   "pred": "SIGNS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 233,
+   "completion_tokens": 6,
+   "ms": 3977.8
+  },
+  {
+   "id": "R-0362",
+   "answer": "ROADS",
+   "pred": "ROADS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 235,
+   "completion_tokens": 6,
+   "ms": 6964.3
+  },
+  {
+   "id": "R-0697",
+   "answer": "LIGHT",
+   "pred": "LIGHT",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 225,
+   "completion_tokens": 5,
+   "ms": 3018.4
+  },
+  {
+   "id": "R-0661",
+   "answer": "WASTE",
+   "pred": "WASTE",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 227,
+   "completion_tokens": 6,
+   "ms": 3403.7
+  },
+  {
+   "id": "R-0953",
+   "answer": "PARKS",
+   "pred": "PARKS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 223,
+   "completion_tokens": 7,
+   "ms": 3563.2
+  },
+  {
+   "id": "R-0548",
+   "answer": "DRAIN",
+   "pred": "DRAIN",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 230,
+   "completion_tokens": 6,
+   "ms": 4277.0
+  },
+  {
+   "id": "R-0528",
+   "answer": "SIGNS",
+   "pred": "SIGNS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 229,
+   "completion_tokens": 6,
+   "ms": 4332.7
+  },
+  {
+   "id": "R-0371",
+   "answer": "ROADS",
+   "pred": "ROADS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 228,
+   "completion_tokens": 6,
+   "ms": 3544.5
+  },
+  {
+   "id": "R-0759",
+   "answer": "LIGHT",
+   "pred": "LIGHT",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 222,
+   "completion_tokens": 5,
+   "ms": 3702.0
+  },
+  {
+   "id": "R-0664",
+   "answer": "WASTE",
+   "pred": "WASTE",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 221,
+   "completion_tokens": 6,
+   "ms": 6089.4
+  },
+  {
+   "id": "R-1000",
+   "answer": "PARKS",
+   "pred": "PARKS",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 230,
+   "completion_tokens": 7,
+   "ms": 3823.7
+  },
+  {
+   "id": "R-0574",
+   "answer": "DRAIN",
+   "pred": "DRAIN",
+   "source": "cache",
+   "model": "gpt-6-luna-classic",
+   "prompt_tokens": 229,
+   "completion_tokens": 6,
+   "ms": 4474.3
+  }
+ ]
+}

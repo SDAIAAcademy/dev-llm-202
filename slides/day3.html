@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="deck" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 3 · Adapting and shipping · Applied Natural Language Processing Engineering</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="day3.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<div class="deck" data-course="Applied Natural Language Processing Engineering" data-track="ai-engineering" data-day="Day 3">
+<section class="slide title" id="title" data-auto="title" data-minutes="2" data-label="Welcome" data-n="1">
+  <div class="kicker">SDAIA Academy · Applied Natural Language Processing Engineering</div>
+  <h1>Adapting and shipping</h1>
+  <p class="lead mt">Day 3: Entities, adapters in limited memory, and a service measured on a processor</p>
+  <div class="meta"><span class="track">AI Engineering Track</span><span>3 teaching days + capstone day</span><span>4 sessions · 4 labs</span><span>DEV-LLM-202</span></div>
+  <aside class="notes"><p>Welcome back. Today ends with a running service and the start of the capstone. Ask who finished the Lab 2.4 note and which router they recommended.</p></aside>
+</section>
+
+<section class="slide" id="agenda" data-auto="agenda" data-minutes="1" data-label="Agenda" data-n="2">
+  <div class="kicker">Today</div>
+  <h2>Adapting and shipping</h2>
+  <div class="agenda"><div class="item"><div><b>Session 1 · Token classification for entities</b><small>Labels on every token, scored on whole entities</small></div></div><div class="item"><div><b>Session 2 · Low-rank adapters</b><small>Freeze the model, train two thin matrices, and count what that saves</small></div></div><div class="item"><div><b>Session 3 · Quantised low-rank adapters</b><small>Store the frozen weights in four bits and train the adapter on top</small></div></div><div class="item"><div><b>Session 4 · CPU latency and a demo</b><small>One function for routing and extraction, timed on a processor, served with a demo and documented in a card</small></div></div></div>
+</section>
+
+<!-- ======================= SESSION 1 ======================= -->
+<section class="slide section" id="s1" data-auto="section" data-session="1" data-minutes="1" data-n="3">
+  <div class="kicker">Session 1</div>
+  <h1>Token classification for entities</h1>
+  <ul class="bullets outcomes"><li>Mask personal identifiers before any training</li><li>Align word-level entity labels to subword tokens</li><li>Score extraction at entity level and list its errors</li></ul>
+  <div class="sess-no">01</div>
+</section>
+
+<section class="slide" id="debrief-three-ways" data-lo="LO3" data-label="Debrief 2.4" data-minutes="6" data-n="4" data-session="1">
+  <div class="kicker">Debrief · Lab 2.4</div>
+  <h2>The prompted model scored 1.00; the encoder trailed the baseline</h2>
+  <table class="t small">
+    <tr><th>Router</th><th class="num">Macro</th><th class="num">Gulf</th><th class="num">Indirect</th></tr>
+    <tr><td>Baseline</td><td class="num">0.852</td><td class="num">0.61</td><td class="num">0.49</td></tr>
+    <tr class="hl"><td>Prompted</td><td class="num">1.000</td><td class="num">1.00</td><td class="num">1.00</td></tr>
+    <tr><td>Encoder</td><td class="num">0.708</td><td class="num">0.78</td><td class="num">0.15</td></tr>
+  </table>
+  <ul class="bullets mt">
+    <li>Re-split inside the training split, random: <b>55</b> held-out requests had a near-duplicate in training; by citizen file: <b>7</b>. The baseline scored 0.967 against 0.953 there.</li>
+    <li>Both trained routers fail most on <b>indirect</b> requests: the training split holds none.</li>
+    <li>Median time per request: 2.2 ms for the baseline and 18.2 ms for the encoder on a processor; 3.9 s for the prompted model over the network.</li>
+  </ul>
+  <p class="caption">Course run, variant 0: the 150 test requests the hosted run answered. Times are machine dependent.</p>
+  <aside class="notes"><p>Baseline: TF-IDF on characters; encoder: the course encoder, fine-tuned. The prompted time is network time on another day. Per 1,000 requests: 2.2 and 18.2 seconds of processor time for the two local routers, about 234,000 tokens for the prompted one. By variety, English and Modern Standard Arabic: baseline 0.88 and 0.86, encoder 0.70 and 0.63. The encoder beats the baseline only on Gulf dialect, and both trained routers fail on indirect requests, which neither saw in training. Take recommendations from the room: a defensible one names the number that decided it, says what happens to requests the router is unsure of, and says what it would measure next. Ask each participant for the number that decided theirs.</p></aside>
+</section>
+
+<section class="slide" id="mask-before-training" data-lo="LO4 LO6" data-label="Mask first" data-minutes="3" data-n="5" data-session="1">
+  <div class="kicker">Personal data</div>
+  <h2>Mask identifiers before training, not only at the service</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>A model can memorise what it trains on; logs and checkpoints keep what passes through them.</li>
+      <li>Mask contact numbers and file codes in the training data, keep the entity spans aligned, and <b>prove none remain</b>.</li>
+      <li>The Personal Data Protection Law (Article 11) limits personal data to the minimum necessary for the purpose: the router needs the problem and the place, not the person.</li>
+    </ul>
+    <div class="card c-coral"><h4>Keep the spans right</h4><p class="small mb0">Replacing a number with <code>[PHONE]</code> shifts every character after it. Apply the replacements from right to left, or move the spans with them.</p></div>
+  </div>
+  <aside class="notes"><p>Lab 3.1 starts here: mask, then check that every entity span still covers the same text. The masks come out of the tokeniser as unknown pieces, because it never saw them in training; that is one of the things to note.</p></aside>
+</section>
+
+<section class="slide" id="bio-on-subwords" data-lo="LO4" data-label="BIO labels" data-minutes="5" data-n="6" data-session="1">
+  <div class="kicker">Token classification</div>
+  <h2>Entity spans become one tag per subword piece</h2>
+  <div class="cols cols-2">
+    <table class="t small">
+      <tr><th>Piece</th><th>Tag</th></tr>
+      <tr><td><code>[CLS]</code></td><td>ignored (-100)</td></tr>
+      <tr><td><code>Street</code></td><td>B-STREET</td></tr>
+      <tr><td><code>3</code></td><td>I-STREET</td></tr>
+      <tr><td><code>07</code></td><td>I-STREET</td></tr>
+      <tr><td><code>is</code></td><td>O</td></tr>
+      <tr><td><code>[SEP]</code></td><td>ignored (-100)</td></tr>
+    </table>
+    <ul class="bullets">
+      <li><b>B-</b> begins an entity, <b>I-</b> continues it, <b>O</b> is outside every entity.</li>
+      <li>Use the tokeniser's character offsets to place each piece inside or outside a span.</li>
+      <li>Special tokens get <code>-100</code>: the loss and the scores ignore them.</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>The pieces here are illustrative. With five entity types there are eleven tags. The common bug: labelling by word index after the tokeniser has split words, so every tag after the first split is shifted by one.</p></aside>
+</section>
+
+<section class="slide" id="entity-level" data-lo="LO4" data-label="Entity-level F1" data-minutes="4" data-n="7" data-session="1">
+  <div class="kicker">Scoring extraction</div>
+  <h2>Score whole entities, not tokens</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>Most tokens are <code>O</code>, so <b>token accuracy</b> is high even for a poor extractor.</li>
+      <li><b>Entity-level F1</b> counts an entity as found only when its type and both boundaries match.</li>
+      <li>Report it by type and by language: the weakest type is the one staff will notice.</li>
+    </ul>
+    <div class="card c-amber"><h4>Error kinds</h4><p class="small mb0"><b>Missed</b>: no prediction. <b>Extra</b>: a prediction with no entity. <b>Boundary</b>: right type, wrong span. <b>Type</b>: right span, wrong type.</p></div>
+  </div>
+  <aside class="notes"><p>seqeval computes entity-level scores from tag sequences. Lab 3.1 sorts every error into one of the four kinds and asks which are the model's fault and which the labels'.</p></aside>
+</section>
+
+<section class="slide" id="check-entities" data-label="Checkpoint" data-lo="LO4" data-minutes="3" data-n="8" data-session="1">
+  <div class="kicker">Checkpoint</div>
+  <h2>Found or not found?</h2>
+  <div class="quiz" data-type="single" data-lo="LO4" data-id="check-entities-q1">
+    <p class="lead">The gold entity is <code>District 12</code> (DIST). The extractor tags <code>District 12 near</code> as one DIST entity. How does entity-level scoring count it?</p>
+    <div class="opts">
+      <div class="opt" data-why="Overlap is not enough: entity level needs both boundaries" data-k="A">As found, because the type matches and it covers the gold span</div>
+      <div class="opt" data-ok data-k="B">As a boundary error: one miss and one extra</div>
+      <div class="opt" data-why="The type is right; only the span is wrong" data-k="C">As a type error</div>
+      <div class="opt" data-why="Token accuracy credits the matching pieces; entity scoring does not" data-k="D">As two thirds found, one per matching piece</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> An entity counts only when type and both boundaries match, so a span that is too long misses the gold entity and adds a wrong one.</div>
+  </div>
+  <aside class="notes"><p>Answer: B. This is why entity F1 sits below token accuracy. Some teams report partial-match scores too; if they do, they must say so.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-3-1" data-auto="lab" data-lab="3.1" data-minutes="35" data-label="Lab 3.1" data-n="9" data-session="1">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 3.1 · 35 min</div><h2>Train an entity extractor and inspect errors</h2><p class="lead small">Mask identifiers, convert entity spans to BIO labels on subwords, fine-tune a token-classification head on the course encoder, and report entity-level F1 by type and language with an error list.</p><a class="nb" href="../labs/D3_1_entities.ipynb">D3_1_entities.ipynb</a></div><ul class="checklist"><li>Mask identifiers and prove none remain <span class="min">6 min</span></li><li>Spans to word labels to subword labels <span class="min">8 min</span></li><li>Fine-tune the token-classification head <span class="min">8 min</span></li><li>Entity-level F1 by type and language <span class="min">6 min</span></li><li>An error list: missed, extra, wrong boundary, wrong type <span class="min">7 min</span></li><li class="stretch">✱ Stretch: Add a rule for asset codes and compare it with the model on that type</li></ul></div>
+  <aside class="notes"><p>Graded lab, AI tutor: own DLL_VARIANT, lab note at the end. Typical problems: masking left to right so spans drift, labelling special tokens O, comparing token accuracy with entity F1 as if they were the same scale. Training takes a few minutes on a processor. Early finishers: the stretch writes a rule for asset codes and compares it with the model.</p></aside>
+</section>
+
+<!-- ======================= SESSION 2 ======================= -->
+<section class="slide section" id="s2" data-auto="section" data-session="2" data-minutes="1" data-n="10">
+  <div class="kicker">Session 2</div>
+  <h1>Low-rank adapters</h1>
+  <ul class="bullets outcomes"><li>Implement a low-rank adapter around a frozen linear layer</li><li>Count trainable parameters and training memory</li><li>Compare an adapter run with full fine-tuning on the same split</li></ul>
+  <div class="sess-no">02</div>
+</section>
+
+<section class="slide" id="debrief-entities" data-lo="LO4" data-label="Debrief 3.1" data-minutes="4" data-n="11" data-session="2">
+  <div class="kicker">Debrief · Lab 3.1</div>
+  <h2>Entity F1 of 0.964; almost every error was an extra entity</h2>
+  <div class="cols cols-2">
+    <table class="t small">
+      <tr><th>Type</th><th class="num">F1</th><th>Variety</th><th class="num">F1</th></tr>
+      <tr><td>DIST</td><td class="num">0.98</td><td>en</td><td class="num">0.951</td></tr>
+      <tr><td>STREET</td><td class="num">1.00</td><td>msa</td><td class="num">0.975</td></tr>
+      <tr class="hl"><td>LANDMARK</td><td class="num">0.93</td><td>gulf</td><td class="num">0.974</td></tr>
+      <tr><td>ASSET</td><td class="num">1.00</td><td></td><td></td></tr>
+      <tr class="hl"><td>DATE</td><td class="num">0.92</td><td></td><td></td></tr>
+    </table>
+    <ul class="bullets">
+      <li>Token accuracy 0.990, entity F1 0.964: weakest on English, the variety with the indirect phrasings.</li>
+      <li><b>68 extra</b> entities, <b>2</b> wrong boundaries, no misses: 38 of the extras were DATE tags on ordinary words of indirect requests.</li>
+    </ul>
+  </div>
+  <p class="caption">Course run, variant 0: 410 test requests.</p>
+  <aside class="notes"><p>The extras cluster in the indirect phrasings, which the training split does not hold: the same gap as in routing. The word for "the intersection" was tagged LANDMARK several times; ask whether that is the model's fault or a labelling choice.</p></aside>
+</section>
+
+<section class="slide" id="why-adapters" data-lo="LO5" data-label="Why adapters" data-minutes="4" data-n="12" data-session="2">
+  <div class="kicker">Limited memory</div>
+  <h2>Full fine-tuning keeps four copies of every weight</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>Weights, gradients and two Adam moments: 16 bytes per parameter in float32.</li>
+      <li>A free notebook accelerator has about 15 GB: full fine-tuning stops at well under 1 billion parameters.</li>
+      <li><b>Adapters</b> freeze the model and train a few small added matrices: gradients and optimiser state exist only for those.</li>
+    </ul>
+    <div class="card c-teal"><h4>And for shipping</h4><p class="small mb0">One frozen base serves every department's task; each task ships only its adapter.</p></div>
+  </div>
+  <aside class="notes"><p>Activations come on top and grow with batch size and sequence length. The course encoder is small enough that none of this binds; the labs count the bytes so that the arithmetic carries to a large model.</p></aside>
+</section>
+
+<section class="slide" id="lora" data-lo="LO5" data-label="Low-rank adapter" data-minutes="5" data-n="13" data-session="2">
+  <div class="kicker">Low-rank adaptation</div>
+  <h2>Learn a small correction to a frozen weight</h2>
+  <div class="cols cols-2">
+    <div class="stack">
+      <div class="callout note"><b>Output</b> = <i>x</i>·<i>W</i><sup>T</sup> + (<i>α</i>/<i>r</i>) · <i>x</i>·<i>A</i><sup>T</sup>·<i>B</i><sup>T</sup></div>
+      <ul class="bullets">
+        <li><i>W</i> (out × in) is frozen.</li>
+        <li><i>A</i> (<i>r</i> × in) starts random; <i>B</i> (out × <i>r</i>) starts at zero, so training starts from the base model.</li>
+        <li>The rank <i>r</i> is small: 4, 8, 16.</li>
+      </ul>
+    </div>
+    <table class="t small">
+      <tr><th>A 768 × 768 projection</th><th class="num">Trained numbers</th></tr>
+      <tr><td>Full matrix</td><td class="num">589,824</td></tr>
+      <tr class="hl"><td>Rank-8 adapter: 8 × (768 + 768)</td><td class="num">12,288</td></tr>
+    </table>
+  </div>
+  <aside class="notes"><p>768 is BERT-base's hidden size; the course encoder's 128 is Lab 3.2's to count. Ask why B starts at zero and not A as well: if both were zero, no gradient would reach either.</p></aside>
+</section>
+
+<section class="slide" id="where-adapters-go" data-lo="LO5" data-label="Where they go" data-minutes="4" data-n="14" data-session="2">
+  <div class="kicker">Placement</div>
+  <h2>Wrap the attention projections; keep the new head trainable</h2>
+  <div class="flow">
+    <div class="step c-slate"><b>Frozen</b>embeddings, key, feed-forward</div>
+    <div class="arrow">→</div>
+    <div class="step c-teal"><b>Adapters</b>on query and value in every layer</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>Trainable</b>the pooler and the classification head</div>
+  </div>
+  <div class="callout tip mt"><b>Fold for serving.</b> After training, <i>W</i> + (<i>α</i>/<i>r</i>)·<i>B</i>·<i>A</i> is one matrix of the original shape: the merged layer runs as fast as the original.</div>
+  <aside class="notes"><p>PEFT does all of this with a configuration; the lab writes the layer by hand so that nothing is hidden. The classification head is new, so it must train whatever else is frozen.</p></aside>
+</section>
+
+<section class="slide" id="peft-in-practice" data-lo="LO5" data-label="PEFT" data-minutes="4" data-n="15" data-session="2">
+  <div class="kicker">In practice</div>
+  <h2>PEFT does the wrapping from a configuration</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="adapters with PEFT"><code class="language-python"><span class="hljs-keyword">from</span> peft <span class="hljs-keyword">import</span> LoraConfig, get_peft_model
+
+config = LoraConfig(r=<span class="hljs-number">8</span>, lora_alpha=<span class="hljs-number">16</span>,
+                    target_modules=[<span class="hljs-string">&quot;query&quot;</span>, <span class="hljs-string">&quot;value&quot;</span>],
+                    modules_to_save=[<span class="hljs-string">&quot;classifier&quot;</span>],
+                    task_type=<span class="hljs-string">&quot;SEQ_CLS&quot;</span>)
+model = get_peft_model(model, config)
+model.print_trainable_parameters()</code></pre>
+    <ul class="bullets">
+      <li>The same choices as the lab: rank, alpha, which projections, which new layers train.</li>
+      <li>Save and load only the adapter; merge it into the base for serving.</li>
+      <li>Write the layer by hand once (Lab 3.2), so that the configuration is not a black box.</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>Module names depend on the architecture: BERT-style models call them query and value, many decoders q_proj and v_proj. print_trainable_parameters is the first check after wrapping: if it says 100%, nothing was frozen.</p></aside>
+</section>
+
+<section class="slide" id="check-lora" data-label="Checkpoint" data-lo="LO5" data-minutes="3" data-n="16" data-session="2">
+  <div class="kicker">Checkpoint</div>
+  <h2>What does the adapter save?</h2>
+  <div class="quiz" data-type="single" data-lo="LO5" data-id="check-lora-q1">
+    <p class="lead">You train a model with low-rank adapters instead of full fine-tuning. Which memory shrinks the most?</p>
+    <div class="opts">
+      <div class="opt" data-why="The frozen weights are still loaded in full for every forward pass" data-k="A">The memory for the model's weights</div>
+      <div class="opt" data-why="Activations depend on batch size and sequence length, which did not change" data-k="B">The memory for activations</div>
+      <div class="opt" data-why="The tokeniser and its vocabulary are untouched by adapters" data-k="C">The memory for the tokeniser</div>
+      <div class="opt" data-ok data-k="D">Gradients and optimiser state</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Only the adapter and head have gradients and Adam moments; the frozen base keeps its weights but needs neither.</div>
+  </div>
+  <aside class="notes"><p>Answer: D. The weights themselves shrink only when they are stored in fewer bits: that is Session 3.3.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-3-2" data-auto="lab" data-lab="3.2" data-minutes="35" data-label="Lab 3.2" data-n="17" data-session="2">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 3.2 · 35 min</div><h2>Adapt a model with low-rank adapters</h2><p class="lead small">Write a low-rank adapter layer, wrap the encoder's attention projections, train the router with it and with full fine-tuning, and compare trainable parameters, training memory and F1.</p><a class="nb" href="../labs/D3_2_lora.ipynb">D3_2_lora.ipynb</a></div><ul class="checklist"><li>A low-rank adapter layer and its test <span class="min">8 min</span></li><li>Wrap the query and value projections; freeze the rest <span class="min">6 min</span></li><li>Train with the adapter <span class="min">7 min</span></li><li>Full fine-tuning on the same split <span class="min">6 min</span></li><li>Memory and scores in one table <span class="min">8 min</span></li><li class="stretch">✱ Stretch: Try ranks 2, 8 and 32 and plot F1 against trainable parameters</li></ul></div>
+  <aside class="notes"><p>Graded lab, AI tutor: own DLL_VARIANT, lab note at the end. Typical problems: forgetting to freeze the base so the adapter run is full fine-tuning in disguise, initialising B randomly so the first step is noisy, counting the frozen weights as trainable. Early finishers: the stretch tries ranks 2, 8 and 32.</p></aside>
+</section>
+
+<!-- ======================= SESSION 3 ======================= -->
+<section class="slide section" id="s3" data-auto="section" data-session="3" data-minutes="1" data-n="18">
+  <div class="kicker">Session 3</div>
+  <h1>Quantised low-rank adapters</h1>
+  <ul class="bullets outcomes"><li>Quantise weights to four bits by blocks and measure the error</li><li>Train an adapter on a quantised frozen base</li><li>Choose the configuration that fits a memory budget</li></ul>
+  <div class="sess-no">03</div>
+</section>
+
+<section class="slide" id="debrief-lora" data-lo="LO5" data-label="Debrief 3.2" data-minutes="4" data-n="19" data-session="3">
+  <div class="kicker">Debrief · Lab 3.2</div>
+  <h2>3% of the parameters trained, the same macro F1</h2>
+  <table class="t small">
+    <tr><th>Run</th><th class="num">Trained</th><th class="num">Grad + Adam</th><th class="num">F1</th></tr>
+    <tr class="hl"><td>Adapter</td><td class="num">25,736</td><td class="num">0.31 MB</td><td class="num">0.704</td></tr>
+    <tr><td>Full</td><td class="num">803,080</td><td class="num">9.64 MB</td><td class="num">0.679</td></tr>
+  </table>
+  <ul class="bullets mt">
+    <li>Gradient and optimiser memory fell <b>31-fold</b>; the frozen weights (3.2 MB) are held in both runs.</li>
+    <li>The file to ship: <b>0.11 MB</b> for the adapter against 3.23 MB for the fully fine-tuned model.</li>
+    <li>The 0.025 gap in F1 is one run each: within what another seed could move.</li>
+  </ul>
+  <p class="caption">Course run, variant 0: a rank-8 adapter against full fine-tuning; F1 is macro F1. Training times are machine dependent and not compared here.</p>
+  <aside class="notes"><p>Do not let the room conclude that adapters are better: with one run each, the honest reading is "no worse here". Redo the arithmetic for a 1-billion-parameter model with the same share trained: 12 GB of gradients and optimiser state for full fine-tuning (16 GB with the weights), about 0.4 GB for the adapter (12 bytes for each of 32 million trained parameters).</p></aside>
+</section>
+
+<section class="slide" id="blockwise-quantisation" data-lo="LO5" data-label="Four bits" data-minutes="5" data-n="20" data-session="3">
+  <div class="kicker">Quantisation</div>
+  <h2>Four bits by blocks: one scale per block, fifteen levels</h2>
+  <div class="cols cols-2">
+    <ol class="bullets">
+      <li>Cut the weights into blocks.</li>
+      <li>Scale = the block's largest absolute value ÷ 7.</li>
+      <li>Code = the nearest whole number of scales, from −7 to 7.</li>
+      <li>Back = code × scale; the error is at most half a scale.</li>
+    </ol>
+    <table class="t small">
+      <tr><th>Weight</th><th class="num">0.21</th><th class="num">−0.07</th><th class="num">0.02</th><th class="num">−0.14</th></tr>
+      <tr><td>÷ 0.03</td><td class="num">7</td><td class="num">−2.33</td><td class="num">0.67</td><td class="num">−4.67</td></tr>
+      <tr class="frag" data-frag="b"><td>Code</td><td class="num">7</td><td class="num">−2</td><td class="num">1</td><td class="num">−5</td></tr>
+      <tr class="frag" data-frag="c"><td>Back</td><td class="num">0.21</td><td class="num">−0.06</td><td class="num">0.03</td><td class="num">−0.15</td></tr>
+    </table>
+  </div>
+  <aside class="notes"><p>A toy block of four for the board; the lab uses blocks of 16 to the whole matrix. Ask what one very large weight would do to a block: it widens the step, and the small weights round to zero. That is why blocks are small.</p></aside>
+</section>
+
+<section class="slide" id="block-size" data-lo="LO5" data-label="Block size" data-minutes="4" data-n="21" data-session="3">
+  <div class="kicker">Trade-off</div>
+  <h2>Smaller blocks: less error, more scales to store</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>Each code is half a byte; each scale is a float16, two bytes, per block.</li>
+      <li>Blocks of 64 add 2 / 64 bytes per weight: about 0.53 bytes in all, against 4 in float32.</li>
+      <li>Smaller blocks follow the local range of the weights; the error falls, the scales cost more.</li>
+    </ul>
+    <div class="card c-purple"><h4>QLoRA's recipe</h4><p class="small mb0">A 4-bit frozen base in blocks of 64, adapters in a higher precision, and the weights dequantised on the fly for each forward pass.</p></div>
+  </div>
+  <aside class="notes"><p>The original method also quantises the scales themselves and uses a 4-bit format shaped for normally distributed weights; the lab uses the simpler absmax rounding to keep it readable. The bitsandbytes library does this on accelerators.</p></aside>
+</section>
+
+<section class="slide" id="qlora-on-an-accelerator" data-lo="LO5" data-label="On an accelerator" data-minutes="4" data-n="22" data-session="3">
+  <div class="kicker">In practice</div>
+  <h2>On a notebook accelerator, the library quantises the base for you</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="4-bit base with an adapter"><code class="language-python">bnb = BitsAndBytesConfig(load_in_4bit=<span class="hljs-literal">True</span>,
+          bnb_4bit_quant_type=<span class="hljs-string">&quot;nf4&quot;</span>,
+          bnb_4bit_compute_dtype=torch.bfloat16)
+model = AutoModelForSequenceClassification.from_pretrained(
+          MODEL_ID, num_labels=<span class="hljs-number">8</span>, quantization_config=bnb)
+model = prepare_model_for_kbit_training(model)
+model = get_peft_model(model, config)</code></pre>
+    <ul class="bullets">
+      <li>bitsandbytes stores the frozen base in 4 bits on the accelerator; PEFT adds the adapters.</li>
+      <li>This needs an accelerator and a model download, so the course labs do the same steps by hand on its small encoder, on a processor.</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>Be explicit about the gap: the catalog outcome mentions a small open-weight model on a free notebook accelerator. The labs never download a model and run on a processor, so the hand-written version stands in; participants who have an accelerator can try this recipe in the capstone's adaptation part and report the memory they measure.</p></aside>
+</section>
+
+<section class="slide" id="memory-budget" data-lo="LO5" data-label="Budget" data-minutes="4" data-n="23" data-session="3">
+  <div class="kicker">Planning</div>
+  <h2>Choose the configuration that fits the budget</h2>
+  <table class="t small">
+    <tr><th>3 billion parameters, 8 GB budget</th><th class="num">Before activations</th><th>Fits?</th></tr>
+    <tr><td>Full fine-tuning, float32 + Adam (16 bytes)</td><td class="num">48 GB</td><td>no</td></tr>
+    <tr><td>Adapter on a float16 base (2 bytes)</td><td class="num">6 GB + adapter</td><td>tight</td></tr>
+    <tr class="hl"><td>Adapter on a 4-bit base (about 0.53 bytes)</td><td class="num">1.6 GB + adapter</td><td>yes</td></tr>
+  </table>
+  <div class="callout warn mt"><b>The saving is memory, not time.</b> Dequantising in every step adds work; a 4-bit run is not faster.</div>
+  <aside class="notes"><p>The adapter adds its own weights, gradients and optimiser state, small next to the base. Activations decide the batch size you can afford: leave room for them. Lab 3.3 does the same arithmetic for another model and budget.</p></aside>
+</section>
+
+<section class="slide" id="check-quantise" data-label="Checkpoint" data-lo="LO5" data-minutes="3" data-n="24" data-session="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>Why a scale per block?</h2>
+  <div class="quiz" data-type="single" data-lo="LO5" data-id="check-quantise-q1">
+    <p class="lead">Why does 4-bit quantisation keep one scale per block of weights rather than one scale for the whole matrix?</p>
+    <div class="opts">
+      <div class="opt" data-ok data-k="A">One large weight would widen the step for every weight</div>
+      <div class="opt" data-why="Scales take extra bytes, so blocks make the file larger, not smaller" data-k="B">Blocks make the stored file smaller</div>
+      <div class="opt" data-why="Dequantising is the same multiplication whatever the block size" data-k="C">Blocks make dequantising faster</div>
+      <div class="opt" data-why="The adapter trains in higher precision whatever the base's blocks" data-k="D">The adapter needs blocks to train</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> The step is the largest value divided by seven; with one scale for the matrix, a single outlier makes the step coarse everywhere and small weights round to zero.</div>
+  </div>
+  <aside class="notes"><p>Answer: A. Lab 3.3 measures the error for four block sizes, so this becomes a number in their note.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-3-3" data-auto="lab" data-lab="3.3" data-minutes="35" data-label="Lab 3.3" data-n="25" data-session="3">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 3.3 · 35 min</div><h2>Fit training into a memory budget</h2><p class="lead small">Added lab. Quantise the encoder's frozen weights to four bits by blocks, measure the rounding error, train an adapter on the quantised base, and pick the configuration that fits a stated memory budget.</p><a class="nb" href="../labs/D3_3_qlora.ipynb">D3_3_qlora.ipynb</a></div><ul class="checklist"><li>Blockwise 4-bit quantisation by hand <span class="min">8 min</span></li><li>Rounding error by block size <span class="min">6 min</span></li><li>A frozen quantised layer with an adapter <span class="min">7 min</span></li><li>Train and score on the router task <span class="min">7 min</span></li><li>Which configuration fits the budget <span class="min">7 min</span></li><li class="stretch">✱ Stretch: Quantise the embeddings too and measure what the scores lose</li></ul></div>
+  <aside class="notes"><p>Not graded; AI tutor. Typical problems: padding the last block with something other than zeros, storing the codes as floats so nothing is saved, forgetting that the key projection has no adapter. Early finishers: the stretch quantises the embeddings too.</p></aside>
+</section>
+
+<!-- ======================= SESSION 4 ======================= -->
+<section class="slide section" id="s4" data-auto="section" data-session="4" data-minutes="1" data-n="26">
+  <div class="kicker">Session 4</div>
+  <h1>CPU latency and a demo</h1>
+  <ul class="bullets outcomes"><li>Measure median and 95th percentile latency on a processor</li><li>Serve routing and extraction behind a small web service with a demo page</li><li>Write a model card with results by class and language</li></ul>
+  <div class="sess-no">04</div>
+</section>
+
+<section class="slide" id="debrief-qlora" data-lo="LO5" data-label="Debrief 3.3" data-minutes="3" data-n="27" data-session="4">
+  <div class="kicker">Debrief · Lab 3.3</div>
+  <h2>A 4-bit base cost 0.007 macro F1 against a float32 base</h2>
+  <div class="cols cols-2">
+    <table class="t small">
+      <tr><th>Block</th><th class="num">Mean error</th><th class="num">Bytes per weight</th></tr>
+      <tr><td>16</td><td class="num">0.0036</td><td class="num">0.625</td></tr>
+      <tr class="hl"><td>64</td><td class="num">0.0047</td><td class="num">0.531</td></tr>
+      <tr><td>256</td><td class="num">0.0058</td><td class="num">0.508</td></tr>
+      <tr><td>Whole matrix</td><td class="num">0.0080</td><td class="num">0.500</td></tr>
+    </table>
+    <ul class="bullets">
+      <li>Adapters on the 4-bit base: macro F1 <b>0.696</b>, against 0.704 on float32 (Lab 3.2).</li>
+      <li>One 4-bit layer's output was within <b>10%</b> of the float layer's on random input.</li>
+      <li>For 7 billion parameters and 16 GB, only the adapter runs fit; the 4-bit base leaves the most room.</li>
+    </ul>
+  </div>
+  <p class="caption">Course run, variant 0: the first query projection of the course encoder.</p>
+  <aside class="notes"><p>The 0.007 gap is one run each, as before. The budget answer in the lab counts weights, gradients and optimiser state only; activations decide the batch size on top.</p></aside>
+</section>
+
+<section class="slide" id="latency" data-lo="LO6" data-label="Latency" data-minutes="3" data-n="28" data-session="4">
+  <div class="kicker">Processor latency</div>
+  <h2>Compare the 95th percentile with the target, not the median</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>Time <b>one request at a time</b> on one thread, as the service will see them, after a warm-up.</li>
+      <li>The <b>median</b> is the typical request; the <b>95th percentile</b> is the slow one in twenty, which staff notice.</li>
+      <li>Say where you measured: the machine, the threads and the load. Timings are machine dependent.</li>
+    </ul>
+    <div class="card c-amber"><h4>Example</h4><p class="small mb0">Median 12 ms, 95th percentile 65 ms, target 50 ms: the target is <b>not</b> met, although the median looks comfortable.</p></div>
+  </div>
+  <aside class="notes"><p>Nearest-rank percentile: sort the times and take the value at position ceil(0.95 n). Lab 3.4 writes it and tests it on small cases first.</p></aside>
+</section>
+
+<section class="slide" id="predict-and-review" data-lo="LO6" data-label="Predict" data-minutes="3" data-n="29" data-session="4">
+  <div class="kicker">One function</div>
+  <h2>Mask, route, extract, and hand unsure requests to a person</h2>
+  <div class="flow">
+    <div class="step c-coral"><b>Mask</b>numbers and file codes</div>
+    <div class="arrow">→</div>
+    <div class="step c-teal"><b>Normalise</b>the Day 1 function</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>Route</b>department and confidence</div>
+    <div class="arrow">→</div>
+    <div class="step c-purple"><b>Extract</b>district, street, landmark, asset, date</div>
+  </div>
+  <div class="callout tip mt"><b>Below the threshold, a person decides.</b> The service sends low-confidence requests to intake staff instead of guessing; the share it sends is a figure for the model card.</div>
+  <aside class="notes"><p>The threshold trades staff time against wrong routings: a wrong routing delays a citizen's request. The course's service uses 0.6; the capstone asks participants to justify theirs.</p></aside>
+</section>
+
+<section class="slide" id="small-service" data-lo="LO6" data-label="Service" data-minutes="3" data-n="30" data-session="4">
+  <div class="kicker">Serving</div>
+  <h2>A small service, a demo page and a smoke test</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>One endpoint, <code>POST /predict</code>, and a page that calls it.</li>
+      <li>Listen on <code>127.0.0.1</code>: a demo, not a hardened public service.</li>
+      <li>Refuse empty or oversized text; never log the request text or an identifier.</li>
+      <li>A <b>smoke test</b> starts the service, sends a request and checks the answer's fields.</li>
+    </ul>
+    <div class="card c-teal"><h4>Tools</h4><p class="small mb0">The lab uses the standard library's HTTP server so that nothing is installed; Gradio or Streamlit give a richer demo in a few lines for the capstone.</p></div>
+  </div>
+  <aside class="notes"><p>The lab chooses a free port and stops the server at the end; remind participants to stop any server they start.</p></aside>
+</section>
+
+<section class="slide" id="service-card" data-lo="LO6" data-label="Model card" data-minutes="3" data-n="31" data-session="4">
+  <div class="kicker">Documentation</div>
+  <h2>The service's model card says where it is weaker</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li><b>Intended use</b>: suggest a department and list places and assets to intake staff. Not for decisions about citizens.</li>
+      <li><b>Results</b> by department and by variety, with the weaker variety named and its figure.</li>
+      <li><b>Data handling</b>: identifiers masked before training and never logged.</li>
+      <li><b>Limits</b>, and who decides when the service is unsure.</li>
+    </ul>
+    <div class="card c-purple"><h4>Segregation of duties</h4><p class="small mb0">The service suggests; intake staff confirm the routing. The person who signs off the model card is not the person who trained the model.</p></div>
+  </div>
+  <aside class="notes"><p>Four of the SDAIA AI Ethics Principles in practice: Fairness (results by variety), Privacy and Security (masking), Transparency and Explainability (the card), Accountability and Responsibility (sign-off by someone other than the developer). Staff confirming every routing keeps a person in the decision. Lab 3.4 writes the card from measured figures, not by hand.</p></aside>
+</section>
+
+<section class="slide" id="capstone-kickoff" data-label="Capstone" data-lo="LO6" data-minutes="4" data-n="32" data-session="4">
+  <div class="kicker">Capstone</div>
+  <h2>Your service for next month's requests, defended in ten minutes</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>600 synthetic requests of next month, with more Gulf dialect: <code>labs/capstone/</code>.</li>
+      <li>Submit a public repository: the three-way comparison, extraction, an adapter run, the service and demo, a model card, training logs and the commit history kept.</li>
+      <li>Defence: <b>6 minutes</b> of talk, then <b>4</b> of questions on a held-out slice you have not seen.</li>
+    </ul>
+    <table class="t small">
+      <tr><th>Criterion</th><th class="num">Weight</th></tr>
+      <tr><td>Three-way routing comparison</td><td class="num">25</td></tr>
+      <tr><td>Entity extraction</td><td class="num">20</td></tr>
+      <tr><td>Adaptation</td><td class="num">15</td></tr>
+      <tr><td>Service and demo</td><td class="num">20</td></tr>
+      <tr><td>Model card and responsible use</td><td class="num">20</td></tr>
+    </table>
+  </div>
+  <aside class="notes"><p>The capstone is AI-full: any assistant, every line defended live. It is 40% of the course and the defence 10%; passing needs 60% on the capstone. Lab 3.4 is the starting point. Tracked build time: three hours before the capstone day.</p></aside>
+</section>
+
+<section class="slide" id="review-day3" data-label="Review" data-lo="LO5 LO6" data-minutes="3" data-n="33" data-session="4">
+  <div class="kicker">Review</div>
+  <h2>Day 3 in one question</h2>
+  <div class="quiz" data-type="single" data-lo="LO6" data-id="review-day3-q1">
+    <p class="lead">Your service meets the latency target, but its model card shows Gulf-dialect routing well below the other varieties. What belongs in the card?</p>
+    <div class="opts">
+      <div class="opt" data-why="An average hides the citizens the service fails" data-k="A">The macro F1 over all varieties only</div>
+      <div class="opt" data-why="Dropping a variety from the test set hides the problem instead of reporting it" data-k="B">Results with the Gulf requests removed</div>
+      <div class="opt" data-ok data-k="C">The Gulf figure named as the weaker variety, with who decides when the service is unsure</div>
+      <div class="opt" data-why="Latency says nothing about which citizens are routed wrongly" data-k="D">The latency, since the target is met</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> A card states where the service is weaker, with the figure, and how a person stays in the loop for those requests.</div>
+  </div>
+  <aside class="notes"><p>Answer: C. This is the rubric's fifth criterion, and a common question in the defence.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-3-4" data-auto="lab" data-lab="3.4" data-minutes="35" data-label="Lab 3.4" data-n="34" data-session="4">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 3.4 · 35 min</div><h2>Serve, time and document the service</h2><p class="lead small">Added lab, and the capstone's start. Join the supplied router and extractor in one function, time it against a processor latency target, serve it with a demo page, and write a model card with results by class and language.</p><a class="nb" href="../labs/D3_4_service.ipynb">D3_4_service.ipynb</a></div><ul class="checklist"><li>One predict function: route and extract <span class="min">6 min</span></li><li>Median and 95th percentile latency against the target <span class="min">7 min</span></li><li>A small web service with a demo page <span class="min">8 min</span></li><li>A smoke test through the service <span class="min">5 min</span></li><li>The model card: results by class and language <span class="min">9 min</span></li><li class="stretch">✱ Stretch: Batch requests and measure throughput against latency</li></ul></div>
+  <aside class="notes"><p>Not graded; AI tutor; the start of the capstone. Typical problems: timing the first call with the model still loading, a percentile off by one, a server left running after the notebook. Early finishers: the stretch batches requests and compares throughput with latency.</p></aside>
+</section>
+
+<section class="slide" id="wrap-up" data-minutes="1" data-n="35" data-session="4">
+  <div class="kicker">Day 3 · wrap-up</div>
+  <h2>Three things to keep</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>Entities whole</h4><p class="small mb0">Score extraction by entity, type and language, and read the errors by kind.</p></div>
+    <div class="card c-coral"><h4>Memory by arithmetic</h4><p class="small mb0">Count bytes per parameter before you choose full fine-tuning, an adapter or a 4-bit base.</p></div>
+    <div class="card c-purple"><h4>A card that says where</h4><p class="small mb0">The 95th percentile against the target, results by variety, and a person for the unsure cases.</p></div>
+  </div>
+  <aside class="notes"><p>Guided self-study: write the Lab 3.1 and 3.2 notes; plan the capstone (60 minutes) and build it in the tracked time before the capstone day.</p></aside>
+</section>
+
+<section class="slide dark" id="next" data-label="Next" data-minutes="1" data-n="36" data-session="4">
+  <div class="kicker">Next</div>
+  <h2>Capstone day: your service, defended</h2>
+  <p class="lead">Ten minutes each: six of talk, four on a held-out slice. Bring the repository, the demo command and the model card.</p>
+  <aside class="notes"><p>Remind participants that the commit history and training logs are evidence: do not squash or rewrite them.</p></aside>
+</section>
+</div>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-09T11:24:51Z","version":"2027.1.0","commit":"d63ae93"},"course":{"id":"dev-llm-202","code":"DEV-LLM-202","title":"Applied Natural Language Processing Engineering","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/dev-llm-202/","repo":"SDAIAAcademy/dev-llm-202","home":"../index.html"},"deck":{"id":"day3","kind":"day","day":3,"label":"Day 3","title":"Adapting and shipping","prev":"day2.html","next":"capstone.html","md":"day3.md","alt":{}},"sessions":[{"n":1,"label":"Session 1","title":"Token classification for entities","slide":"s1","outcomes":["Mask personal identifiers before any training","Align word-level entity labels to subword tokens","Score extraction at entity level and list its errors"],"minutes":60,"lab":{"id":"3.1","title":"Train an entity extractor and inspect errors","minutes":35,"href":"../labs/D3_1_entities.ipynb"}},{"n":2,"label":"Session 2","title":"Low-rank adapters","slide":"s2","outcomes":["Implement a low-rank adapter around a frozen linear layer","Count trainable parameters and training memory","Compare an adapter run with full fine-tuning on the same split"],"minutes":60,"lab":{"id":"3.2","title":"Adapt a model with low-rank adapters","minutes":35,"href":"../labs/D3_2_lora.ipynb"}},{"n":3,"label":"Session 3","title":"Quantised low-rank adapters","slide":"s3","outcomes":["Quantise weights to four bits by blocks and measure the error","Train an adapter on a quantised frozen base","Choose the configuration that fits a memory budget"],"minutes":60,"lab":{"id":"3.3","title":"Fit training into a memory budget","minutes":35,"href":"../labs/D3_3_qlora.ipynb"}},{"n":4,"label":"Session 4","title":"CPU latency and a demo","slide":"s4","outcomes":["Measure median and 95th percentile latency on a processor","Serve routing and extraction behind a small web service with a demo page","Write a model card with results by class and language"],"minutes":60,"lab":{"id":"3.4","title":"Serve, time and document the service","minutes":35,"href":"../labs/D3_4_service.ipynb"}}],"slides":[{"id":"title","n":1,"title":"Adapting and shipping","kind":"title","session":0,"hash":"7cc54833","md":"#### [day3#title] Adapting and shipping\n\n*SDAIA Academy · Applied Natural Language Processing Engineering*\n\nDay 3: Entities, adapters in limited memory, and a service measured on a processor\n\nAI Engineering Track · 3 teaching days + capstone day · 4 sessions · 4 labs · DEV-LLM-202","notes":"Welcome back. Today ends with a running service and the start of the capstone. Ask who finished the Lab 2.4 note and which router they recommended.","minutes":2,"lo":[]},{"id":"agenda","n":2,"title":"Adapting and shipping","kind":"content","session":0,"hash":"fc597d9c","md":"#### [day3#agenda] Adapting and shipping\n\n*Today*\n\n- **Session 1 · Token classification for entities**: Labels on every token, scored on whole entities\n- **Session 2 · Low-rank adapters**: Freeze the model, train two thin matrices, and count what that saves\n- **Session 3 · Quantised low-rank adapters**: Store the frozen weights in four bits and train the adapter on top\n- **Session 4 · CPU latency and a demo**: One function for routing and extraction, timed on a processor, served with a demo and documented in a card","notes":"","minutes":1,"lo":[]},{"id":"s1","n":3,"title":"Token classification for entities","kind":"section","session":1,"hash":"62b576a3","md":"#### [day3#s1] Token classification for entities\n\n*Session 1*\n\n- Mask personal identifiers before any training\n- Align word-level entity labels to subword tokens\n- Score extraction at entity level and list its errors","notes":"","minutes":1,"lo":["LO4"]},{"id":"debrief-three-ways","n":4,"title":"The prompted model scored 1.00; the encoder trailed the baseline","kind":"content","session":1,"hash":"c4932378","md":"#### [day3#debrief-three-ways] The prompted model scored 1.00; the encoder trailed the baseline\n\n*Debrief · Lab 2.4*\n\n| Router | Macro | Gulf | Indirect |\n| --- | --- | --- | --- |\n| Baseline | 0.852 | 0.61 | 0.49 |\n| Prompted | 1.000 | 1.00 | 1.00 |\n| Encoder | 0.708 | 0.78 | 0.15 |\n\n- Re-split inside the training split, random: **55** held-out requests had a near-duplicate in training; by citizen file: **7**. The baseline scored 0.967 against 0.953 there.\n- Both trained routers fail most on **indirect** requests: the training split holds none.\n- Median time per request: 2.2 ms for the baseline and 18.2 ms for the encoder on a processor; 3.9 s for the prompted model over the network.\n\nCourse run, variant 0: the 150 test requests the hosted run answered. Times are machine dependent.","notes":"Baseline: TF-IDF on characters; encoder: the course encoder, fine-tuned. The prompted time is network time on another day. Per 1,000 requests: 2.2 and 18.2 seconds of processor time for the two local routers, about 234,000 tokens for the prompted one. By variety, English and Modern Standard Arabic: baseline 0.88 and 0.86, encoder 0.70 and 0.63. The encoder beats the baseline only on Gulf dialect, and both trained routers fail on indirect requests, which neither saw in training. Take recommendations from the room: a defensible one names the number that decided it, says what happens to requests the router is unsure of, and says what it would measure next. Ask each participant for the number that decided theirs.","minutes":6,"lo":["LO3"]},{"id":"mask-before-training","n":5,"title":"Mask identifiers before training, not only at the service","kind":"content","session":1,"hash":"bf930868","md":"#### [day3#mask-before-training] Mask identifiers before training, not only at the service\n\n*Personal data*\n\n- A model can memorise what it trains on; logs and checkpoints keep what passes through them.\n- Mask contact numbers and file codes in the training data, keep the entity spans aligned, and **prove none remain**.\n- The Personal Data Protection Law (Article 11) limits personal data to the minimum necessary for the purpose: the router needs the problem and the place, not the person.\n\n- **Keep the spans right.** Replacing a number with `[PHONE]` shifts every character after it. Apply the replacements from right to left, or move the spans with them.","notes":"Lab 3.1 starts here: mask, then check that every entity span still covers the same text. The masks come out of the tokeniser as unknown pieces, because it never saw them in training; that is one of the things to note.","minutes":3,"lo":["LO4","LO6"]},{"id":"bio-on-subwords","n":6,"title":"Entity spans become one tag per subword piece","kind":"content","session":1,"hash":"8fef52ab","md":"#### [day3#bio-on-subwords] Entity spans become one tag per subword piece\n\n*Token classification*\n\n| Piece | Tag |\n| --- | --- |\n| `[CLS]` | ignored (-100) |\n| `Street` | B-STREET |\n| `3` | I-STREET |\n| `07` | I-STREET |\n| `is` | O |\n| `[SEP]` | ignored (-100) |\n\n- **B-** begins an entity, **I-** continues it, **O** is outside every entity.\n- Use the tokeniser's character offsets to place each piece inside or outside a span.\n- Special tokens get `-100`: the loss and the scores ignore them.","notes":"The pieces here are illustrative. With five entity types there are eleven tags. The common bug: labelling by word index after the tokeniser has split words, so every tag after the first split is shifted by one.","minutes":5,"lo":["LO4"]},{"id":"entity-level","n":7,"title":"Score whole entities, not tokens","kind":"content","session":1,"hash":"24efa0cc","md":"#### [day3#entity-level] Score whole entities, not tokens\n\n*Scoring extraction*\n\n- Most tokens are `O`, so **token accuracy** is high even for a poor extractor.\n- **Entity-level F1** counts an entity as found only when its type and both boundaries match.\n- Report it by type and by language: the weakest type is the one staff will notice.\n\n- **Error kinds.** **Missed**: no prediction. **Extra**: a prediction with no entity. **Boundary**: right type, wrong span. **Type**: right span, wrong type.","notes":"seqeval computes entity-level scores from tag sequences. Lab 3.1 sorts every error into one of the four kinds and asks which are the model's fault and which the labels'.","minutes":4,"lo":["LO4"]},{"id":"check-entities","n":8,"title":"Found or not found?","kind":"quiz","session":1,"hash":"ac9da181","md":"#### [day3#check-entities] Found or not found?\n\n*Checkpoint*\n\n**Question:** The gold entity is `District 12` (DIST). The extractor tags `District 12 near` as one DIST entity. How does entity-level scoring count it?\n\n- A. As found, because the type matches and it covers the gold span\n- B. As a boundary error: one miss and one extra\n- C. As a type error\n- D. As two thirds found, one per matching piece","notes":"Answer: B. This is why entity F1 sits below token accuracy. Some teams report partial-match scores too; if they do, they must say so.","minutes":3,"lo":["LO4"]},{"id":"lab-3-1","n":9,"title":"Train an entity extractor and inspect errors","kind":"lab","session":1,"hash":"56ce01eb","md":"#### [day3#lab-3-1] Train an entity extractor and inspect errors\n\nLab 3.1 · 35 min\n\nMask identifiers, convert entity spans to BIO labels on subwords, fine-tune a token-classification head on the course encoder, and report entity-level F1 by type and language with an error list.\n\n[D3_1_entities.ipynb](https://sdaiaacademy.github.io/dev-llm-202/labs/D3_1_entities.ipynb)\n\n- [ ] Mask identifiers and prove none remain (6 min)\n- [ ] Spans to word labels to subword labels (8 min)\n- [ ] Fine-tune the token-classification head (8 min)\n- [ ] Entity-level F1 by type and language (6 min)\n- [ ] An error list: missed, extra, wrong boundary, wrong type (7 min)\n- [ ] ✱ Stretch: Add a rule for asset codes and compare it with the model on that type","notes":"Graded lab, AI tutor: own DLL_VARIANT, lab note at the end. Typical problems: masking left to right so spans drift, labelling special tokens O, comparing token accuracy with entity F1 as if they were the same scale. Training takes a few minutes on a processor. Early finishers: the stretch writes a rule for asset codes and compares it with the model.","minutes":35,"lo":[]},{"id":"s2","n":10,"title":"Low-rank adapters","kind":"section","session":2,"hash":"2e96c666","md":"#### [day3#s2] Low-rank adapters\n\n*Session 2*\n\n- Implement a low-rank adapter around a frozen linear layer\n- Count trainable parameters and training memory\n- Compare an adapter run with full fine-tuning on the same split","notes":"","minutes":1,"lo":["LO5"]},{"id":"debrief-entities","n":11,"title":"Entity F1 of 0.964; almost every error was an extra entity","kind":"content","session":2,"hash":"c04e3123","md":"#### [day3#debrief-entities] Entity F1 of 0.964; almost every error was an extra entity\n\n*Debrief · Lab 3.1*\n\n| Type | F1 | Variety | F1 |\n| --- | --- | --- | --- |\n| DIST | 0.98 | en | 0.951 |\n| STREET | 1.00 | msa | 0.975 |\n| LANDMARK | 0.93 | gulf | 0.974 |\n| ASSET | 1.00 |  |  |\n| DATE | 0.92 |  |  |\n\n- Token accuracy 0.990, entity F1 0.964: weakest on English, the variety with the indirect phrasings.\n- **68 extra** entities, **2** wrong boundaries, no misses: 38 of the extras were DATE tags on ordinary words of indirect requests.\n\nCourse run, variant 0: 410 test requests.","notes":"The extras cluster in the indirect phrasings, which the training split does not hold: the same gap as in routing. The word for \"the intersection\" was tagged LANDMARK several times; ask whether that is the model's fault or a labelling choice.","minutes":4,"lo":["LO4"]},{"id":"why-adapters","n":12,"title":"Full fine-tuning keeps four copies of every weight","kind":"content","session":2,"hash":"b5c9aaeb","md":"#### [day3#why-adapters] Full fine-tuning keeps four copies of every weight\n\n*Limited memory*\n\n- Weights, gradients and two Adam moments: 16 bytes per parameter in float32.\n- A free notebook accelerator has about 15 GB: full fine-tuning stops at well under 1 billion parameters.\n- **Adapters** freeze the model and train a few small added matrices: gradients and optimiser state exist only for those.\n\n- **And for shipping.** One frozen base serves every department's task; each task ships only its adapter.","notes":"Activations come on top and grow with batch size and sequence length. The course encoder is small enough that none of this binds; the labs count the bytes so that the arithmetic carries to a large model.","minutes":4,"lo":["LO5"]},{"id":"lora","n":13,"title":"Learn a small correction to a frozen weight","kind":"content","session":2,"hash":"5ae5a21b","md":"#### [day3#lora] Learn a small correction to a frozen weight\n\n*Low-rank adaptation*\n\n> **Output** = *x*·*W*T + (*α*/*r*) · *x*·*A*T·*B*T\n\n- *W* (out × in) is frozen.\n- *A* (*r* × in) starts random; *B* (out × *r*) starts at zero, so training starts from the base model.\n- The rank *r* is small: 4, 8, 16.\n\n| A 768 × 768 projection | Trained numbers |\n| --- | --- |\n| Full matrix | 589,824 |\n| Rank-8 adapter: 8 × (768 + 768) | 12,288 |","notes":"768 is BERT-base's hidden size; the course encoder's 128 is Lab 3.2's to count. Ask why B starts at zero and not A as well: if both were zero, no gradient would reach either.","minutes":5,"lo":["LO5"]},{"id":"where-adapters-go","n":14,"title":"Wrap the attention projections; keep the new head trainable","kind":"content","session":2,"hash":"fe322232","md":"#### [day3#where-adapters-go] Wrap the attention projections; keep the new head trainable\n\n*Placement*\n\n1. **Frozen** embeddings, key, feed-forward\n2. **Adapters** on query and value in every layer\n3. **Trainable** the pooler and the classification head\n\n> **Fold for serving.** After training, *W* + (*α*/*r*)·*B*·*A* is one matrix of the original shape: the merged layer runs as fast as the original.","notes":"PEFT does all of this with a configuration; the lab writes the layer by hand so that nothing is hidden. The classification head is new, so it must train whatever else is frozen.","minutes":4,"lo":["LO5"]},{"id":"peft-in-practice","n":15,"title":"PEFT does the wrapping from a configuration","kind":"content","session":2,"hash":"d3d6fd4c","md":"#### [day3#peft-in-practice] PEFT does the wrapping from a configuration\n\n*In practice*\n\n```python\n# file: adapters with PEFT\nfrom peft import LoraConfig, get_peft_model\n\nconfig = LoraConfig(r=8, lora_alpha=16,\n                    target_modules=[\"query\", \"value\"],\n                    modules_to_save=[\"classifier\"],\n                    task_type=\"SEQ_CLS\")\nmodel = get_peft_model(model, config)\nmodel.print_trainable_parameters()\n```\n\n- The same choices as the lab: rank, alpha, which projections, which new layers train.\n- Save and load only the adapter; merge it into the base for serving.\n- Write the layer by hand once (Lab 3.2), so that the configuration is not a black box.","notes":"Module names depend on the architecture: BERT-style models call them query and value, many decoders q_proj and v_proj. print_trainable_parameters is the first check after wrapping: if it says 100%, nothing was frozen.","minutes":4,"lo":["LO5"]},{"id":"check-lora","n":16,"title":"What does the adapter save?","kind":"quiz","session":2,"hash":"610ee72e","md":"#### [day3#check-lora] What does the adapter save?\n\n*Checkpoint*\n\n**Question:** You train a model with low-rank adapters instead of full fine-tuning. Which memory shrinks the most?\n\n- A. The memory for the model's weights\n- B. The memory for activations\n- C. The memory for the tokeniser\n- D. Gradients and optimiser state","notes":"Answer: D. The weights themselves shrink only when they are stored in fewer bits: that is Session 3.3.","minutes":3,"lo":["LO5"]},{"id":"lab-3-2","n":17,"title":"Adapt a model with low-rank adapters","kind":"lab","session":2,"hash":"39dda1a5","md":"#### [day3#lab-3-2] Adapt a model with low-rank adapters\n\nLab 3.2 · 35 min\n\nWrite a low-rank adapter layer, wrap the encoder's attention projections, train the router with it and with full fine-tuning, and compare trainable parameters, training memory and F1.\n\n[D3_2_lora.ipynb](https://sdaiaacademy.github.io/dev-llm-202/labs/D3_2_lora.ipynb)\n\n- [ ] A low-rank adapter layer and its test (8 min)\n- [ ] Wrap the query and value projections; freeze the rest (6 min)\n- [ ] Train with the adapter (7 min)\n- [ ] Full fine-tuning on the same split (6 min)\n- [ ] Memory and scores in one table (8 min)\n- [ ] ✱ Stretch: Try ranks 2, 8 and 32 and plot F1 against trainable parameters","notes":"Graded lab, AI tutor: own DLL_VARIANT, lab note at the end. Typical problems: forgetting to freeze the base so the adapter run is full fine-tuning in disguise, initialising B randomly so the first step is noisy, counting the frozen weights as trainable. Early finishers: the stretch tries ranks 2, 8 and 32.","minutes":35,"lo":[]},{"id":"s3","n":18,"title":"Quantised low-rank adapters","kind":"section","session":3,"hash":"391d8fc0","md":"#### [day3#s3] Quantised low-rank adapters\n\n*Session 3*\n\n- Quantise weights to four bits by blocks and measure the error\n- Train an adapter on a quantised frozen base\n- Choose the configuration that fits a memory budget","notes":"","minutes":1,"lo":["LO5"]},{"id":"debrief-lora","n":19,"title":"3% of the parameters trained, the same macro F1","kind":"content","session":3,"hash":"c8e89eb6","md":"#### [day3#debrief-lora] 3% of the parameters trained, the same macro F1\n\n*Debrief · Lab 3.2*\n\n| Run | Trained | Grad + Adam | F1 |\n| --- | --- | --- | --- |\n| Adapter | 25,736 | 0.31 MB | 0.704 |\n| Full | 803,080 | 9.64 MB | 0.679 |\n\n- Gradient and optimiser memory fell **31-fold**; the frozen weights (3.2 MB) are held in both runs.\n- The file to ship: **0.11 MB** for the adapter against 3.23 MB for the fully fine-tuned model.\n- The 0.025 gap in F1 is one run each: within what another seed could move.\n\nCourse run, variant 0: a rank-8 adapter against full fine-tuning; F1 is macro F1. Training times are machine dependent and not compared here.","notes":"Do not let the room conclude that adapters are better: with one run each, the honest reading is \"no worse here\". Redo the arithmetic for a 1-billion-parameter model with the same share trained: 12 GB of gradients and optimiser state for full fine-tuning (16 GB with the weights), about 0.4 GB for the adapter (12 bytes for each of 32 million trained parameters).","minutes":4,"lo":["LO5"]},{"id":"blockwise-quantisation","n":20,"title":"Four bits by blocks: one scale per block, fifteen levels","kind":"content","session":3,"hash":"b27b1f38","md":"#### [day3#blockwise-quantisation] Four bits by blocks: one scale per block, fifteen levels\n\n*Quantisation*\n\n1. Cut the weights into blocks.\n2. Scale = the block's largest absolute value ÷ 7.\n3. Code = the nearest whole number of scales, from −7 to 7.\n4. Back = code × scale; the error is at most half a scale.\n\n| Weight | 0.21 | −0.07 | 0.02 | −0.14 |\n| --- | --- | --- | --- | --- |\n| ÷ 0.03 | 7 | −2.33 | 0.67 | −4.67 |\n| Code | 7 | −2 | 1 | −5 |\n| Back | 0.21 | −0.06 | 0.03 | −0.15 |","notes":"A toy block of four for the board; the lab uses blocks of 16 to the whole matrix. Ask what one very large weight would do to a block: it widens the step, and the small weights round to zero. That is why blocks are small.","minutes":5,"lo":["LO5"]},{"id":"block-size","n":21,"title":"Smaller blocks: less error, more scales to store","kind":"content","session":3,"hash":"dd8687b3","md":"#### [day3#block-size] Smaller blocks: less error, more scales to store\n\n*Trade-off*\n\n- Each code is half a byte; each scale is a float16, two bytes, per block.\n- Blocks of 64 add 2 / 64 bytes per weight: about 0.53 bytes in all, against 4 in float32.\n- Smaller blocks follow the local range of the weights; the error falls, the scales cost more.\n\n- **QLoRA's recipe.** A 4-bit frozen base in blocks of 64, adapters in a higher precision, and the weights dequantised on the fly for each forward pass.","notes":"The original method also quantises the scales themselves and uses a 4-bit format shaped for normally distributed weights; the lab uses the simpler absmax rounding to keep it readable. The bitsandbytes library does this on accelerators.","minutes":4,"lo":["LO5"]},{"id":"qlora-on-an-accelerator","n":22,"title":"On a notebook accelerator, the library quantises the base for you","kind":"content","session":3,"hash":"914d8654","md":"#### [day3#qlora-on-an-accelerator] On a notebook accelerator, the library quantises the base for you\n\n*In practice*\n\n```python\n# file: 4-bit base with an adapter\nbnb = BitsAndBytesConfig(load_in_4bit=True,\n          bnb_4bit_quant_type=\"nf4\",\n          bnb_4bit_compute_dtype=torch.bfloat16)\nmodel = AutoModelForSequenceClassification.from_pretrained(\n          MODEL_ID, num_labels=8, quantization_config=bnb)\nmodel = prepare_model_for_kbit_training(model)\nmodel = get_peft_model(model, config)\n```\n\n- bitsandbytes stores the frozen base in 4 bits on the accelerator; PEFT adds the adapters.\n- This needs an accelerator and a model download, so the course labs do the same steps by hand on its small encoder, on a processor.","notes":"Be explicit about the gap: the catalog outcome mentions a small open-weight model on a free notebook accelerator. The labs never download a model and run on a processor, so the hand-written version stands in; participants who have an accelerator can try this recipe in the capstone's adaptation part and report the memory they measure.","minutes":4,"lo":["LO5"]},{"id":"memory-budget","n":23,"title":"Choose the configuration that fits the budget","kind":"content","session":3,"hash":"3a78792f","md":"#### [day3#memory-budget] Choose the configuration that fits the budget\n\n*Planning*\n\n| 3 billion parameters, 8 GB budget | Before activations | Fits? |\n| --- | --- | --- |\n| Full fine-tuning, float32 + Adam (16 bytes) | 48 GB | no |\n| Adapter on a float16 base (2 bytes) | 6 GB + adapter | tight |\n| Adapter on a 4-bit base (about 0.53 bytes) | 1.6 GB + adapter | yes |\n\n> **The saving is memory, not time.** Dequantising in every step adds work; a 4-bit run is not faster.","notes":"The adapter adds its own weights, gradients and optimiser state, small next to the base. Activations decide the batch size you can afford: leave room for them. Lab 3.3 does the same arithmetic for another model and budget.","minutes":4,"lo":["LO5"]},{"id":"check-quantise","n":24,"title":"Why a scale per block?","kind":"quiz","session":3,"hash":"79e6bf3c","md":"#### [day3#check-quantise] Why a scale per block?\n\n*Checkpoint*\n\n**Question:** Why does 4-bit quantisation keep one scale per block of weights rather than one scale for the whole matrix?\n\n- A. One large weight would widen the step for every weight\n- B. Blocks make the stored file smaller\n- C. Blocks make dequantising faster\n- D. The adapter needs blocks to train","notes":"Answer: A. Lab 3.3 measures the error for four block sizes, so this becomes a number in their note.","minutes":3,"lo":["LO5"]},{"id":"lab-3-3","n":25,"title":"Fit training into a memory budget","kind":"lab","session":3,"hash":"240be535","md":"#### [day3#lab-3-3] Fit training into a memory budget\n\nLab 3.3 · 35 min\n\nAdded lab. Quantise the encoder's frozen weights to four bits by blocks, measure the rounding error, train an adapter on the quantised base, and pick the configuration that fits a stated memory budget.\n\n[D3_3_qlora.ipynb](https://sdaiaacademy.github.io/dev-llm-202/labs/D3_3_qlora.ipynb)\n\n- [ ] Blockwise 4-bit quantisation by hand (8 min)\n- [ ] Rounding error by block size (6 min)\n- [ ] A frozen quantised layer with an adapter (7 min)\n- [ ] Train and score on the router task (7 min)\n- [ ] Which configuration fits the budget (7 min)\n- [ ] ✱ Stretch: Quantise the embeddings too and measure what the scores lose","notes":"Not graded; AI tutor. Typical problems: padding the last block with something other than zeros, storing the codes as floats so nothing is saved, forgetting that the key projection has no adapter. Early finishers: the stretch quantises the embeddings too.","minutes":35,"lo":[]},{"id":"s4","n":26,"title":"CPU latency and a demo","kind":"section","session":4,"hash":"c1a96622","md":"#### [day3#s4] CPU latency and a demo\n\n*Session 4*\n\n- Measure median and 95th percentile latency on a processor\n- Serve routing and extraction behind a small web service with a demo page\n- Write a model card with results by class and language","notes":"","minutes":1,"lo":["LO6"]},{"id":"debrief-qlora","n":27,"title":"A 4-bit base cost 0.007 macro F1 against a float32 base","kind":"content","session":4,"hash":"e4dfa2ca","md":"#### [day3#debrief-qlora] A 4-bit base cost 0.007 macro F1 against a float32 base\n\n*Debrief · Lab 3.3*\n\n| Block | Mean error | Bytes per weight |\n| --- | --- | --- |\n| 16 | 0.0036 | 0.625 |\n| 64 | 0.0047 | 0.531 |\n| 256 | 0.0058 | 0.508 |\n| Whole matrix | 0.0080 | 0.500 |\n\n- Adapters on the 4-bit base: macro F1 **0.696**, against 0.704 on float32 (Lab 3.2).\n- One 4-bit layer's output was within **10%** of the float layer's on random input.\n- For 7 billion parameters and 16 GB, only the adapter runs fit; the 4-bit base leaves the most room.\n\nCourse run, variant 0: the first query projection of the course encoder.","notes":"The 0.007 gap is one run each, as before. The budget answer in the lab counts weights, gradients and optimiser state only; activations decide the batch size on top.","minutes":3,"lo":["LO5"]},{"id":"latency","n":28,"title":"Compare the 95th percentile with the target, not the median","kind":"content","session":4,"hash":"17a65541","md":"#### [day3#latency] Compare the 95th percentile with the target, not the median\n\n*Processor latency*\n\n- Time **one request at a time** on one thread, as the service will see them, after a warm-up.\n- The **median** is the typical request; the **95th percentile** is the slow one in twenty, which staff notice.\n- Say where you measured: the machine, the threads and the load. Timings are machine dependent.\n\n- **Example.** Median 12 ms, 95th percentile 65 ms, target 50 ms: the target is **not** met, although the median looks comfortable.","notes":"Nearest-rank percentile: sort the times and take the value at position ceil(0.95 n). Lab 3.4 writes it and tests it on small cases first.","minutes":3,"lo":["LO6"]},{"id":"predict-and-review","n":29,"title":"Mask, route, extract, and hand unsure requests to a person","kind":"content","session":4,"hash":"7bce0117","md":"#### [day3#predict-and-review] Mask, route, extract, and hand unsure requests to a person\n\n*One function*\n\n1. **Mask** numbers and file codes\n2. **Normalise** the Day 1 function\n3. **Route** department and confidence\n4. **Extract** district, street, landmark, asset, date\n\n> **Below the threshold, a person decides.** The service sends low-confidence requests to intake staff instead of guessing; the share it sends is a figure for the model card.","notes":"The threshold trades staff time against wrong routings: a wrong routing delays a citizen's request. The course's service uses 0.6; the capstone asks participants to justify theirs.","minutes":3,"lo":["LO6"]},{"id":"small-service","n":30,"title":"A small service, a demo page and a smoke test","kind":"content","session":4,"hash":"711abf3c","md":"#### [day3#small-service] A small service, a demo page and a smoke test\n\n*Serving*\n\n- One endpoint, `POST /predict`, and a page that calls it.\n- Listen on `127.0.0.1`: a demo, not a hardened public service.\n- Refuse empty or oversized text; never log the request text or an identifier.\n- A **smoke test** starts the service, sends a request and checks the answer's fields.\n\n- **Tools.** The lab uses the standard library's HTTP server so that nothing is installed; Gradio or Streamlit give a richer demo in a few lines for the capstone.","notes":"The lab chooses a free port and stops the server at the end; remind participants to stop any server they start.","minutes":3,"lo":["LO6"]},{"id":"service-card","n":31,"title":"The service's model card says where it is weaker","kind":"content","session":4,"hash":"fbfabe75","md":"#### [day3#service-card] The service's model card says where it is weaker\n\n*Documentation*\n\n- **Intended use**: suggest a department and list places and assets to intake staff. Not for decisions about citizens.\n- **Results** by department and by variety, with the weaker variety named and its figure.\n- **Data handling**: identifiers masked before training and never logged.\n- **Limits**, and who decides when the service is unsure.\n\n- **Segregation of duties.** The service suggests; intake staff confirm the routing. The person who signs off the model card is not the person who trained the model.","notes":"Four of the SDAIA AI Ethics Principles in practice: Fairness (results by variety), Privacy and Security (masking), Transparency and Explainability (the card), Accountability and Responsibility (sign-off by someone other than the developer). Staff confirming every routing keeps a person in the decision. Lab 3.4 writes the card from measured figures, not by hand.","minutes":3,"lo":["LO6"]},{"id":"capstone-kickoff","n":32,"title":"Your service for next month's requests, defended in ten minutes","kind":"content","session":4,"hash":"19250d9b","md":"#### [day3#capstone-kickoff] Your service for next month's requests, defended in ten minutes\n\n*Capstone*\n\n- 600 synthetic requests of next month, with more Gulf dialect: `labs/capstone/`.\n- Submit a public repository: the three-way comparison, extraction, an adapter run, the service and demo, a model card, training logs and the commit history kept.\n- Defence: **6 minutes** of talk, then **4** of questions on a held-out slice you have not seen.\n\n| Criterion | Weight |\n| --- | --- |\n| Three-way routing comparison | 25 |\n| Entity extraction | 20 |\n| Adaptation | 15 |\n| Service and demo | 20 |\n| Model card and responsible use | 20 |","notes":"The capstone is AI-full: any assistant, every line defended live. It is 40% of the course and the defence 10%; passing needs 60% on the capstone. Lab 3.4 is the starting point. Tracked build time: three hours before the capstone day.","minutes":4,"lo":["LO6"]},{"id":"review-day3","n":33,"title":"Day 3 in one question","kind":"quiz","session":4,"hash":"0bb14e98","md":"#### [day3#review-day3] Day 3 in one question\n\n*Review*\n\n**Question:** Your service meets the latency target, but its model card shows Gulf-dialect routing well below the other varieties. What belongs in the card?\n\n- A. The macro F1 over all varieties only\n- B. Results with the Gulf requests removed\n- C. The Gulf figure named as the weaker variety, with who decides when the service is unsure\n- D. The latency, since the target is met","notes":"Answer: C. This is the rubric's fifth criterion, and a common question in the defence.","minutes":3,"lo":["LO5","LO6"]},{"id":"lab-3-4","n":34,"title":"Serve, time and document the service","kind":"lab","session":4,"hash":"d2ee2d55","md":"#### [day3#lab-3-4] Serve, time and document the service\n\nLab 3.4 · 35 min\n\nAdded lab, and the capstone's start. Join the supplied router and extractor in one function, time it against a processor latency target, serve it with a demo page, and write a model card with results by class and language.\n\n[D3_4_service.ipynb](https://sdaiaacademy.github.io/dev-llm-202/labs/D3_4_service.ipynb)\n\n- [ ] One predict function: route and extract (6 min)\n- [ ] Median and 95th percentile latency against the target (7 min)\n- [ ] A small web service with a demo page (8 min)\n- [ ] A smoke test through the service (5 min)\n- [ ] The model card: results by class and language (9 min)\n- [ ] ✱ Stretch: Batch requests and measure throughput against latency","notes":"Not graded; AI tutor; the start of the capstone. Typical problems: timing the first call with the model still loading, a percentile off by one, a server left running after the notebook. Early finishers: the stretch batches requests and compares throughput with latency.","minutes":35,"lo":[]},{"id":"wrap-up","n":35,"title":"Three things to keep","kind":"content","session":4,"hash":"1172c062","md":"#### [day3#wrap-up] Three things to keep\n\n*Day 3 · wrap-up*\n\n- **Entities whole.** Score extraction by entity, type and language, and read the errors by kind.\n- **Memory by arithmetic.** Count bytes per parameter before you choose full fine-tuning, an adapter or a 4-bit base.\n- **A card that says where.** The 95th percentile against the target, results by variety, and a person for the unsure cases.","notes":"Guided self-study: write the Lab 3.1 and 3.2 notes; plan the capstone (60 minutes) and build it in the tracked time before the capstone day.","minutes":1,"lo":[]},{"id":"next","n":36,"title":"Capstone day: your service, defended","kind":"content","session":4,"hash":"7937d263","md":"#### [day3#next] Capstone day: your service, defended\n\n*Next*\n\nTen minutes each: six of talk, four on a held-out slice. Bring the repository, the demo command and the model card.","notes":"Remind participants that the commit history and training logs are evidence: do not squash or rewrite them.","minutes":1,"lo":[]}],"activities":[{"id":"check-entities-q1","slide":"check-entities","type":"single","prompt":"The gold entity is District 12 (DIST). The extractor tags District 12 near as one DIST entity. How does entity-level scoring count it?","options":[{"key":"A","text":"As found, because the type matches and it covers the gold span"},{"key":"B","text":"As a boundary error: one miss and one extra"},{"key":"C","text":"As a type error"},{"key":"D","text":"As two thirds found, one per matching piece"}],"correct":[1],"explanation":"An entity counts only when type and both boundaries match, so a span that is too long misses the gold entity and adds a wrong one.","misconceptions":["Overlap is not enough: entity level needs both boundaries","","The type is right; only the span is wrong","Token accuracy credits the matching pieces; entity scoring does not"],"lo":["LO4"]},{"id":"check-lora-q1","slide":"check-lora","type":"single","prompt":"You train a model with low-rank adapters instead of full fine-tuning. Which memory shrinks the most?","options":[{"key":"A","text":"The memory for the model's weights"},{"key":"B","text":"The memory for activations"},{"key":"C","text":"The memory for the tokeniser"},{"key":"D","text":"Gradients and optimiser state"}],"correct":[3],"explanation":"Only the adapter and head have gradients and Adam moments; the frozen base keeps its weights but needs neither.","misconceptions":["The frozen weights are still loaded in full for every forward pass","Activations depend on batch size and sequence length, which did not change","The tokeniser and its vocabulary are untouched by adapters",""],"lo":["LO5"]},{"id":"check-quantise-q1","slide":"check-quantise","type":"single","prompt":"Why does 4-bit quantisation keep one scale per block of weights rather than one scale for the whole matrix?","options":[{"key":"A","text":"One large weight would widen the step for every weight"},{"key":"B","text":"Blocks make the stored file smaller"},{"key":"C","text":"Blocks make dequantising faster"},{"key":"D","text":"The adapter needs blocks to train"}],"correct":[0],"explanation":"The step is the largest value divided by seven; with one scale for the matrix, a single outlier makes the step coarse everywhere and small weights round to zero.","misconceptions":["","Scales take extra bytes, so blocks make the file larger, not smaller","Dequantising is the same multiplication whatever the block size","The adapter trains in higher precision whatever the base's blocks"],"lo":["LO5"]},{"id":"review-day3-q1","slide":"review-day3","type":"single","prompt":"Your service meets the latency target, but its model card shows Gulf-dialect routing well below the other varieties. What belongs in the card?","options":[{"key":"A","text":"The macro F1 over all varieties only"},{"key":"B","text":"Results with the Gulf requests removed"},{"key":"C","text":"The Gulf figure named as the weaker variety, with who decides when the service is unsure"},{"key":"D","text":"The latency, since the target is met"}],"correct":[2],"explanation":"A card states where the service is weaker, with the figure, and how a person stays in the loop for those requests.","misconceptions":["An average hides the citizens the service fails","Dropping a variety from the test set hides the problem instead of reporting it","","Latency says nothing about which citizens are routed wrongly"],"lo":["LO6"]}],"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":"day3.md","llms":"../llms.txt"},"tasks":[],"tools":[]},"bridge":{"allowedOrigins":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

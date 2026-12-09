@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="page" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Applied Natural Language Processing Engineering · SDAIA Academy</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<meta name="description" content="Trace Arabic and English requests through tokenisers, embeddings and attention, then route them and extract their entities three ways, adapt an encoder in limited memory and ship a measured service">
+<link rel="icon" href="_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="index.md">
+<link rel="describedby" href="llms.txt">
+<link rel="stylesheet" href="_engine/academy.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><div class="logo" id="logo"></div><nav><a href="slides/day1.html">Slides</a><a href="practice.html">Practice</a><a href="index.md" type="text/markdown">Markdown</a></nav></div>
+<div class="kicker">AI Engineering Track · SDAIA Academy · DEV-LLM-202</div>
+<h1>Applied Natural Language Processing Engineering<span class="sub ar" lang="ar" dir="rtl">هندسة معالجة اللغات الطبيعية التطبيقية</span></h1>
+<p>Trace Arabic and English requests through tokenisers, embeddings and attention, then route them and extract their entities three ways, adapt an encoder in limited memory and ship a measured service</p>
+<div class="meta"><span class="track">AI Engineering Track</span><span>3 teaching days + capstone day</span><span>30 hours</span><span>Level 200</span></div>
+</div>
+</header>
+<main class="wrap">
+<h2>About the course</h2>
+<p>The Academy's Applied NLP course. Participants trace Arabic and English text through tokenisers, embeddings and attention, build semantic search, and solve routing and entity-extraction tasks three ways: a classical baseline, a prompted generative model and a fine-tuned encoder. They adapt a model with low-rank adapters in free notebook memory and ship a small service with a model card. The data is a stream of synthetic citizen requests to a municipality.</p>
+<p><b>Who it is for:</b> Practitioners. Software engineers, data engineers and data scientists who put language, document and voice features into products and services.</p>
+<p><b>Format:</b> Intensive: 3 teaching days and a capstone day, with guided pre-work and a tracked follow-up task</p>
+<h2>The case study</h2>
+<div class="note info"><b>The municipality's request intake (fictional, unnamed city).</b> A city municipality receives free-text requests from citizens in English, Modern Standard Arabic and Gulf dialect, and must route each to one of eight departments and pull out where and what: district, street, landmark, asset code and date. Participants work on 2,000 synthetic requests from 687 incidents, 50 search queries and 50 parallel triples, all generated with a fixed seed; places are numbered codes, requesters are file codes and no person or place has a name.</div>
+<h2>The course</h2>
+<div class="day">
+<div class="day-head c-teal"><div><div class="t">Day 1 · 4 sessions · 4 labs</div><h3>Representing text</h3></div><a class="btn" href="slides/day1.html">Open the slides</a></div>
+<div class="scroll"><table>
+<tr><th>Session</th><th>Topic</th><th>Lab</th></tr>
+<tr><td>1</td><td><b>Subword tokenisers</b><br>How byte-pair encoding cuts text, and what that costs per language<ul><li>Explain how byte-pair encoding builds a vocabulary from merges</li><li>Count tokens per word for English and Arabic by hand and in code</li><li>Price the same request in three tokenisers</li></ul></td><td><a href="labs/D1_1_tokenisers.ipynb">Lab 1.1 · Compare token counts of three tokenisers on parallel text</a> <span class="muted">(35 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/dev-llm-202/blob/main/labs/D1_1_tokenisers.ipynb">Open in Colab</a></td></tr>
+<tr><td>2</td><td><b>Arabic script, diacritics and normalisation</b><br>One word, many spellings: what to fold together before a model sees it<ul><li>Identify diacritics, tatweel, alef forms and Arabic-Indic digits in raw requests</li><li>Implement a normaliser step by step and test each step</li><li>Measure what normalising changes in vocabulary, tokens and duplicates</li></ul></td><td><a href="labs/D1_2_normalise.ipynb">Lab 1.2 · Normalise Arabic requests and measure the change</a> <span class="muted">(35 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/dev-llm-202/blob/main/labs/D1_2_normalise.ipynb">Open in Colab</a></td></tr>
+<tr><td>3</td><td><b>Embeddings, vector indexes and semantic search</b><br>Requests as vectors, an index to search them, and recall at ten to score it<ul><li>Embed requests with a count-based model and with the course encoder</li><li>Search a vector index for the nearest requests</li><li>Measure recall at ten per model and per language</li></ul></td><td><a href="labs/D1_3_semantic_search.ipynb">Lab 1.3 · Build and score semantic search over 2,000 requests</a> <span class="muted">(35 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/dev-llm-202/blob/main/labs/D1_3_semantic_search.ipynb">Open in Colab</a></td></tr>
+<tr><td>4</td><td><b>Attention and positions</b><br>Inside one encoder layer: queries, keys, values and where word order comes from<ul><li>Compute one attention head by hand and check it against the model</li><li>Explain what position embeddings add to token embeddings</li><li>Follow a sentence from tokens to a predicted department</li></ul></td><td><a href="labs/D1_4_attention_trace.ipynb">Lab 1.4 · Trace a sentence through the small encoder</a> <span class="muted">(35 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/dev-llm-202/blob/main/labs/D1_4_attention_trace.ipynb">Open in Colab</a></td></tr>
+</table></div>
+</div>
+<div class="day">
+<div class="day-head c-cyan"><div><div class="t">Day 2 · 4 sessions · 4 labs</div><h3>Models that decide</h3></div><a class="btn" href="slides/day2.html">Open the slides</a></div>
+<div class="scroll"><table>
+<tr><th>Session</th><th>Topic</th><th>Lab</th></tr>
+<tr><td>1</td><td><b>Encoders, decoders and pretrained checkpoints</b><br>What a checkpoint holds, what its card promises, and which kind of model suits a decision<ul><li>Distinguish encoder, decoder and encoder-decoder models by their attention masks</li><li>Count a checkpoint's parameters and memory by number format</li><li>Read a model card for its data, limits and licence</li></ul></td><td><a href="labs/D2_1_checkpoint.ipynb">Lab 2.1 · Read a checkpoint and its model card</a> <span class="muted">(35 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/dev-llm-202/blob/main/labs/D2_1_checkpoint.ipynb">Open in Colab</a></td></tr>
+<tr><td>2</td><td><b>Baselines first, and the heads on top</b><br>Cheap baselines set the bar; a classification head and a token-classification head turn vectors into decisions<ul><li>Build a majority, a keyword and a TF-IDF baseline for routing</li><li>Distinguish a sequence-classification head from a token-classification head</li><li>Report macro F1 per class and per language</li></ul></td><td><a href="labs/D2_2_baselines.ipynb">Lab 2.2 · Baselines before any model</a> <span class="muted">(35 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/dev-llm-202/blob/main/labs/D2_2_baselines.ipynb">Open in Colab</a></td></tr>
+<tr><td>3</td><td><b>A prompted model as a zero-shot classifier</b><br>Routing with a prompt and no training, scored with precision, recall and F1<ul><li>Write a routing prompt with department descriptions and a closed label set</li><li>Parse and validate a generative model's answer into one label</li><li>Compute precision, recall and F1 per class, and macro against micro</li></ul></td><td><a href="labs/D2_3_zero_shot.ipynb">Lab 2.3 · A prompted model as a zero-shot router</a> <span class="muted">(35 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/dev-llm-202/blob/main/labs/D2_3_zero_shot.ipynb">Open in Colab</a></td></tr>
+<tr><td>4</td><td><b>Labels, splits and leakage; fine-tuning an encoder</b><br>A split that leaks flatters every model; fine-tune the encoder on an honest one<ul><li>Detect leakage from resubmitted requests across a random split</li><li>Fine-tune the course encoder for routing on a split by citizen file</li><li>Compare three routers on per-class F1, latency and cost in one table</li></ul></td><td><a href="labs/D2_4_three_ways.ipynb">Lab 2.4 · Route requests three ways and compare</a> <span class="muted">(35 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/dev-llm-202/blob/main/labs/D2_4_three_ways.ipynb">Open in Colab</a></td></tr>
+</table></div>
+</div>
+<div class="day">
+<div class="day-head c-coral"><div><div class="t">Day 3 · 4 sessions · 4 labs</div><h3>Adapting and shipping</h3></div><a class="btn" href="slides/day3.html">Open the slides</a></div>
+<div class="scroll"><table>
+<tr><th>Session</th><th>Topic</th><th>Lab</th></tr>
+<tr><td>1</td><td><b>Token classification for entities</b><br>Labels on every token, scored on whole entities<ul><li>Mask personal identifiers before any training</li><li>Align word-level entity labels to subword tokens</li><li>Score extraction at entity level and list its errors</li></ul></td><td><a href="labs/D3_1_entities.ipynb">Lab 3.1 · Train an entity extractor and inspect errors</a> <span class="muted">(35 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/dev-llm-202/blob/main/labs/D3_1_entities.ipynb">Open in Colab</a></td></tr>
+<tr><td>2</td><td><b>Low-rank adapters</b><br>Freeze the model, train two thin matrices, and count what that saves<ul><li>Implement a low-rank adapter around a frozen linear layer</li><li>Count trainable parameters and training memory</li><li>Compare an adapter run with full fine-tuning on the same split</li></ul></td><td><a href="labs/D3_2_lora.ipynb">Lab 3.2 · Adapt a model with low-rank adapters</a> <span class="muted">(35 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/dev-llm-202/blob/main/labs/D3_2_lora.ipynb">Open in Colab</a></td></tr>
+<tr><td>3</td><td><b>Quantised low-rank adapters</b><br>Store the frozen weights in four bits and train the adapter on top<ul><li>Quantise weights to four bits by blocks and measure the error</li><li>Train an adapter on a quantised frozen base</li><li>Choose the configuration that fits a memory budget</li></ul></td><td><a href="labs/D3_3_qlora.ipynb">Lab 3.3 · Fit training into a memory budget</a> <span class="muted">(35 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/dev-llm-202/blob/main/labs/D3_3_qlora.ipynb">Open in Colab</a></td></tr>
+<tr><td>4</td><td><b>CPU latency and a demo</b><br>One function for routing and extraction, timed on a processor, served with a demo and documented in a card<ul><li>Measure median and 95th percentile latency on a processor</li><li>Serve routing and extraction behind a small web service with a demo page</li><li>Write a model card with results by class and language</li></ul></td><td><a href="labs/D3_4_service.ipynb">Lab 3.4 · Serve, time and document the service</a> <span class="muted">(35 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/dev-llm-202/blob/main/labs/D3_4_service.ipynb">Open in Colab</a></td></tr>
+</table></div>
+</div>
+<div class="day">
+<div class="day-head c-amber"><div><div class="t">Capstone</div><h3>Capstone: a routing and extraction service and its defence</h3></div><a class="btn" href="slides/capstone.html">Open the slides</a></div>
+<div class="scroll"><table><tr><td>Ten-minute defences: six minutes of talk, four of questions on a held-out slice</td></tr></table></div>
+</div>
+<h2>Capstone</h2>
+<div class="two">
+<div><p>A routing and extraction service for synthetic requests, submitted as a repository with a demo and a model card, with a ten-minute defence</p><p><b>What you submit:</b> Individual. A public GitHub repository link: a routing and extraction service for the municipality's next month of synthetic requests (labs/capstone/), with a demo, a model card that reports results by class and language and states where the service is weaker, the three-way routing comparison, training logs and the commit history kept. Then a ten-minute defence: six minutes of talk, then four of questions in which the participant scores the service on a held-out slice the assessor chooses and explains three of its errors.</p><p><b>Format:</b> 6 min talk and demo · 4 min Q&amp;A</p></div>
+<div><h3>Rubric</h3><div class="bar c-teal"><span>Three-way routing comparison on a leak-free split: per-class F1 by language, latency and cost in one table<i style="--w:100%"></i></span><b>25%</b></div><div class="bar c-cyan"><span>Entity extraction: entity-level F1 by type and language, with an error list<i style="--w:80%"></i></span><b>20%</b></div><div class="bar c-coral"><span>Adaptation: a low-rank or quantised adapter run with memory use and scores against full fine-tuning<i style="--w:60%"></i></span><b>15%</b></div><div class="bar c-purple"><span>Service and demo: meets the processor latency target, passes the smoke test, the demo runs<i style="--w:80%"></i></span><b>20%</b></div><div class="bar c-amber"><span>Model card and responsible use: results by class and language, the weaker variety stated, identifiers masked before training<i style="--w:80%"></i></span><b>20%</b></div></div>
+</div>
+<h2>Outcomes</h2>
+<p>By the end of the course, participants can:</p>
+<div class="day"><div class="scroll"><table>
+<tr><th></th><th>Outcomes</th><th>Level</th><th>Evidence</th></tr>
+<tr><td><b>LO1</b></td><td>Explain how tokenisation, embeddings and attention turn a sentence into a prediction, given an Arabic and an English sentence and a small encoder</td><td>Awareness</td><td>an annotated trace completed without AI assistance</td></tr>
+<tr><td><b>LO2</b></td><td>Implement semantic search and measure recall at ten for two embedding models, given 2,000 requests and 50 labelled queries</td><td>Applied</td><td>recall per model and per language</td></tr>
+<tr><td><b>LO3</b></td><td>Measure a classical baseline, a prompted generative model and a fine-tuned encoder against each other on a routing task, given a labelled set with eight departments</td><td>Applied</td><td>per-class F1, latency and cost in one table</td></tr>
+<tr><td><b>LO4</b></td><td>Implement a token-classification model that extracts named entities, given annotated bilingual requests</td><td>Applied</td><td>entity-level F1 on a held-out set and an error list</td></tr>
+<tr><td><b>LO5</b></td><td>Apply low-rank and quantised low-rank adapters to fit training into limited memory, given a small open-weight model on a free notebook accelerator</td><td>Applied</td><td>memory use and scores against full fine-tuning</td></tr>
+<tr><td><b>LO6</b></td><td>Build a routing and extraction service with a demo interface and a model card, given a CPU latency target</td><td>Performance</td><td>a running demo and results by class and language, defended live</td></tr>
+</table></div></div>
+<h2>Tools</h2>
+<div class="grid">
+<div class="card c-teal"><h3>Model library and training framework</h3><p>Hugging Face Transformers · PyTorch</p></div>
+<div class="card c-cyan"><h3>Embeddings and vector index</h3><p>Sentence Transformers · FAISS · LanceDB</p></div>
+<div class="card c-coral"><h3>Baselines and metrics</h3><p>scikit-learn · seqeval</p></div>
+<div class="card c-purple"><h3>Parameter-efficient fine-tuning</h3><p>PEFT · a hand-written low-rank adapter layer</p></div>
+<div class="card c-green"><h3>Arabic text processing</h3><p>CAMeL Tools · Farasa</p></div>
+<div class="card c-teal"><h3>Demo interface</h3><p>Gradio · Streamlit</p></div>
+</div>
+<h2>Before you start</h2>
+<h3>Prerequisites</h3>
+<ul><li>FND-AIC-101 How Machine Learning Works</li><li>Trains a classifier in a notebook and reads precision, recall and F1</li><li>Setup: a laptop processor with uv, or Google Colab. Nothing downloads a model: the course ships its own small encoder. Run 00_setup_check before Day 1; see labs/README.md.</li></ul>
+<div class="note tip">The labs are notebooks. Open each one in Google Colab from the table above, or clone the repository and run them locally.</div>
+<h2>Sources</h2>
+<h3>Methods</h3>
+<ul><li><a href="https://aclanthology.org/P16-1162/">Sennrich, Haddow and Birch (2016): Neural Machine Translation of Rare Words with Subword Units (byte-pair encoding)</a></li><li><a href="https://arxiv.org/abs/1706.03762">Vaswani et al. (2017): Attention Is All You Need</a></li><li><a href="https://aclanthology.org/N19-1423/">Devlin et al. (2019): BERT, pre-training of deep bidirectional transformers</a></li><li><a href="https://arxiv.org/abs/2106.09685">Hu et al. (2021): LoRA, low-rank adaptation of large language models</a></li><li><a href="https://arxiv.org/abs/2305.14314">Dettmers et al. (2023): QLoRA, efficient finetuning of quantized language models</a></li><li><a href="https://arxiv.org/abs/1810.03993">Mitchell et al. (2019): Model Cards for Model Reporting</a></li></ul>
+<h3>Libraries</h3>
+<ul><li><a href="https://huggingface.co/docs/transformers/index">Hugging Face Transformers documentation</a></li><li><a href="https://huggingface.co/docs/tokenizers/index">Hugging Face Tokenizers documentation</a></li><li><a href="https://huggingface.co/docs/peft/index">PEFT documentation</a></li><li><a href="https://huggingface.co/docs/bitsandbytes/index">bitsandbytes documentation</a></li><li><a href="https://faiss.ai/">FAISS documentation</a></li><li><a href="https://scikit-learn.org/stable/modules/model_evaluation.html">scikit-learn: metrics and scoring</a></li><li><a href="https://github.com/chakki-works/seqeval">seqeval, entity-level evaluation for sequence labelling</a></li></ul>
+<h3>National references</h3>
+<ul><li><a href="https://sdaia.gov.sa/en/SDAIA/about/Documents/PersonalDataProtectionLaw.pdf">Personal Data Protection Law (SDAIA)</a></li><li><a href="https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf">AI Ethics Principles (SDAIA)</a></li><li><a href="https://sdaia.gov.sa/en/SDAIA/about/Documents/DataClassificationPolicy.pdf">Data Classification Policy (National Data Management Office, SDAIA)</a></li><li><a href="https://sdaia.gov.sa/en/SDAIA/about/Files/GenAIGuidelinesForGovernmentENCompressed.pdf">Generative AI Guidelines for Government (SDAIA)</a></li></ul>
+<h2>Files and links</h2>
+<div class="files">
+<a href="practice.html"><b>practice.html</b><span>Practice questions with feedback</span></a>
+<a href="index.md"><b>index.md</b><span>This page as Markdown, for an AI assistant</span></a>
+<a href="llms.txt"><b>llms.txt</b><span>The course for AI assistants (llms.txt)</span></a>
+<a href="https://github.com/SDAIAAcademy/dev-llm-202"><b>SDAIAAcademy/dev-llm-202</b><span>The course repository</span></a>
+</div>
+</main>
+<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Applied Natural Language Processing Engineering<br><span class="muted">Course version 2027.1.0 · engine 1.0.0 · built 2026-12-09 · commit d63ae93</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-09T11:24:51Z","version":"2027.1.0","commit":"d63ae93"},"course":{"id":"dev-llm-202","code":"DEV-LLM-202","title":"Applied Natural Language Processing Engineering","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/dev-llm-202/","repo":"SDAIAAcademy/dev-llm-202","home":"index.html"},"ai":{"context":{"course":"context/course.md","courseJs":"context/course.js","day":null,"llms":"llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<script src="_engine/academy.js"></script>
+</body>
+</html>

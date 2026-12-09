@@ -1,0 +1,54 @@
+{
+ "majority": {
+  "ROADS": 0.0,
+  "LIGHT": 0.2664,
+  "WASTE": 0.0,
+  "PARKS": 0.0,
+  "DRAIN": 0.0,
+  "BUILD": 0.0,
+  "FOOD": 0.0,
+  "SIGNS": 0.0,
+  "en": 0.0428,
+  "msa": 0.0217,
+  "gulf": 0.0321
+ },
+ "keywords": {
+  "ROADS": 0.6721,
+  "LIGHT": 0.5279,
+  "WASTE": 0.6885,
+  "PARKS": 0.5634,
+  "DRAIN": 0.8043,
+  "BUILD": 0.8276,
+  "FOOD": 0.9565,
+  "SIGNS": 0.8387,
+  "en": 0.6922,
+  "msa": 0.7578,
+  "gulf": 0.824
+ },
+ "tfidf words": {
+  "ROADS": 0.7543,
+  "LIGHT": 0.8345,
+  "WASTE": 0.7126,
+  "PARKS": 0.8837,
+  "DRAIN": 0.74,
+  "BUILD": 0.8276,
+  "FOOD": 0.8,
+  "SIGNS": 0.866,
+  "en": 0.8312,
+  "msa": 0.7592,
+  "gulf": 0.7553
+ },
+ "tfidf characters": {
+  "ROADS": 0.8022,
+  "LIGHT": 0.9134,
+  "WASTE": 0.7826,
+  "PARKS": 0.9348,
+  "DRAIN": 0.8364,
+  "BUILD": 0.8276,
+  "FOOD": 0.8,
+  "SIGNS": 0.8687,
+  "en": 0.8609,
+  "msa": 0.8319,
+  "gulf": 0.7426
+ }
+}

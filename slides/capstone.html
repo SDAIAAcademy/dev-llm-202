@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="deck" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capstone · Capstone: a routing and extraction service and its defence · Applied Natural Language Processing Engineering</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="capstone.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<div class="deck" data-course="Applied Natural Language Processing Engineering" data-track="ai-engineering" data-day="Capstone">
+<section class="slide title" id="title" data-auto="title" data-label="Welcome" data-n="1">
+  <div class="kicker">SDAIA Academy · Applied Natural Language Processing Engineering</div>
+  <h1>Capstone: a routing and extraction service and its defence</h1>
+  <p class="lead mt">Capstone: Ten-minute defences: six minutes of talk, four of questions on a held-out slice</p>
+  <div class="meta"><span class="track">AI Engineering Track</span><span>3 teaching days + capstone day</span><span>6 min talk and demo · 4 min Q&amp;A</span><span>DEV-LLM-202</span></div>
+  <aside class="notes"><p>Today belongs to the participants: keep your own talking to the opening and the closing. Before the room fills, confirm three things: every repository address has arrived, the held-out slices from the trainer pack are on the assessor's machine (one per participant, varied between neighbours), and the screen shows a participant's terminal clearly.</p></aside>
+</section>
+
+<section class="slide" id="agenda" data-label="Agenda" data-n="2">
+  <div class="kicker">Capstone day</div>
+  <h2>How the day runs</h2>
+  <div class="agenda">
+    <div class="item now"><div><b>Opening and final preparation</b><small>the Lab 3.4 debrief, the rubric, the rules, a rehearsal on a slice of your own</small></div></div>
+    <div class="item"><div><b>Sixteen defences</b><small>six minutes of talk, four of questions on a held-out slice</small></div></div>
+    <div class="item"><div><b>Review and the follow-up task</b><small>what the defences showed, then the tracked task</small></div></div>
+  </div>
+  <aside class="notes"><p>Minutes for the day: opening 15, preparation 45, sixteen defences of ten minutes with two-minute changeovers 192, review 28, follow-up brief 20; 300 in all. With fewer participants, finish early rather than lengthen the defences.</p></aside>
+</section>
+
+<section class="slide" id="debrief-service" data-label="Debrief 3.4" data-lo="LO6" data-n="3">
+  <div class="kicker">Debrief · Lab 3.4</div>
+  <h2>The supplied service met the latency target with room to spare</h2>
+  <div class="cols cols-2">
+    <table class="t small">
+      <tr><th>Measure</th><th class="num">Course run</th></tr>
+      <tr><td>Median latency, one thread</td><td class="num">4 ms</td></tr>
+      <tr><td>95th percentile (target 50 ms)</td><td class="num">7 ms</td></tr>
+      <tr><td>Routing macro F1, test split</td><td class="num">0.73</td></tr>
+      <tr><td>Sent to a person (confidence below 0.6)</td><td class="num">22%</td></tr>
+    </table>
+    <ul class="bullets">
+      <li>Fast enough is not good enough: one request in five still went to staff.</li>
+      <li>The card named the weaker variety and the weakest department from the figures, not by hand.</li>
+    </ul>
+  </div>
+  <p class="caption">Course run on one machine; latency is machine dependent.</p>
+  <aside class="notes"><p>The capstone asks each participant to improve on this starting point and to say where the service is still weaker. Ask two participants what they changed first, and which figure moved.</p></aside>
+</section>
+
+<section class="slide" id="what-you-hand-in" data-label="What you hand in" data-lo="LO6" data-n="4">
+  <div class="kicker">What the assessor already has</div>
+  <h2>A public repository, with its history and logs kept</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="card c-teal"><h4>1 · Three routers</h4><p class="small mb0">Baseline, prompted model, fine-tuned encoder: per-class F1 by language, latency and cost in one table.</p></div>
+    <div class="card c-cyan"><h4>2 · Entities</h4><p class="small mb0">Entity-level F1 by type and language, with an error list.</p></div>
+    <div class="card c-coral"><h4>3 · An adapter</h4><p class="small mb0">Low-rank or quantised, with memory and scores against full fine-tuning.</p></div>
+    <div class="card c-purple"><h4>4 · The service</h4><p class="small mb0">95th percentile against the target, a smoke test, a demo that starts from one command.</p></div>
+    <div class="card c-amber"><h4>5 · The model card</h4><p class="small mb0">Results by class and language, the weaker variety named, masking before training.</p></div>
+    <div class="card c-navy"><h4>6 · The evidence</h4><p class="small mb0">Training logs and the commit history, not squashed.</p></div>
+  </div>
+  <aside class="notes"><p>The brief is labs/capstone/README.md. Before today, clone each repository, start the demo from its README command and run the smoke test; tell a participant only whether it started, not a score.</p></aside>
+</section>
+
+<section class="slide" id="rubric" data-label="The rubric" data-n="5">
+  <div class="kicker">How the capstone is scored</div>
+  <h2>The rubric</h2>
+  <div class="bars">
+    <div class="row"><span>Three-way routing comparison, leak-free split</span><div class="bar c-teal" style="--w:100%"></div><span class="val">25%</span></div>
+    <div class="row"><span>Entity extraction by type and language</span><div class="bar c-cyan" style="--w:80%"></div><span class="val">20%</span></div>
+    <div class="row"><span>Adaptation: memory and scores</span><div class="bar c-coral" style="--w:60%"></div><span class="val">15%</span></div>
+    <div class="row"><span>Service: latency, smoke test, demo</span><div class="bar c-purple" style="--w:80%"></div><span class="val">20%</span></div>
+    <div class="row"><span>Model card and responsible use</span><div class="bar c-amber" style="--w:80%"></div><span class="val">20%</span></div>
+  </div>
+  <div class="callout tip mt"><b>Every figure comes from a run.</b> Say which command produced it and on which machine.</div>
+  <aside class="notes"><p>The capstone is 40% of the course and the live defence a further 10%, scored apart. The supervised check is 15% and the graded labs 35%. Passing needs 70% overall, 60% on the capstone and a pass on the supervised check. The descriptors for each criterion are in the trainer pack.</p></aside>
+</section>
+
+<section class="slide" id="rules" data-label="Rules" data-n="6">
+  <div class="kicker">Three rules for today</div>
+  <h2>Your service, your figures, your explanation</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="card c-teal"><h4>AI-full, defended</h4><p class="small mb0">An assistant may have written any of it. You explain every line the assessor points at.</p></div>
+    <div class="card c-coral"><h4>Synthetic and masked only</h4><p class="small mb0">No key, no .env file and no real personal data in the repository; only masked text went to a hosted model.</p></div>
+    <div class="card c-purple"><h4>No stand-in as a model</h4><p class="small mb0">A figure from the scripted stand-in is labelled as such, never reported as the prompted model's.</p></div>
+  </div>
+  <aside class="notes"><p>Authenticity rests on the commit history and the training logs, and on the live run on a slice the participant has not seen. In the questions, point at one figure in the table and ask which command produced it.</p></aside>
+</section>
+
+<section class="slide" id="format" data-label="Format" data-n="7">
+  <div class="kicker">Format</div>
+  <h2>Ten minutes for each defence</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal"><h4>Six minutes of talk</h4><p class="small mb0">The table that decided your router, the extractor's weakest type, what the adapter saved, the latency you measured, and the card's limits.</p></div>
+    <div class="card c-coral"><h4>Four minutes of questions</h4><p class="small mb0">The assessor hands you a held-out slice. You run your service on it, the assessor scores it, and you explain three of its errors.</p></div>
+  </div>
+  <div class="callout note mt"><b>Have it ready.</b> A clean clone open, the service started, and the command that writes predictions for a file.</div>
+  <aside class="notes"><p>Use a different slice for neighbouring participants. Score with labs/capstone/score.py against the slice's key from the trainer pack, then pick three errors: a wrong department, a missed or wrong entity, and a request sent to a person.</p></aside>
+</section>
+
+<section class="slide order" id="running-order" data-label="Running order, first half" data-n="8">
+  <div class="kicker">Running order</div>
+  <h2>Defences 1 to 8</h2>
+  <table class="t small">
+    <tr><th>#</th><th>Participant</th><th>Repository</th></tr>
+    <tr><td>1</td><td><input placeholder="participant"></td><td><input placeholder="repository"></td></tr>
+    <tr><td>2</td><td><input placeholder="participant"></td><td><input placeholder="repository"></td></tr>
+    <tr><td>3</td><td><input placeholder="participant"></td><td><input placeholder="repository"></td></tr>
+    <tr><td>4</td><td><input placeholder="participant"></td><td><input placeholder="repository"></td></tr>
+    <tr><td>5</td><td><input placeholder="participant"></td><td><input placeholder="repository"></td></tr>
+    <tr><td>6</td><td><input placeholder="participant"></td><td><input placeholder="repository"></td></tr>
+    <tr><td>7</td><td><input placeholder="participant"></td><td><input placeholder="repository"></td></tr>
+    <tr><td>8</td><td><input placeholder="participant"></td><td><input placeholder="repository"></td></tr>
+  </table>
+  <aside class="notes"><p>Type the names in at the start; the fields are not saved, so keep the list in your notes too. Take a break after the eighth defence.</p></aside>
+</section>
+
+<section class="slide order" id="running-order-2" data-label="Running order, second half" data-n="9">
+  <div class="kicker">Running order</div>
+  <h2>Defences 9 to 16</h2>
+  <table class="t small">
+    <tr><th>#</th><th>Participant</th><th>Repository</th></tr>
+    <tr><td>9</td><td><input placeholder="participant"></td><td><input placeholder="repository"></td></tr>
+    <tr><td>10</td><td><input placeholder="participant"></td><td><input placeholder="repository"></td></tr>
+    <tr><td>11</td><td><input placeholder="participant"></td><td><input placeholder="repository"></td></tr>
+    <tr><td>12</td><td><input placeholder="participant"></td><td><input placeholder="repository"></td></tr>
+    <tr><td>13</td><td><input placeholder="participant"></td><td><input placeholder="repository"></td></tr>
+    <tr><td>14</td><td><input placeholder="participant"></td><td><input placeholder="repository"></td></tr>
+    <tr><td>15</td><td><input placeholder="participant"></td><td><input placeholder="repository"></td></tr>
+    <tr><td>16</td><td><input placeholder="participant"></td><td><input placeholder="repository"></td></tr>
+  </table>
+  <aside class="notes"><p>Leave the second half's order flexible: a participant whose demo did not start this morning may go last, to fix it during the first half.</p></aside>
+</section>
+
+<section class="slide dark" id="final-prep" data-label="Before the first defence" data-n="10">
+  <div class="kicker">Before the first defence</div>
+  <h1>Final preparation · 45 minutes</h1>
+  <div class="timer" data-minutes="45"></div>
+  <p class="lead">Rehearse the six minutes once, start the service from a clean clone, and score it on a file of your own.</p>
+  <aside class="notes"><p>Press T to start the timer. Walk the room: ask each participant to run their service on twenty requests from next_month.jsonl and score them with score.py, the same steps as the defence. A service that cannot do that now will not do it on the held-out slice.</p></aside>
+</section>
+
+<section class="slide dark presenting" id="now-presenting" data-label="Now defending" data-n="11">
+  <div class="kicker center">Now defending</div>
+  <div class="center"><input placeholder="participant · repository"></div>
+  <div class="timers mt">
+    <div><h3>Talk</h3><div class="timer" data-minutes="6"></div></div>
+    <div><h3>Held-out slice and questions</h3><div class="timer" data-minutes="4"></div></div>
+  </div>
+  <aside class="notes"><p>Type the participant's name and press T to start the talk timer; start the second timer when you hand over the slice. Two questions every time: "which command produced this figure?" and "why did the service get this request wrong?". Mark the defence on the sheet before the next participant connects. Reuse this slide for every defence.</p></aside>
+</section>
+
+<section class="slide" id="review" data-label="Trainer review" data-n="12">
+  <div class="kicker">Trainer review</div>
+  <h2>What the defences showed</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>Strongest patterns</h4><p class="small mb0">What several services got right.</p></div>
+    <div class="card c-coral"><h4>Common gaps</h4><p class="small mb0">What most services would fix next.</p></div>
+    <div class="card c-purple"><h4>One surprise</h4><p class="small mb0">An error or a design nobody expected.</p></div>
+  </div>
+  <aside class="notes"><p>Fill these in from your marking sheet during the last break. Name services for strengths; keep gaps anonymous. Do not quote figures from the held-out slices: later cohorts are scored on them.</p></aside>
+</section>
+
+<section class="slide" id="follow-up" data-label="The follow-up task" data-n="13">
+  <div class="kicker">The tracked follow-up task · three hours</div>
+  <h2>Take one part of the service further</h2>
+  <ul class="bullets">
+    <li><b>Within four weeks, one of two:</b> run the adaptation recipe of Session 3.3 on a free notebook accelerator with a small open-weight model of your choice, or repeat the three-way comparison on an approved text task from your own work</li>
+    <li><b>Hand in:</b> the table you produced, the memory or latency you measured, and one page on what changed against the course figures</li>
+    <li><b>Never:</b> real personal data in a public repository, or Restricted data in a generative AI tool</li>
+  </ul>
+  <aside class="notes"><p>The follow-up task is part of the guided self-study hours (three of the eight). Record who handed in; it is tracked, not graded. The accelerator option needs a model download in the participant's own notebook, which the course labs avoid. Agree with each participant's manager which work data they may use before they start.</p></aside>
+</section>
+
+<section class="slide" id="what-next" data-label="After the course" data-n="14">
+  <div class="kicker">After the course</div>
+  <h2>Keep going</h2>
+  <ul class="bullets">
+    <li><b>Your service stays yours:</b> keep it reproducible and add the next measurement you named today</li>
+    <li><b>Fine-tuning, distillation and small models:</b> DEV-LLM-301</li>
+    <li><b>Arabic and multilingual language applications:</b> DEV-LLM-302</li>
+  </ul>
+</section>
+
+<section class="slide dark" id="thanks" data-label="Thank you" data-n="15">
+  <div class="kicker">SDAIA Academy</div>
+  <h1>Thank you</h1>
+  <p class="lead">Applied Natural Language Processing Engineering</p>
+</section>
+</div>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-09T11:24:51Z","version":"2027.1.0","commit":"d63ae93"},"course":{"id":"dev-llm-202","code":"DEV-LLM-202","title":"Applied Natural Language Processing Engineering","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/dev-llm-202/","repo":"SDAIAAcademy/dev-llm-202","home":"../index.html"},"deck":{"id":"capstone","kind":"capstone","day":4,"label":"Capstone","title":"Capstone: a routing and extraction service and its defence","prev":"day3.html","next":null,"md":"capstone.md","alt":{}},"sessions":[],"slides":[{"id":"title","n":1,"title":"Capstone: a routing and extraction service and its defence","kind":"title","session":0,"hash":"508647ac","md":"#### [capstone#title] Capstone: a routing and extraction service and its defence\n\n*SDAIA Academy · Applied Natural Language Processing Engineering*\n\nCapstone: Ten-minute defences: six minutes of talk, four of questions on a held-out slice\n\nAI Engineering Track · 3 teaching days + capstone day · 6 min talk and demo · 4 min Q&A · DEV-LLM-202","notes":"Today belongs to the participants: keep your own talking to the opening and the closing. Before the room fills, confirm three things: every repository address has arrived, the held-out slices from the trainer pack are on the assessor's machine (one per participant, varied between neighbours), and the screen shows a participant's terminal clearly.","minutes":null,"lo":[]},{"id":"agenda","n":2,"title":"How the day runs","kind":"content","session":0,"hash":"304ee461","md":"#### [capstone#agenda] How the day runs\n\n*Capstone day*\n\n- **Opening and final preparation**: the Lab 3.4 debrief, the rubric, the rules, a rehearsal on a slice of your own\n- **Sixteen defences**: six minutes of talk, four of questions on a held-out slice\n- **Review and the follow-up task**: what the defences showed, then the tracked task","notes":"Minutes for the day: opening 15, preparation 45, sixteen defences of ten minutes with two-minute changeovers 192, review 28, follow-up brief 20; 300 in all. With fewer participants, finish early rather than lengthen the defences.","minutes":null,"lo":[]},{"id":"debrief-service","n":3,"title":"The supplied service met the latency target with room to spare","kind":"content","session":0,"hash":"dbf85301","md":"#### [capstone#debrief-service] The supplied service met the latency target with room to spare\n\n*Debrief · Lab 3.4*\n\n| Measure | Course run |\n| --- | --- |\n| Median latency, one thread | 4 ms |\n| 95th percentile (target 50 ms) | 7 ms |\n| Routing macro F1, test split | 0.73 |\n| Sent to a person (confidence below 0.6) | 22% |\n\n- Fast enough is not good enough: one request in five still went to staff.\n- The card named the weaker variety and the weakest department from the figures, not by hand.\n\nCourse run on one machine; latency is machine dependent.","notes":"The capstone asks each participant to improve on this starting point and to say where the service is still weaker. Ask two participants what they changed first, and which figure moved.","minutes":null,"lo":["LO6"]},{"id":"what-you-hand-in","n":4,"title":"A public repository, with its history and logs kept","kind":"content","session":0,"hash":"331a06ed","md":"#### [capstone#what-you-hand-in] A public repository, with its history and logs kept\n\n*What the assessor already has*\n\n- **1 · Three routers.** Baseline, prompted model, fine-tuned encoder: per-class F1 by language, latency and cost in one table.\n- **2 · Entities.** Entity-level F1 by type and language, with an error list.\n- **3 · An adapter.** Low-rank or quantised, with memory and scores against full fine-tuning.\n- **4 · The service.** 95th percentile against the target, a smoke test, a demo that starts from one command.\n- **5 · The model card.** Results by class and language, the weaker variety named, masking before training.\n- **6 · The evidence.** Training logs and the commit history, not squashed.","notes":"The brief is labs/capstone/README.md. Before today, clone each repository, start the demo from its README command and run the smoke test; tell a participant only whether it started, not a score.","minutes":null,"lo":["LO6"]},{"id":"rubric","n":5,"title":"The rubric","kind":"content","session":0,"hash":"dc980c48","md":"#### [capstone#rubric] The rubric\n\n*How the capstone is scored*\n\n| Item | Value |\n| --- | --- |\n| Three-way routing comparison, leak-free split | 25% |\n| Entity extraction by type and language | 20% |\n| Adaptation: memory and scores | 15% |\n| Service: latency, smoke test, demo | 20% |\n| Model card and responsible use | 20% |\n\n> **Every figure comes from a run.** Say which command produced it and on which machine.","notes":"The capstone is 40% of the course and the live defence a further 10%, scored apart. The supervised check is 15% and the graded labs 35%. Passing needs 70% overall, 60% on the capstone and a pass on the supervised check. The descriptors for each criterion are in the trainer pack.","minutes":null,"lo":[]},{"id":"rules","n":6,"title":"Your service, your figures, your explanation","kind":"content","session":0,"hash":"806e013c","md":"#### [capstone#rules] Your service, your figures, your explanation\n\n*Three rules for today*\n\n- **AI-full, defended.** An assistant may have written any of it. You explain every line the assessor points at.\n- **Synthetic and masked only.** No key, no .env file and no real personal data in the repository; only masked text went to a hosted model.\n- **No stand-in as a model.** A figure from the scripted stand-in is labelled as such, never reported as the prompted model's.","notes":"Authenticity rests on the commit history and the training logs, and on the live run on a slice the participant has not seen. In the questions, point at one figure in the table and ask which command produced it.","minutes":null,"lo":[]},{"id":"format","n":7,"title":"Ten minutes for each defence","kind":"content","session":0,"hash":"dfe811ea","md":"#### [capstone#format] Ten minutes for each defence\n\n*Format*\n\n- **Six minutes of talk.** The table that decided your router, the extractor's weakest type, what the adapter saved, the latency you measured, and the card's limits.\n- **Four minutes of questions.** The assessor hands you a held-out slice. You run your service on it, the assessor scores it, and you explain three of its errors.\n\n> **Have it ready.** A clean clone open, the service started, and the command that writes predictions for a file.","notes":"Use a different slice for neighbouring participants. Score with labs/capstone/score.py against the slice's key from the trainer pack, then pick three errors: a wrong department, a missed or wrong entity, and a request sent to a person.","minutes":null,"lo":[]},{"id":"running-order","n":8,"title":"Defences 1 to 8","kind":"order","session":0,"hash":"f962adc9","md":"#### [capstone#running-order] Defences 1 to 8\n\n*Running order*\n\n| # | Participant | Repository |\n| --- | --- | --- |\n| 1 |  |  |\n| 2 |  |  |\n| 3 |  |  |\n| 4 |  |  |\n| 5 |  |  |\n| 6 |  |  |\n| 7 |  |  |\n| 8 |  |  |","notes":"Type the names in at the start; the fields are not saved, so keep the list in your notes too. Take a break after the eighth defence.","minutes":null,"lo":[]},{"id":"running-order-2","n":9,"title":"Defences 9 to 16","kind":"order","session":0,"hash":"2d1fc5df","md":"#### [capstone#running-order-2] Defences 9 to 16\n\n*Running order*\n\n| # | Participant | Repository |\n| --- | --- | --- |\n| 9 |  |  |\n| 10 |  |  |\n| 11 |  |  |\n| 12 |  |  |\n| 13 |  |  |\n| 14 |  |  |\n| 15 |  |  |\n| 16 |  |  |","notes":"Leave the second half's order flexible: a participant whose demo did not start this morning may go last, to fix it during the first half.","minutes":null,"lo":[]},{"id":"final-prep","n":10,"title":"Final preparation · 45 minutes","kind":"content","session":0,"hash":"6513ccde","md":"#### [capstone#final-prep] Final preparation · 45 minutes\n\n*Before the first defence*\n\nRehearse the six minutes once, start the service from a clean clone, and score it on a file of your own.","notes":"Press T to start the timer. Walk the room: ask each participant to run their service on twenty requests from next_month.jsonl and score them with score.py, the same steps as the defence. A service that cannot do that now will not do it on the held-out slice.","minutes":null,"lo":[]},{"id":"now-presenting","n":11,"title":"Talk","kind":"presenting","session":0,"hash":"ffabad0d","md":"#### [capstone#now-presenting] Talk\n\n*Now defending*\n\n##### Held-out slice and questions","notes":"Type the participant's name and press T to start the talk timer; start the second timer when you hand over the slice. Two questions every time: \"which command produced this figure?\" and \"why did the service get this request wrong?\". Mark the defence on the sheet before the next participant connects. Reuse this slide for every defence.","minutes":null,"lo":[]},{"id":"review","n":12,"title":"What the defences showed","kind":"content","session":0,"hash":"5080b25f","md":"#### [capstone#review] What the defences showed\n\n*Trainer review*\n\n- **Strongest patterns.** What several services got right.\n- **Common gaps.** What most services would fix next.\n- **One surprise.** An error or a design nobody expected.","notes":"Fill these in from your marking sheet during the last break. Name services for strengths; keep gaps anonymous. Do not quote figures from the held-out slices: later cohorts are scored on them.","minutes":null,"lo":[]},{"id":"follow-up","n":13,"title":"Take one part of the service further","kind":"content","session":0,"hash":"d2a69e34","md":"#### [capstone#follow-up] Take one part of the service further\n\n*The tracked follow-up task · three hours*\n\n- **Within four weeks, one of two:** run the adaptation recipe of Session 3.3 on a free notebook accelerator with a small open-weight model of your choice, or repeat the three-way comparison on an approved text task from your own work\n- **Hand in:** the table you produced, the memory or latency you measured, and one page on what changed against the course figures\n- **Never:** real personal data in a public repository, or Restricted data in a generative AI tool","notes":"The follow-up task is part of the guided self-study hours (three of the eight). Record who handed in; it is tracked, not graded. The accelerator option needs a model download in the participant's own notebook, which the course labs avoid. Agree with each participant's manager which work data they may use before they start.","minutes":null,"lo":[]},{"id":"what-next","n":14,"title":"Keep going","kind":"content","session":0,"hash":"6ffa7c59","md":"#### [capstone#what-next] Keep going\n\n*After the course*\n\n- **Your service stays yours:** keep it reproducible and add the next measurement you named today\n- **Fine-tuning, distillation and small models:** DEV-LLM-301\n- **Arabic and multilingual language applications:** DEV-LLM-302","notes":"","minutes":null,"lo":[]},{"id":"thanks","n":15,"title":"Thank you","kind":"content","session":0,"hash":"5e95b5c8","md":"#### [capstone#thanks] Thank you\n\n*SDAIA Academy*\n\nApplied Natural Language Processing Engineering","notes":"","minutes":null,"lo":[]}],"activities":[],"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":"capstone.md","llms":"../llms.txt"},"tasks":[],"tools":[]},"bridge":{"allowedOrigins":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

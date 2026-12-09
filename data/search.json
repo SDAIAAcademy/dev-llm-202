@@ -1,0 +1,1183 @@
+{
+  "v": 1,
+  "engine": "1.0.0",
+  "build": {
+    "at": "2026-12-09T11:24:51Z",
+    "version": "2027.1.0",
+    "commit": "d63ae93"
+  },
+  "lang": "en",
+  "dir": "ltr",
+  "slides": [
+    {
+      "deck": "day1",
+      "id": "title",
+      "n": 1,
+      "session": 0,
+      "title": "Representing text",
+      "text": "SDAIA Academy · Applied Natural Language Processing Engineering Representing text Day 1: From characters to tokens, from tokens to vectors, from vectors to attention AI Engineering Track3 teaching days + capstone day4 sessions · 4 labsDEV-LLM-202",
+      "href": "../slides/day1.html#title"
+    },
+    {
+      "deck": "day1",
+      "id": "three-days-one-service",
+      "n": 2,
+      "session": 0,
+      "title": "Three days to a measured service, then a defence",
+      "text": "The course Three days to a measured service, then a defence Day 1 · Represent Tokenisers, Arabic normalisation, embeddings and search, attention. Day 2 · Decide Checkpoints, baselines, a prompted model, fine-tuning; three routers in one table. Day 3 · Adapt and ship Entities, adapters in limited memory, latency, a demo and a model card. Capstone day Your routing and extraction service, defended in ten minutes on a held-out slice. Graded labs. Labs 1.1, 1.3, 2.4, 3.1 and 3.2 are marked from your lab note, run with your own DLL_VARIANT.",
+      "href": "../slides/day1.html#three-days-one-service"
+    },
+    {
+      "deck": "day1",
+      "id": "ai-policy",
+      "n": 3,
+      "session": 0,
+      "title": "AI off, tutor or full, depending on the task",
+      "text": "How we work with AI AI off, tutor or full, depending on the task AI-off Lab 1.1, the first tokenisation lab, and the supervised check. AI-tutor The other labs: an assistant may explain, not write your code. AI-full The capstone, which you defend live. Data rule. Only synthetic, masked text goes to a hosted model. Nothing classified Restricted or higher goes into a generative AI tool.",
+      "href": "../slides/day1.html#ai-policy"
+    },
+    {
+      "deck": "day1",
+      "id": "the-request-intake",
+      "n": 4,
+      "session": 0,
+      "title": "A municipality's request intake, in three varieties",
+      "text": "Case study A municipality's request intake, in three varieties 2,000 synthetic requests from 687 incidents: English, Modern Standard Arabic and Gulf dialect. Eight departments to route to: roads, lighting, waste, parks, drainage, building control, food safety, traffic signs. Five entity types to extract: district, street, landmark, asset code, date. Places are numbered codes (Street 215, District 4); requesters are file codes. Nobody has a name. One incident, two requests Street light LP-0412 is not working on Street 215 in District 4. عمود الإنارة LP-0412 لا يعمل في شارع 215 في الحي 4.",
+      "href": "../slides/day1.html#the-request-intake"
+    },
+    {
+      "deck": "day1",
+      "id": "setup-check",
+      "n": 5,
+      "session": 0,
+      "title": "Colab or a laptop processor; nothing to download",
+      "text": "Lab environment Colab or a laptop processor; nothing to download Colab: open a lab from the course page; its first cell clones the repository. Laptop: clone, then uv sync in labs/, then open 00_setup_check.ipynb. The course ships its own small encoder (about 1.6 MB): no model download, no key. git clone https://github.com/SDAIAAcademy/dev-llm-202 cd dev-llm-202/labs uv sync uv run jupyter lab",
+      "href": "../slides/day1.html#setup-check"
+    },
+    {
+      "deck": "day1",
+      "id": "agenda",
+      "n": 6,
+      "session": 0,
+      "title": "Representing text",
+      "text": "Today Representing text Session 1 · Subword tokenisers How byte-pair encoding cuts text, and what that costs per language Session 2 · Arabic script, diacritics and normalisation One word, many spellings: what to fold together before a model sees it Session 3 · Embeddings, vector indexes and semantic search Requests as vectors, an index to search them, and recall at ten to score it Session 4 · Attention and positions Inside one encoder layer: queries, keys, values and where word order comes from",
+      "href": "../slides/day1.html#agenda"
+    },
+    {
+      "deck": "day1",
+      "id": "s1",
+      "n": 7,
+      "session": 1,
+      "title": "Subword tokenisers",
+      "text": "Session 1 Subword tokenisers Explain how byte-pair encoding builds a vocabulary from merges Count tokens per word for English and Arabic by hand and in code Price the same request in three tokenisers 01",
+      "href": "../slides/day1.html#s1"
+    },
+    {
+      "deck": "day1",
+      "id": "why-subwords",
+      "n": 8,
+      "session": 1,
+      "title": "Models read subword pieces, not words or letters",
+      "text": "What a model reads Models read subword pieces, not words or letters Whole words : the vocabulary never ends (spellings, typos, dialect, codes), and every unseen word is lost. Letters or bytes : nothing is lost, but sequences get long and every step of the model costs more. Subwords : frequent words stay whole, rare ones split into known pieces. A fixed vocabulary covers any text. Streetlightisnotworking streetlihgt The course's bilingual tokeniser on a frequent phrase and on the misspelling \"streetlihgt\".",
+      "href": "../slides/day1.html#why-subwords"
+    },
+    {
+      "deck": "day1",
+      "id": "bpe-merges",
+      "n": 9,
+      "session": 1,
+      "title": "A vocabulary learnt as an ordered list of merges",
+      "text": "Byte-pair encoding A vocabulary learnt as an ordered list of merges Start from single characters. Count every pair of neighbours in the training text. Merge the most frequent pair into one new symbol; record the merge. Repeat until the vocabulary has the size you chose. Rank Merge New symbol 0 e + e ee 1 s + t st 2 st + r str 3 str + ee stree 4 stree + t street The order is the model. Rank 0 was the most frequent pair in training; a tokeniser applies merges in that order.",
+      "href": "../slides/day1.html#bpe-merges"
+    },
+    {
+      "deck": "day1",
+      "id": "apply-merges",
+      "n": 10,
+      "session": 1,
+      "title": "Tokenising a new word: apply the merges by rank",
+      "text": "Step by step Tokenising a new word: apply the merges by rank Characters s t r e e t s → Ranks 0 to 2 str ee t s → Ranks 3 and 4 street s Takeaway. No merge joins street and s, so the word ends as two pieces: it costs two tokens.",
+      "href": "../slides/day1.html#apply-merges"
+    },
+    {
+      "deck": "day1",
+      "id": "three-tokenisers",
+      "n": 11,
+      "session": 1,
+      "title": "The same request costs different amounts per tokeniser",
+      "text": "What it costs The same request costs different amounts per tokeniser English-only BPE Learnt from English. Arabic falls apart into short pieces. Bilingual BPE Learnt from both languages; the course encoder's tokeniser. Bytes No vocabulary at all: every UTF-8 byte is a token. Arabic letters take two bytes. Hosted models are priced and limited per token; context windows are counted in tokens. Measure tokens per word by language and dialect before you budget a service.",
+      "href": "../slides/day1.html#three-tokenisers"
+    },
+    {
+      "deck": "day1",
+      "id": "check-tokens",
+      "n": 12,
+      "session": 1,
+      "title": "What happens to a word the tokeniser never saw?",
+      "text": "Checkpoint What happens to a word the tokeniser never saw? A citizen writes the dialect word for \"it overflowed\", which never occurs in the tokeniser's training text. What does a BPE tokeniser with a character base do with it? It drops the word and keeps the rest It splits the word into known smaller pieces It adds the word to its vocabulary It replaces it with the closest known word",
+      "href": "../slides/day1.html#check-tokens"
+    },
+    {
+      "deck": "day1",
+      "id": "lab-1-1",
+      "n": 13,
+      "session": 1,
+      "title": "Compare token counts of three tokenisers on parallel text",
+      "text": "Lab 1.1 · 35 min Compare token counts of three tokenisers on parallel text Count by hand without AI, then in code, the tokens three tokenisers give for 50 English, Modern Standard Arabic and Gulf-dialect requests that say the same thing, and price the difference. D1_1_tokenisers.ipynb Tokenise two words by hand from the merge list, AI off 7 min Count tokens for 50 parallel triples with three tokenisers 8 min Tokens per word by tokeniser and variety 7 min Turn the token gap into a cost ratio for 10,000 requests 6 min Find the words split worst and say why 7 min ✱ Stretch: Train a fourth tokeniser on Arabic only and place it in the table",
+      "href": "../slides/day1.html#lab-1-1"
+    },
+    {
+      "deck": "day1",
+      "id": "s2",
+      "n": 14,
+      "session": 2,
+      "title": "Arabic script, diacritics and normalisation",
+      "text": "Session 2 Arabic script, diacritics and normalisation Identify diacritics, tatweel, alef forms and Arabic-Indic digits in raw requests Implement a normaliser step by step and test each step Measure what normalising changes in vocabulary, tokens and duplicates 02",
+      "href": "../slides/day1.html#s2"
+    },
+    {
+      "deck": "day1",
+      "id": "debrief-tokens",
+      "n": 15,
+      "session": 2,
+      "title": "Arabic cost 2.8 times English in the English-only tokeniser",
+      "text": "Debrief · Lab 1.1 Arabic cost 2.8 times English in the English-only tokeniser Tokens per word en msa gulf English-only 1.14 3.85 3.70 Bilingual 1.14 1.15 1.79 Bytes 5.38 8.50 8.16 Per request, Modern Standard Arabic cost 2.81 times English with the English-only tokeniser and 0.84 times with the bilingual one. Gulf dialect still costs more (1.18 times): the bilingual tokeniser never saw it. Course run, variant 0: 50 parallel triples, normalised.",
+      "href": "../slides/day1.html#debrief-tokens"
+    },
+    {
+      "deck": "day1",
+      "id": "many-spellings",
+      "n": 16,
+      "session": 2,
+      "title": "One Arabic word reaches you in many spellings",
+      "text": "Arabic script One Arabic word reaches you in many spellings Diacritics (short vowels, shadda, sukun) are optional and usually left out, sometimes added. Tatweel stretches a word for looks: حـاوية. Letter forms people type interchangeably: alef with or without hamza, final ة or ه, final ى or ي. Digits in Arabic-Indic form (٤١٢) or Western (412). To a tokeniser these differ الإنارة · الانارة · الاناره · الإنَارة · الإنـارة",
+      "href": "../slides/day1.html#many-spellings"
+    },
+    {
+      "deck": "day1",
+      "id": "strip-marks",
+      "n": 17,
+      "session": 2,
+      "title": "Remove what carries no routing information",
+      "text": "Normalise, step 1 Remove what carries no routing information Diacritics: the marks from fathatan to sukun, and the superscript alef. Tatweel: one character, only for display. Test each rule on its own, on a word that has the mark and one that does not. MARKS = {chr(c) for c in range(0x064B, 0x0653)} MARKS |= {\"ٰ\", \"ـ\"} # superscript alef, tatweel def strip(text): return \"\".join(ch for ch in text if ch not in MARKS)",
+      "href": "../slides/day1.html#strip-marks"
+    },
+    {
+      "deck": "day1",
+      "id": "fold-letters",
+      "n": 18,
+      "session": 2,
+      "title": "Fold letter forms and digits to one spelling",
+      "text": "Normalise, step 2 Fold letter forms and digits to one spelling Rule From To Alef forms أ إ آ ٱ ا Final ta marbuta ة ه Alef maqsura ى ي Arabic-Indic digits ٠ ... ٩ 0 ... 9 One function, everywhere. The same normaliser runs on training data, on queries and in the service. A model trained on folded text sees unfolded text as new words.",
+      "href": "../slides/day1.html#fold-letters"
+    },
+    {
+      "deck": "day1",
+      "id": "what-folding-loses",
+      "n": 19,
+      "session": 2,
+      "title": "Folding merges words that differ only in their marks",
+      "text": "The price Folding merges words that differ only in their marks Two words, one form عِلْم (science) and عَلَم (flag) both become علم. Usually worth it Requests rarely carry diacritics, and context separates most pairs. Measure what folding merges before you decide. Count vocabulary, tokens and exact duplicates before and after. Duplicates found after folding are a gift: they are resubmissions you could not see before.",
+      "href": "../slides/day1.html#what-folding-loses"
+    },
+    {
+      "deck": "day1",
+      "id": "normalise-where",
+      "n": 20,
+      "session": 2,
+      "title": "Normalise once, at the edge, and log the version",
+      "text": "Where it runs Normalise once, at the edge, and log the version Request arrives raw text kept as evidence → Normalise one versioned function → Tokenise and model trained on the same function What goes wrong. A changed normaliser silently shifts every score. Treat it as part of the model and retest when it changes.",
+      "href": "../slides/day1.html#normalise-where"
+    },
+    {
+      "deck": "day1",
+      "id": "check-normalise",
+      "n": 21,
+      "session": 2,
+      "title": "Which change belongs in the normaliser?",
+      "text": "Checkpoint Which change belongs in the normaliser? A routing model is trained on folded text. Which of these steps should the shared normaliser perform before both training and service? Remove every digit from the request Translate Gulf dialect into Modern Standard Arabic Fold alef forms in the training data only Map Arabic-Indic digits to Western digits",
+      "href": "../slides/day1.html#check-normalise"
+    },
+    {
+      "deck": "day1",
+      "id": "lab-1-2",
+      "n": 22,
+      "session": 2,
+      "title": "Normalise Arabic requests and measure the change",
+      "text": "Lab 1.2 · 35 min Normalise Arabic requests and measure the change Added lab. Find the spelling variants in 1,179 Arabic requests, write the normaliser one rule at a time, and measure vocabulary size, tokens and exact duplicates before and after. D1_2_normalise.ipynb Count the spellings of five frequent words 6 min Remove diacritics and tatweel; test 7 min Fold alef, ta marbuta and alef maqsura; map the digits 8 min Vocabulary and tokens before and after 7 min Duplicates found, and two merges that lose meaning 7 min ✱ Stretch: List three Gulf-dialect words the normaliser leaves different from their Modern Standard forms",
+      "href": "../slides/day1.html#lab-1-2"
+    },
+    {
+      "deck": "day1",
+      "id": "s3",
+      "n": 23,
+      "session": 3,
+      "title": "Embeddings, vector indexes and semantic search",
+      "text": "Session 3 Embeddings, vector indexes and semantic search Embed requests with a count-based model and with the course encoder Search a vector index for the nearest requests Measure recall at ten per model and per language 03",
+      "href": "../slides/day1.html#s3"
+    },
+    {
+      "deck": "day1",
+      "id": "debrief-normalise",
+      "n": 24,
+      "session": 3,
+      "title": "Folding halved the Arabic vocabulary",
+      "text": "Debrief · Lab 1.2 Folding halved the Arabic vocabulary −51.6% distinct words: 2,256 to 1,092 −29.9% tokens: 30,896 to 21,660 7 → 39 exact duplicates found Course run: 1,179 Arabic requests. The word for street alone came in 31 spellings.",
+      "href": "../slides/day1.html#debrief-normalise"
+    },
+    {
+      "deck": "day1",
+      "id": "requests-as-vectors",
+      "n": 25,
+      "session": 3,
+      "title": "A request becomes a vector; similar requests lie close",
+      "text": "Embeddings A request becomes a vector; similar requests lie close An embedding maps a text to a fixed-length list of numbers. Two texts are compared by the cosine of their vectors: 1 is the same direction, 0 unrelated. Unit-length vectors make cosine a plain dot product. A good embedding puts an English request and its Arabic rendering close together. light (en) light (ar) waste Illustration in two dimensions; the course vectors have 128.",
+      "href": "../slides/day1.html#requests-as-vectors"
+    },
+    {
+      "deck": "day1",
+      "id": "two-embedders",
+      "n": 26,
+      "session": 3,
+      "title": "Count-based against learnt vectors",
+      "text": "Two ways to embed Count-based against learnt vectors Model A: TF-IDF, reduced Count character n-grams, weight rare ones up, reduce to 128 dimensions with a truncated SVD. Knows spelling, not meaning; no link between languages. Model B: the course encoder Run the encoder, average its token vectors (mean pooling), scale to unit length. Learnt from a separate corpus, with English and Arabic pairs. Same size on purpose. Both give 128 numbers per request, so the index and the search are identical and only the model differs.",
+      "href": "../slides/day1.html#two-embedders"
+    },
+    {
+      "deck": "day1",
+      "id": "vector-index",
+      "n": 27,
+      "session": 3,
+      "title": "An index returns the nearest vectors to a query",
+      "text": "Vector index An index returns the nearest vectors to a query A flat inner-product index compares the query with every stored vector: exact, and fast enough for thousands. Approximate indexes (clusters, graphs) trade a little recall for speed at millions. Store the request id beside each vector; the index returns positions. import faiss index = faiss.IndexFlatIP(128) # exact, inner product index.add(vectors) # float32, unit length scores, rows = index.search(query_vectors, 10) found = [[ids[r] for r in row] for row in rows]",
+      "href": "../slides/day1.html#vector-index"
+    },
+    {
+      "deck": "day1",
+      "id": "recall-at-ten",
+      "n": 28,
+      "session": 3,
+      "title": "Recall at ten: the share of the right answers in the first ten",
+      "text": "Scoring search Recall at ten: the share of the right answers in the first ten Each labelled query has a set of relevant requests. Recall at 10 = relevant found in the top 10 ÷ all relevant; average over queries. Report it per language: an average can hide a language that fails. Worked example A query has 4 relevant requests; 3 of them appear in the top 10. Recall at 10 for that query is 3 ÷ 4 = 0.75.",
+      "href": "../slides/day1.html#recall-at-ten"
+    },
+    {
+      "deck": "day1",
+      "id": "same-incident",
+      "n": 29,
+      "session": 3,
+      "title": "Find the earlier reports of the same incident",
+      "text": "The search task Find the earlier reports of the same incident 50 queries: 25 English, 25 Arabic, each a new report of an incident already in the stream. The same incident may be described in another language, another dialect, or by its effect. What makes two reports the same incident is often a code: the street, the district, the asset. What goes wrong. Two requests about the same kind of problem in different places look alike to any embedding. Read the misses before you blame the model.",
+      "href": "../slides/day1.html#same-incident"
+    },
+    {
+      "deck": "day1",
+      "id": "check-search",
+      "n": 30,
+      "session": 3,
+      "title": "What does this recall at ten tell you?",
+      "text": "Checkpoint What does this recall at ten tell you? An embedding model reaches recall at 10 of 0.40 on English queries and 0.08 on Arabic ones. What should you report first? That it finds few earlier reports for Arabic queries That its average recall is 0.24 across languages That 40% of its English results are correct That it would pass at a cut-off of fifty",
+      "href": "../slides/day1.html#check-search"
+    },
+    {
+      "deck": "day1",
+      "id": "lab-1-3",
+      "n": 31,
+      "session": 3,
+      "title": "Build and score semantic search over 2,000 requests",
+      "text": "Lab 1.3 · 35 min Build and score semantic search over 2,000 requests Embed the 2,000 requests with two models, index them with FAISS, run 50 labelled queries and report recall at ten per model and per language, then read three misses. D1_3_semantic_search.ipynb Model A: TF-IDF reduced to 128 dimensions 6 min Model B: the course encoder, mean-pooled 6 min Index both with FAISS and search 6 min Recall at ten per model and language 10 min Read three misses and name the cause 7 min ✱ Stretch: Swap the exact index for an approximate one and measure what recall it loses",
+      "href": "../slides/day1.html#lab-1-3"
+    },
+    {
+      "deck": "day1",
+      "id": "s4",
+      "n": 32,
+      "session": 4,
+      "title": "Attention and positions",
+      "text": "Session 4 Attention and positions Compute one attention head by hand and check it against the model Explain what position embeddings add to token embeddings Follow a sentence from tokens to a predicted department 04",
+      "href": "../slides/day1.html#s4"
+    },
+    {
+      "deck": "day1",
+      "id": "debrief-search",
+      "n": 33,
+      "session": 4,
+      "title": "The encoder found more, and twice as much in Arabic",
+      "text": "Debrief · Lab 1.3 The encoder found more, and twice as much in Arabic Recall at 10 all en ar A: TF-IDF + SVD 0.12 0.19 0.05 B: course encoder 0.21 0.29 0.12 Both are low: the top ten fill with the same problem in other places. The misses were reports in another language, or told by their effect. Course run, variant 0: 50 queries, 2,000 requests.",
+      "href": "../slides/day1.html#debrief-search"
+    },
+    {
+      "deck": "day1",
+      "id": "queries-keys-values",
+      "n": 34,
+      "session": 4,
+      "title": "Each token asks a question of every other token",
+      "text": "Attention Each token asks a question of every other token Each token vector is projected three ways: a query, a key and a value. Scores: query of one token · key of every token, divided by √d. Softmax turns a row of scores into weights that sum to 1. The output for a token is the weighted sum of the values. Several heads do this in parallel on slices of the vector; the course encoder has 4 heads in each of its 2 layers. One head softmax(Q·Kᵀ / √d) · V With d = 32 per head in the course encoder.",
+      "href": "../slides/day1.html#queries-keys-values"
+    },
+    {
+      "deck": "day1",
+      "id": "one-head-by-hand",
+      "n": 35,
+      "session": 4,
+      "title": "One row of attention, worked with three tokens",
+      "text": "Step by step One row of attention, worked with three tokens Scores q·k for three tokens: 2.0, 1.0, 0.0 → Softmax 0.67, 0.24, 0.09 → Mix 0.67·v₁ + 0.24·v₂ + 0.09·v₃ Check. Every row of weights sums to 1; compare your row with the model's own attention output to the second decimal.",
+      "href": "../slides/day1.html#one-head-by-hand"
+    },
+    {
+      "deck": "day1",
+      "id": "positions",
+      "n": 36,
+      "session": 4,
+      "title": "Attention alone ignores order; positions put it back",
+      "text": "Word order Attention alone ignores order; positions put it back Shuffle the tokens and attention gives the same outputs, shuffled: it has no sense of order. The encoder adds a learnt position embedding to each token embedding before the first layer. The course encoder learnt 64 positions: longer requests must be cut. The first step word embedding + position embedding + segment embedding, then layer normalisation. Lab 1.4 rebuilds it and checks it equals the model's.",
+      "href": "../slides/day1.html#positions"
+    },
+    {
+      "deck": "day1",
+      "id": "vector-to-department",
+      "n": 37,
+      "session": 4,
+      "title": "A sentence becomes a department in four steps",
+      "text": "From vector to decision A sentence becomes a department in four steps Tokens ids from the tokeniser → Layers embeddings, positions, two attention layers → Pool one 128-number vector → Head a score per department; the largest wins Day 2 trains that last step properly and compares it with a baseline and a prompted model.",
+      "href": "../slides/day1.html#vector-to-department"
+    },
+    {
+      "deck": "day1",
+      "id": "check-attention",
+      "n": 38,
+      "session": 4,
+      "title": "What do positions change?",
+      "text": "Checkpoint What do positions change? An encoder without position embeddings reads two requests with the same tokens in a different order, and mean-pools the outputs. What do you get? Two different vectors, because attention follows word order An error, because softmax needs ordered input The same vector for both requests The vector of whichever token comes first",
+      "href": "../slides/day1.html#check-attention"
+    },
+    {
+      "deck": "day1",
+      "id": "lab-1-4",
+      "n": 39,
+      "session": 4,
+      "title": "Trace a sentence through the small encoder",
+      "text": "Lab 1.4 · 35 min Trace a sentence through the small encoder Added lab. Follow one Arabic and one English request through the course encoder: ids, embeddings plus positions, one attention head computed by hand and checked, the pooled vector and a linear head's department. D1_4_attention_trace.ipynb Tokens, ids and embedding rows for two requests 6 min Add positions and check the model's first step 6 min One attention head by hand, checked against the model 10 min Which tokens each token attends to 6 min From the pooled vector to a department 7 min ✱ Stretch: Shuffle the word order and see which numbers change",
+      "href": "../slides/day1.html#lab-1-4"
+    },
+    {
+      "deck": "day1",
+      "id": "wrap-up",
+      "n": 40,
+      "session": 4,
+      "title": "Three things to keep",
+      "text": "Day 1 · wrap-up Three things to keep Count tokens by language The same request costs different amounts per tokeniser and dialect; budget from measurements. Normalise once One versioned function for training, search and service; measure what it merges. Score search per language Recall at ten by language shows who the search fails; an average hides it.",
+      "href": "../slides/day1.html#wrap-up"
+    },
+    {
+      "deck": "day1",
+      "id": "next",
+      "n": 41,
+      "session": 4,
+      "title": "Day 2: models that decide",
+      "text": "Next Day 2: models that decide Checkpoints and their cards, baselines first, a prompted model and a fine-tuned encoder, compared in one table. Finish Lab 1.4 if needed and read the Lab 2.4 introduction.",
+      "href": "../slides/day1.html#next"
+    },
+    {
+      "deck": "day2",
+      "id": "title",
+      "n": 1,
+      "session": 0,
+      "title": "Models that decide",
+      "text": "SDAIA Academy · Applied Natural Language Processing Engineering Models that decide Day 2: Checkpoints, baselines, a prompted model and a fine-tuned encoder on one routing task AI Engineering Track3 teaching days + capstone day4 sessions · 4 labsDEV-LLM-202",
+      "href": "../slides/day2.html#title"
+    },
+    {
+      "deck": "day2",
+      "id": "day1-recap",
+      "n": 2,
+      "session": 0,
+      "title": "Yesterday text became vectors; today vectors become decisions",
+      "text": "Where we are Yesterday text became vectors; today vectors become decisions Tokens cost different amounts per language and tokeniser: measure before you budget. Normalising once, the same way everywhere, shrinks the vocabulary and finds duplicates. Recall at ten by language showed which requests search fails. Attention mixes token vectors; positions keep the order. Today's question Which router should the intake use: rules, a classical model, a prompted model or a fine-tuned encoder? You answer with one table in Lab 2.4.",
+      "href": "../slides/day2.html#day1-recap"
+    },
+    {
+      "deck": "day2",
+      "id": "agenda",
+      "n": 3,
+      "session": 0,
+      "title": "Models that decide",
+      "text": "Today Models that decide Session 1 · Encoders, decoders and pretrained checkpoints What a checkpoint holds, what its card promises, and which kind of model suits a decision Session 2 · Baselines first, and the heads on top Cheap baselines set the bar; a classification head and a token-classification head turn vectors into decisions Session 3 · A prompted model as a zero-shot classifier Routing with a prompt and no training, scored with precision, recall and F1 Session 4 · Labels, splits and leakage; fine-tuning an encoder A split that leaks flatters every model; fine-tune the encoder on an honest one",
+      "href": "../slides/day2.html#agenda"
+    },
+    {
+      "deck": "day2",
+      "id": "s1",
+      "n": 4,
+      "session": 1,
+      "title": "Encoders, decoders and pretrained checkpoints",
+      "text": "Session 1 Encoders, decoders and pretrained checkpoints Distinguish encoder, decoder and encoder-decoder models by their attention masks Count a checkpoint's parameters and memory by number format Read a model card for its data, limits and licence 01",
+      "href": "../slides/day2.html#s1"
+    },
+    {
+      "deck": "day2",
+      "id": "debrief-trace",
+      "n": 5,
+      "session": 1,
+      "title": "The same request in two languages landed close together",
+      "text": "Debrief · Lab 1.4 The same request in two languages landed close together The Arabic request became 17 tokens with [CLS] and [SEP]; the asset code split into LP, -, 04, 12. One head rebuilt by hand matched the model's own attention weights. Mean-pooled, the English and Arabic requests had a cosine of 0.88. عمودالانارهLP-0412لايعملفيشارع215 Course run, variant 0, head 0 of layer 0.",
+      "href": "../slides/day2.html#debrief-trace"
+    },
+    {
+      "deck": "day2",
+      "id": "three-families",
+      "n": 6,
+      "session": 1,
+      "title": "The attention mask decides what a model can do",
+      "text": "Encoders and decoders The attention mask decides what a model can do Full 1 2 3 1 ● ● ● 2 ● ● ● 3 ● ● ● Causal 1 2 3 1 ● · · 2 ● ● · 3 ● ● ● Encoder : full mask, every token sees every token. One vector per token; good for classifying and tagging. Decoder : causal mask, a token sees only earlier tokens. Predicts the next token; good for generating. Encoder-decoder : a full-mask encoder reads the input, a causal decoder writes the output while attending to it; good for translating and summarising.",
+      "href": "../slides/day2.html#three-families"
+    },
+    {
+      "deck": "day2",
+      "id": "what-a-checkpoint-holds",
+      "n": 7,
+      "session": 1,
+      "title": "A checkpoint is a configuration, weights, a tokeniser and a card",
+      "text": "Pretrained checkpoints A checkpoint is a configuration, weights, a tokeniser and a card config.json Layers, heads, hidden size, vocabulary, positions: enough to count parameters. Weights Named tensors in a safetensors file, in one number format. Tokeniser The vocabulary and merges the weights were trained with. Never swap it. Model card Data, intended use, known limits, licence. Count before you load. In a BERT-style layer, attention holds four h×h matrices and the feed-forward block two h×f matrices, plus biases and normalisation; embeddings add vocabulary×h and positions×h.",
+      "href": "../slides/day2.html#what-a-checkpoint-holds"
+    },
+    {
+      "deck": "day2",
+      "id": "number-formats",
+      "n": 8,
+      "session": 1,
+      "title": "Memory is parameters times bytes per number",
+      "text": "Memory Memory is parameters times bytes per number Format Bytes 1 billion parameters float32 4 4 GB float16 2 2 GB int8 1 1 GB 4-bit 0.5 0.5 GB Training, float32 + Adam 16 16 GB Training keeps the weights, their gradients and two Adam moments: four copies, before activations. Fewer bytes per number lose precision; Day 3 measures how much.",
+      "href": "../slides/day2.html#number-formats"
+    },
+    {
+      "deck": "day2",
+      "id": "model-cards",
+      "n": 9,
+      "session": 1,
+      "title": "Read the card for what the model was not trained on",
+      "text": "Model cards Read the card for what the model was not trained on Training data : languages, dialects, domains, dates. Intended use and uses it was not built for. Known limits : each one is a test to run on your own data. Licence : can you use, change and ship it? The course encoder's card Names its own limits, among them: no Gulf dialect in training, a vocabulary of one domain, unnormalised Arabic tokenised differently. Lab 2.1 checks which of them your data hits.",
+      "href": "../slides/day2.html#model-cards"
+    },
+    {
+      "deck": "day2",
+      "id": "check-masks",
+      "n": 10,
+      "session": 1,
+      "title": "What can a causal row see?",
+      "text": "Checkpoint What can a causal row see? A decoder reads a request of ten tokens. Under its causal mask, which tokens can the attention row of the third token use? All ten tokens Only the third token The first three tokens Tokens three to ten",
+      "href": "../slides/day2.html#check-masks"
+    },
+    {
+      "deck": "day2",
+      "id": "lab-2-1",
+      "n": 11,
+      "session": 1,
+      "title": "Read a checkpoint and its model card",
+      "text": "Lab 2.1 · 35 min Read a checkpoint and its model card Added lab. Open the course encoder: count its parameters layer by layer, price its memory in four number formats, let it fill a masked token, compare full and causal attention masks, and check its card. D2_1_checkpoint.ipynb Config and parameters by layer, by hand and in code 8 min Memory in float32, float16, int8 and 4-bit 6 min Fill a masked token in both languages 6 min Full against causal attention mask 8 min Three limits from the card, checked on data 7 min ✱ Stretch: Find which of the card's limits your later labs will hit first",
+      "href": "../slides/day2.html#lab-2-1"
+    },
+    {
+      "deck": "day2",
+      "id": "s2",
+      "n": 12,
+      "session": 2,
+      "title": "Baselines first, and the heads on top",
+      "text": "Session 2 Baselines first, and the heads on top Build a majority, a keyword and a TF-IDF baseline for routing Distinguish a sequence-classification head from a token-classification head Report macro F1 per class and per language 02",
+      "href": "../slides/day2.html#s2"
+    },
+    {
+      "deck": "day2",
+      "id": "debrief-checkpoint",
+      "n": 13,
+      "session": 2,
+      "title": "Two thirds of the course encoder is its embedding table",
+      "text": "Debrief · Lab 2.1 Two thirds of the course encoder is its embedding table Measure Value Parameters (without the masked-token head) 785,536 Embeddings 66% float32 / 4-bit 3.14 / 0.39 MB Training, float32 + Adam 12.57 MB Card limit On the 2,000 requests No Gulf dialect in training 17.7% are Gulf Arabic-Indic digits 32.5% of Arabic requests 64 positions longest: 48 tokens Course run, variant 0.",
+      "href": "../slides/day2.html#debrief-checkpoint"
+    },
+    {
+      "deck": "day2",
+      "id": "baselines-first",
+      "n": 14,
+      "session": 2,
+      "title": "Set the bar with cheap routers before any model",
+      "text": "Baselines Set the bar with cheap routers before any model Majority Always the most frequent department. The floor: anything below it is broken. Keyword rules A word list per department in two languages. Readable, and easy to fool. TF-IDF + logistic regression Weighted word or character counts, then a linear model. Trains in seconds. A model earns its cost only by the margin it adds over the best baseline, per class and per language.",
+      "href": "../slides/day2.html#baselines-first"
+    },
+    {
+      "deck": "day2",
+      "id": "character-ngrams",
+      "n": 15,
+      "session": 2,
+      "title": "Character n-grams survive spelling variation",
+      "text": "Features Character n-grams survive spelling variation Word features treat الاناره and والاناره as unrelated words. Character n-grams (pieces of 2 to 5 letters) share most of their pieces, so a prefix or a typo costs a little, not everything. The same holds for English typos and for asset codes. الالاناناناراره والالالاناناناراره Three-letter pieces of a word with and without the prefix و.",
+      "href": "../slides/day2.html#character-ngrams"
+    },
+    {
+      "deck": "day2",
+      "id": "two-heads",
+      "n": 16,
+      "session": 2,
+      "title": "One decision per request, or one label per token",
+      "text": "Heads on an encoder One decision per request, or one label per token Sequence classification One linear layer on the [CLS] (or pooled) vector: eight scores, one per department. Used for routing (Lab 2.4). Token classification One linear layer on every token's vector: a tag per token, such as B-STREET, I-STREET, O. Used for entities (Lab 3.1). Same encoder, different head. The body is shared; only the last layer and the loss change.",
+      "href": "../slides/day2.html#two-heads"
+    },
+    {
+      "deck": "day2",
+      "id": "per-class-f1",
+      "n": 17,
+      "session": 2,
+      "title": "Accuracy hides the small departments; report F1 per class",
+      "text": "Scoring a router Accuracy hides the small departments; report F1 per class Precision : of the requests sent to a department, the share that belonged there. Recall : of the requests that belonged there, the share that arrived. F1 : their harmonic mean, low if either is low. Macro F1 : the plain mean over departments, so food safety counts as much as roads. And by language Score English, Modern Standard Arabic and Gulf dialect apart. A router can be good on average and poor for the citizens who write in dialect.",
+      "href": "../slides/day2.html#per-class-f1"
+    },
+    {
+      "deck": "day2",
+      "id": "confusion-matrix",
+      "n": 18,
+      "session": 2,
+      "title": "The confusion matrix says which departments are mixed up",
+      "text": "Reading errors The confusion matrix says which departments are mixed up Rows: the true department. Columns: the predicted one. The diagonal is correct. A large cell off the diagonal is a pair to read: are the requests ambiguous, mislabelled or misread? Read ten requests from the largest cell before changing anything. Ambiguity is real Water on a road may be drainage or roads; an overflowing container in a street may be waste or roads. Some confusions belong to the task, not to the model.",
+      "href": "../slides/day2.html#confusion-matrix"
+    },
+    {
+      "deck": "day2",
+      "id": "check-baseline",
+      "n": 19,
+      "session": 2,
+      "title": "Which number shows the problem?",
+      "text": "Checkpoint Which number shows the problem? A router scores 93% accuracy on a test set where one department holds 3% of the requests. Its recall on that department is zero. Which figure would have shown this at once? Macro F1 over the departments Micro F1 over all requests The training loss at the last epoch Accuracy on a test set twice as large",
+      "href": "../slides/day2.html#check-baseline"
+    },
+    {
+      "deck": "day2",
+      "id": "lab-2-2",
+      "n": 20,
+      "session": 2,
+      "title": "Baselines before any model",
+      "text": "Lab 2.2 · 35 min Baselines before any model Added lab. Route the test requests with a majority rule, keyword rules and TF-IDF with logistic regression on words and on character n-grams, and report per-class and per-language F1. D2_2_baselines.ipynb Majority class and its F1 5 min Keyword rules in two languages 8 min TF-IDF on words and on character n-grams 9 min Per-class and per-language F1 7 min Read the confusion matrix 6 min ✱ Stretch: Find training requests whose label disagrees with their text",
+      "href": "../slides/day2.html#lab-2-2"
+    },
+    {
+      "deck": "day2",
+      "id": "s3",
+      "n": 21,
+      "session": 3,
+      "title": "A prompted model as a zero-shot classifier",
+      "text": "Session 3 A prompted model as a zero-shot classifier Write a routing prompt with department descriptions and a closed label set Parse and validate a generative model's answer into one label Compute precision, recall and F1 per class, and macro against micro 03",
+      "href": "../slides/day2.html#s3"
+    },
+    {
+      "deck": "day2",
+      "id": "debrief-baselines",
+      "n": 22,
+      "session": 3,
+      "title": "Character n-grams set the bar at a macro F1 of 0.846",
+      "text": "Debrief · Lab 2.2 Character n-grams set the bar at a macro F1 of 0.846 Router Macro F1 Gulf dialect Majority 0.033 0.03 Keywords 0.735 0.82 Words 0.802 0.76 Characters 0.846 0.74 The best baseline is weakest on Gulf dialect; the keyword rules are strongest there. Largest confusion: 14 waste requests sent to roads, all indirect English phrasings such as \"bags pile up next to the houses\". Course run: 410 test requests, split by citizen file. Words and characters: TF-IDF with logistic regression.",
+      "href": "../slides/day2.html#debrief-baselines"
+    },
+    {
+      "deck": "day2",
+      "id": "prompt-as-classifier",
+      "n": 23,
+      "session": 3,
+      "title": "A prompt can route without training, if the answer is closed",
+      "text": "Zero-shot routing A prompt can route without training, if the answer is closed System message : the task, the eight codes with one line each, and \"answer with one code only\". User message : the request, fenced as data, so text inside it is never read as an instruction. Settings : temperature 0 and a few output tokens. system: Route a municipal request to one department. Codes: ROADS roads and pavements ... SIGNS traffic signs and signals ... Answer with the code only. user: <request>…masked text…</request>",
+      "href": "../slides/day2.html#prompt-as-classifier"
+    },
+    {
+      "deck": "day2",
+      "id": "mask-before-it-leaves",
+      "n": 24,
+      "session": 3,
+      "title": "Mask identifiers before any text leaves the machine",
+      "text": "Responsible use Mask identifiers before any text leaves the machine Requests carry contact numbers and file codes: personal data under the Personal Data Protection Law. Replace them with [PHONE] and [FILE] first, and prove none remain. Nothing classified Restricted or higher goes into a generative AI tool, masked or not. In this course Every request is synthetic and the contact numbers use a prefix no country has. Masking is still required and still checked: it is the habit you take to real data.",
+      "href": "../slides/day2.html#mask-before-it-leaves"
+    },
+    {
+      "deck": "day2",
+      "id": "parse-and-validate",
+      "n": 25,
+      "session": 3,
+      "title": "Parse every answer into one of eight codes, or into UNKNOWN",
+      "text": "Answers into labels Parse every answer into one of eight codes, or into UNKNOWN Raw answer free text, maybe with a sentence around the code → Parse upper-case, find the codes that occur → Validate exactly one code, or UNKNOWN → Score UNKNOWN counts as wrong Label the source. A prompt the cache has not seen, with live calls off, gets a scripted keyword stand-in. Its rows are marked standin and are never reported as the model's.",
+      "href": "../slides/day2.html#parse-and-validate"
+    },
+    {
+      "deck": "day2",
+      "id": "f1-by-hand",
+      "n": 26,
+      "session": 3,
+      "title": "Precision, recall and F1 from three counts",
+      "text": "By hand Precision, recall and F1 from three counts A router and the drainage department It sends 30 requests to drainage; 24 belong there. Drainage has 40 requests in all. Measure Formula Value Precision 24 / 30 0.80 Recall 24 / 40 0.60 F1 2 × 0.80 × 0.60 / 1.40 0.69 Macro against micro. Macro averages the per-class F1; micro pools the counts of all classes first, and for one label per request equals accuracy.",
+      "href": "../slides/day2.html#f1-by-hand"
+    },
+    {
+      "deck": "day2",
+      "id": "check-prompt",
+      "n": 27,
+      "session": 3,
+      "title": "The model answered in a sentence",
+      "text": "Checkpoint The model answered in a sentence Asked for one code, the hosted model answers \"This is probably DRAIN, though it could be ROADS.\" What should the parser return? DRAIN, the first code in the answer ROADS, the last code in the answer Nothing yet: retry until one code comes back UNKNOWN, scored as a wrong answer",
+      "href": "../slides/day2.html#check-prompt"
+    },
+    {
+      "deck": "day2",
+      "id": "lab-2-3",
+      "n": 28,
+      "session": 3,
+      "title": "A prompted model as a zero-shot router",
+      "text": "Lab 2.3 · 35 min A prompted model as a zero-shot router Added lab. Mask identifiers, route test requests with a free hosted model through a cached client, parse each answer into one of eight labels, and compute precision, recall and F1 by hand and with a library. D2_3_zero_shot.ipynb Mask phone and file numbers before anything leaves 6 min A routing prompt with a closed label set 7 min Run it, parse and validate the answers 8 min Precision, recall and F1 by hand for one class 7 min Macro and micro F1, tokens and latency 7 min ✱ Stretch: Add two examples to the prompt and measure the change and the extra tokens",
+      "href": "../slides/day2.html#lab-2-3"
+    },
+    {
+      "deck": "day2",
+      "id": "s4",
+      "n": 29,
+      "session": 4,
+      "title": "Labels, splits and leakage; fine-tuning an encoder",
+      "text": "Session 4 Labels, splits and leakage; fine-tuning an encoder Detect leakage from resubmitted requests across a random split Fine-tune the course encoder for routing on a split by citizen file Compare three routers on per-class F1, latency and cost in one table 04",
+      "href": "../slides/day2.html#s4"
+    },
+    {
+      "deck": "day2",
+      "id": "debrief-prompted",
+      "n": 30,
+      "session": 4,
+      "title": "The hosted model routed all 150 answered requests correctly",
+      "text": "Debrief · Lab 2.3 The hosted model routed all 150 answered requests correctly Measure Course run Answered by the hosted model 150 of 410 Macro F1, every variety and phrasing 1.00 Answers outside the eight codes 0 Tokens per request 234 Median time per call 3.9 s All 50 indirect requests among them were routed right: the kind the baselines found hardest. Perfect here describes synthetic, templated requests: measure again on real ones before trusting it. Every request left the machine, masked first, at one answer every 45 seconds on the free tier. Course run of the Lab 2.3 prompt: 150 test requests, departments taken in turn. Times are of the original network calls.",
+      "href": "../slides/day2.html#debrief-prompted"
+    },
+    {
+      "deck": "day2",
+      "id": "resubmissions-leak",
+      "n": 31,
+      "session": 4,
+      "title": "A random split lets resubmitted requests grade memory",
+      "text": "Splits A random split lets resubmitted requests grade memory Citizens send the same request again: \"Again: …\", \"مرة أخرى: …\". A random split can put one copy in training and the other in the test set. The model has seen the answer. A split by citizen file keeps all of a citizen's requests on one side, as in real use. Random copies on both sides: a flattering score By citizen file new citizens only: the score you can promise",
+      "href": "../slides/day2.html#resubmissions-leak"
+    },
+    {
+      "deck": "day2",
+      "id": "fine-tuning",
+      "n": 32,
+      "session": 4,
+      "title": "Fine-tuning moves every weight a little toward the task",
+      "text": "Fine-tuning Fine-tuning moves every weight a little toward the task Put a sequence-classification head on the encoder and train all weights with cross-entropy. Small learning rate (here 3 × 10-4), a few epochs, batches of 32. Train on the training split only; choose settings on the development split; touch the test split once. What it cannot fix A phrasing that never occurs in training. If every training request names the problem directly, a request that only describes its effect is new to the model.",
+      "href": "../slides/day2.html#fine-tuning"
+    },
+    {
+      "deck": "day2",
+      "id": "one-table",
+      "n": 33,
+      "session": 4,
+      "title": "Decide with one table: quality, speed and cost together",
+      "text": "Comparing routers Decide with one table: quality, speed and cost together Column What goes in it, for each router Macro F1 over the eight departments, on the same test requests By variety macro F1 for English, Modern Standard Arabic and Gulf dialect Indirect macro F1 on requests that describe an effect ms per request processor time here, or network time: say which Per 1,000 requests processor seconds, or tokens sent A recommendation names one number. \"Use X for Y, because Z\": the number that decided it, and what you would measure next.",
+      "href": "../slides/day2.html#one-table"
+    },
+    {
+      "deck": "day2",
+      "id": "check-split",
+      "n": 34,
+      "session": 4,
+      "title": "Which score goes in the report?",
+      "text": "Checkpoint Which score goes in the report? A team scores its router on a random split and on a split by citizen file. Many citizens resubmit their requests. Which score should the team promise the intake? The random split's, because it is higher The split by citizen file's The average of the two The training-set score, because it uses the most data",
+      "href": "../slides/day2.html#check-split"
+    },
+    {
+      "deck": "day2",
+      "id": "review-day2",
+      "n": 35,
+      "session": 4,
+      "title": "Day 2 in one question",
+      "text": "Review Day 2 in one question A sequence-classification head and a token-classification head sit on the same encoder. What differs between them? They need different tokenisers Only the token head can be fine-tuned The token head needs a causal mask The last layer and what it labels: one request, or every token",
+      "href": "../slides/day2.html#review-day2"
+    },
+    {
+      "deck": "day2",
+      "id": "lab-2-4",
+      "n": 36,
+      "session": 4,
+      "title": "Route requests three ways and compare",
+      "text": "Lab 2.4 · 35 min Route requests three ways and compare Measure the leak of a random split, fine-tune the course encoder on the split by citizen file, and put the baseline, the prompted model and the fine-tuned encoder in one table of per-class F1, latency and cost. D2_4_three_ways.ipynb Random against group split: measure the leak 7 min Fine-tune the encoder on the group split 10 min Score all three on the same test set 6 min Latency per request and cost per 1,000 6 min One table and a recommendation 6 min ✱ Stretch: Find the class where the three routers disagree most and read five of its requests",
+      "href": "../slides/day2.html#lab-2-4"
+    },
+    {
+      "deck": "day2",
+      "id": "wrap-up",
+      "n": 37,
+      "session": 4,
+      "title": "Three things to keep",
+      "text": "Day 2 · wrap-up Three things to keep Baselines first A model is worth its margin over the best cheap router, per class and per language. Split by citizen A split that leaks flatters every model; promise the score on new citizens. Close the answer Mask, fence, parse and validate; never report a stand-in as a model.",
+      "href": "../slides/day2.html#wrap-up"
+    },
+    {
+      "deck": "day2",
+      "id": "next",
+      "n": 38,
+      "session": 4,
+      "title": "Day 3: adapting and shipping",
+      "text": "Next Day 3: adapting and shipping Entities on every token, adapters that fit training into little memory, and a service timed on a processor with a demo and a model card.",
+      "href": "../slides/day2.html#next"
+    },
+    {
+      "deck": "day3",
+      "id": "title",
+      "n": 1,
+      "session": 0,
+      "title": "Adapting and shipping",
+      "text": "SDAIA Academy · Applied Natural Language Processing Engineering Adapting and shipping Day 3: Entities, adapters in limited memory, and a service measured on a processor AI Engineering Track3 teaching days + capstone day4 sessions · 4 labsDEV-LLM-202",
+      "href": "../slides/day3.html#title"
+    },
+    {
+      "deck": "day3",
+      "id": "agenda",
+      "n": 2,
+      "session": 0,
+      "title": "Adapting and shipping",
+      "text": "Today Adapting and shipping Session 1 · Token classification for entities Labels on every token, scored on whole entities Session 2 · Low-rank adapters Freeze the model, train two thin matrices, and count what that saves Session 3 · Quantised low-rank adapters Store the frozen weights in four bits and train the adapter on top Session 4 · CPU latency and a demo One function for routing and extraction, timed on a processor, served with a demo and documented in a card",
+      "href": "../slides/day3.html#agenda"
+    },
+    {
+      "deck": "day3",
+      "id": "s1",
+      "n": 3,
+      "session": 1,
+      "title": "Token classification for entities",
+      "text": "Session 1 Token classification for entities Mask personal identifiers before any training Align word-level entity labels to subword tokens Score extraction at entity level and list its errors 01",
+      "href": "../slides/day3.html#s1"
+    },
+    {
+      "deck": "day3",
+      "id": "debrief-three-ways",
+      "n": 4,
+      "session": 1,
+      "title": "The prompted model scored 1.00; the encoder trailed the baseline",
+      "text": "Debrief · Lab 2.4 The prompted model scored 1.00; the encoder trailed the baseline Router Macro Gulf Indirect Baseline 0.852 0.61 0.49 Prompted 1.000 1.00 1.00 Encoder 0.708 0.78 0.15 Re-split inside the training split, random: 55 held-out requests had a near-duplicate in training; by citizen file: 7. The baseline scored 0.967 against 0.953 there. Both trained routers fail most on indirect requests: the training split holds none. Median time per request: 2.2 ms for the baseline and 18.2 ms for the encoder on a processor; 3.9 s for the prompted model over the network. Course run, variant 0: the 150 test requests the hosted run answered. Times are machine dependent.",
+      "href": "../slides/day3.html#debrief-three-ways"
+    },
+    {
+      "deck": "day3",
+      "id": "mask-before-training",
+      "n": 5,
+      "session": 1,
+      "title": "Mask identifiers before training, not only at the service",
+      "text": "Personal data Mask identifiers before training, not only at the service A model can memorise what it trains on; logs and checkpoints keep what passes through them. Mask contact numbers and file codes in the training data, keep the entity spans aligned, and prove none remain. The Personal Data Protection Law (Article 11) limits personal data to the minimum necessary for the purpose: the router needs the problem and the place, not the person. Keep the spans right Replacing a number with [PHONE] shifts every character after it. Apply the replacements from right to left, or move the spans with them.",
+      "href": "../slides/day3.html#mask-before-training"
+    },
+    {
+      "deck": "day3",
+      "id": "bio-on-subwords",
+      "n": 6,
+      "session": 1,
+      "title": "Entity spans become one tag per subword piece",
+      "text": "Token classification Entity spans become one tag per subword piece Piece Tag [CLS] ignored (-100) Street B-STREET 3 I-STREET 07 I-STREET is O [SEP] ignored (-100) B- begins an entity, I- continues it, O is outside every entity. Use the tokeniser's character offsets to place each piece inside or outside a span. Special tokens get -100: the loss and the scores ignore them.",
+      "href": "../slides/day3.html#bio-on-subwords"
+    },
+    {
+      "deck": "day3",
+      "id": "entity-level",
+      "n": 7,
+      "session": 1,
+      "title": "Score whole entities, not tokens",
+      "text": "Scoring extraction Score whole entities, not tokens Most tokens are O, so token accuracy is high even for a poor extractor. Entity-level F1 counts an entity as found only when its type and both boundaries match. Report it by type and by language: the weakest type is the one staff will notice. Error kinds Missed : no prediction. Extra: a prediction with no entity. Boundary: right type, wrong span. Type: right span, wrong type.",
+      "href": "../slides/day3.html#entity-level"
+    },
+    {
+      "deck": "day3",
+      "id": "check-entities",
+      "n": 8,
+      "session": 1,
+      "title": "Found or not found?",
+      "text": "Checkpoint Found or not found? The gold entity is District 12 (DIST). The extractor tags District 12 near as one DIST entity. How does entity-level scoring count it? As found, because the type matches and it covers the gold span As a boundary error: one miss and one extra As a type error As two thirds found, one per matching piece",
+      "href": "../slides/day3.html#check-entities"
+    },
+    {
+      "deck": "day3",
+      "id": "lab-3-1",
+      "n": 9,
+      "session": 1,
+      "title": "Train an entity extractor and inspect errors",
+      "text": "Lab 3.1 · 35 min Train an entity extractor and inspect errors Mask identifiers, convert entity spans to BIO labels on subwords, fine-tune a token-classification head on the course encoder, and report entity-level F1 by type and language with an error list. D3_1_entities.ipynb Mask identifiers and prove none remain 6 min Spans to word labels to subword labels 8 min Fine-tune the token-classification head 8 min Entity-level F1 by type and language 6 min An error list: missed, extra, wrong boundary, wrong type 7 min ✱ Stretch: Add a rule for asset codes and compare it with the model on that type",
+      "href": "../slides/day3.html#lab-3-1"
+    },
+    {
+      "deck": "day3",
+      "id": "s2",
+      "n": 10,
+      "session": 2,
+      "title": "Low-rank adapters",
+      "text": "Session 2 Low-rank adapters Implement a low-rank adapter around a frozen linear layer Count trainable parameters and training memory Compare an adapter run with full fine-tuning on the same split 02",
+      "href": "../slides/day3.html#s2"
+    },
+    {
+      "deck": "day3",
+      "id": "debrief-entities",
+      "n": 11,
+      "session": 2,
+      "title": "Entity F1 of 0.964; almost every error was an extra entity",
+      "text": "Debrief · Lab 3.1 Entity F1 of 0.964; almost every error was an extra entity Type F1 Variety F1 DIST 0.98 en 0.951 STREET 1.00 msa 0.975 LANDMARK 0.93 gulf 0.974 ASSET 1.00 DATE 0.92 Token accuracy 0.990, entity F1 0.964: weakest on English, the variety with the indirect phrasings. 68 extra entities, 2 wrong boundaries, no misses: 38 of the extras were DATE tags on ordinary words of indirect requests. Course run, variant 0: 410 test requests.",
+      "href": "../slides/day3.html#debrief-entities"
+    },
+    {
+      "deck": "day3",
+      "id": "why-adapters",
+      "n": 12,
+      "session": 2,
+      "title": "Full fine-tuning keeps four copies of every weight",
+      "text": "Limited memory Full fine-tuning keeps four copies of every weight Weights, gradients and two Adam moments: 16 bytes per parameter in float32. A free notebook accelerator has about 15 GB: full fine-tuning stops at well under 1 billion parameters. Adapters freeze the model and train a few small added matrices: gradients and optimiser state exist only for those. And for shipping One frozen base serves every department's task; each task ships only its adapter.",
+      "href": "../slides/day3.html#why-adapters"
+    },
+    {
+      "deck": "day3",
+      "id": "lora",
+      "n": 13,
+      "session": 2,
+      "title": "Learn a small correction to a frozen weight",
+      "text": "Low-rank adaptation Learn a small correction to a frozen weight Output = x·WT + (α/r) · x·AT·BT W (out × in) is frozen. A (r × in) starts random; B (out × r) starts at zero, so training starts from the base model. The rank r is small: 4, 8, 16. A 768 × 768 projection Trained numbers Full matrix 589,824 Rank-8 adapter: 8 × (768 + 768) 12,288",
+      "href": "../slides/day3.html#lora"
+    },
+    {
+      "deck": "day3",
+      "id": "where-adapters-go",
+      "n": 14,
+      "session": 2,
+      "title": "Wrap the attention projections; keep the new head trainable",
+      "text": "Placement Wrap the attention projections; keep the new head trainable Frozen embeddings, key, feed-forward → Adapters on query and value in every layer → Trainable the pooler and the classification head Fold for serving. After training, W + (α/r)·B·A is one matrix of the original shape: the merged layer runs as fast as the original.",
+      "href": "../slides/day3.html#where-adapters-go"
+    },
+    {
+      "deck": "day3",
+      "id": "peft-in-practice",
+      "n": 15,
+      "session": 2,
+      "title": "PEFT does the wrapping from a configuration",
+      "text": "In practice PEFT does the wrapping from a configuration from peft import LoraConfig, get_peft_model config = LoraConfig(r=8, lora_alpha=16, target_modules=[\"query\", \"value\"], modules_to_save=[\"classifier\"], task_type=\"SEQ_CLS\") model = get_peft_model(model, config) model.print_trainable_parameters() The same choices as the lab: rank, alpha, which projections, which new layers train. Save and load only the adapter; merge it into the base for serving. Write the layer by hand once (Lab 3.2), so that the configuration is not a black box.",
+      "href": "../slides/day3.html#peft-in-practice"
+    },
+    {
+      "deck": "day3",
+      "id": "check-lora",
+      "n": 16,
+      "session": 2,
+      "title": "What does the adapter save?",
+      "text": "Checkpoint What does the adapter save? You train a model with low-rank adapters instead of full fine-tuning. Which memory shrinks the most? The memory for the model's weights The memory for activations The memory for the tokeniser Gradients and optimiser state",
+      "href": "../slides/day3.html#check-lora"
+    },
+    {
+      "deck": "day3",
+      "id": "lab-3-2",
+      "n": 17,
+      "session": 2,
+      "title": "Adapt a model with low-rank adapters",
+      "text": "Lab 3.2 · 35 min Adapt a model with low-rank adapters Write a low-rank adapter layer, wrap the encoder's attention projections, train the router with it and with full fine-tuning, and compare trainable parameters, training memory and F1. D3_2_lora.ipynb A low-rank adapter layer and its test 8 min Wrap the query and value projections; freeze the rest 6 min Train with the adapter 7 min Full fine-tuning on the same split 6 min Memory and scores in one table 8 min ✱ Stretch: Try ranks 2, 8 and 32 and plot F1 against trainable parameters",
+      "href": "../slides/day3.html#lab-3-2"
+    },
+    {
+      "deck": "day3",
+      "id": "s3",
+      "n": 18,
+      "session": 3,
+      "title": "Quantised low-rank adapters",
+      "text": "Session 3 Quantised low-rank adapters Quantise weights to four bits by blocks and measure the error Train an adapter on a quantised frozen base Choose the configuration that fits a memory budget 03",
+      "href": "../slides/day3.html#s3"
+    },
+    {
+      "deck": "day3",
+      "id": "debrief-lora",
+      "n": 19,
+      "session": 3,
+      "title": "3% of the parameters trained, the same macro F1",
+      "text": "Debrief · Lab 3.2 3% of the parameters trained, the same macro F1 Run Trained Grad + Adam F1 Adapter 25,736 0.31 MB 0.704 Full 803,080 9.64 MB 0.679 Gradient and optimiser memory fell 31-fold; the frozen weights (3.2 MB) are held in both runs. The file to ship: 0.11 MB for the adapter against 3.23 MB for the fully fine-tuned model. The 0.025 gap in F1 is one run each: within what another seed could move. Course run, variant 0: a rank-8 adapter against full fine-tuning; F1 is macro F1. Training times are machine dependent and not compared here.",
+      "href": "../slides/day3.html#debrief-lora"
+    },
+    {
+      "deck": "day3",
+      "id": "blockwise-quantisation",
+      "n": 20,
+      "session": 3,
+      "title": "Four bits by blocks: one scale per block, fifteen levels",
+      "text": "Quantisation Four bits by blocks: one scale per block, fifteen levels Cut the weights into blocks. Scale = the block's largest absolute value ÷ 7. Code = the nearest whole number of scales, from −7 to 7. Back = code × scale; the error is at most half a scale. Weight 0.21 −0.07 0.02 −0.14 ÷ 0.03 7 −2.33 0.67 −4.67 Code 7 −2 1 −5 Back 0.21 −0.06 0.03 −0.15",
+      "href": "../slides/day3.html#blockwise-quantisation"
+    },
+    {
+      "deck": "day3",
+      "id": "block-size",
+      "n": 21,
+      "session": 3,
+      "title": "Smaller blocks: less error, more scales to store",
+      "text": "Trade-off Smaller blocks: less error, more scales to store Each code is half a byte; each scale is a float16, two bytes, per block. Blocks of 64 add 2 / 64 bytes per weight: about 0.53 bytes in all, against 4 in float32. Smaller blocks follow the local range of the weights; the error falls, the scales cost more. QLoRA's recipe A 4-bit frozen base in blocks of 64, adapters in a higher precision, and the weights dequantised on the fly for each forward pass.",
+      "href": "../slides/day3.html#block-size"
+    },
+    {
+      "deck": "day3",
+      "id": "qlora-on-an-accelerator",
+      "n": 22,
+      "session": 3,
+      "title": "On a notebook accelerator, the library quantises the base for you",
+      "text": "In practice On a notebook accelerator, the library quantises the base for you bnb = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type=\"nf4\", bnb_4bit_compute_dtype=torch.bfloat16) model = AutoModelForSequenceClassification.from_pretrained( MODEL_ID, num_labels=8, quantization_config=bnb) model = prepare_model_for_kbit_training(model) model = get_peft_model(model, config) bitsandbytes stores the frozen base in 4 bits on the accelerator; PEFT adds the adapters. This needs an accelerator and a model download, so the course labs do the same steps by hand on its small encoder, on a processor.",
+      "href": "../slides/day3.html#qlora-on-an-accelerator"
+    },
+    {
+      "deck": "day3",
+      "id": "memory-budget",
+      "n": 23,
+      "session": 3,
+      "title": "Choose the configuration that fits the budget",
+      "text": "Planning Choose the configuration that fits the budget 3 billion parameters, 8 GB budget Before activations Fits? Full fine-tuning, float32 + Adam (16 bytes) 48 GB no Adapter on a float16 base (2 bytes) 6 GB + adapter tight Adapter on a 4-bit base (about 0.53 bytes) 1.6 GB + adapter yes The saving is memory, not time. Dequantising in every step adds work; a 4-bit run is not faster.",
+      "href": "../slides/day3.html#memory-budget"
+    },
+    {
+      "deck": "day3",
+      "id": "check-quantise",
+      "n": 24,
+      "session": 3,
+      "title": "Why a scale per block?",
+      "text": "Checkpoint Why a scale per block? Why does 4-bit quantisation keep one scale per block of weights rather than one scale for the whole matrix? One large weight would widen the step for every weight Blocks make the stored file smaller Blocks make dequantising faster The adapter needs blocks to train",
+      "href": "../slides/day3.html#check-quantise"
+    },
+    {
+      "deck": "day3",
+      "id": "lab-3-3",
+      "n": 25,
+      "session": 3,
+      "title": "Fit training into a memory budget",
+      "text": "Lab 3.3 · 35 min Fit training into a memory budget Added lab. Quantise the encoder's frozen weights to four bits by blocks, measure the rounding error, train an adapter on the quantised base, and pick the configuration that fits a stated memory budget. D3_3_qlora.ipynb Blockwise 4-bit quantisation by hand 8 min Rounding error by block size 6 min A frozen quantised layer with an adapter 7 min Train and score on the router task 7 min Which configuration fits the budget 7 min ✱ Stretch: Quantise the embeddings too and measure what the scores lose",
+      "href": "../slides/day3.html#lab-3-3"
+    },
+    {
+      "deck": "day3",
+      "id": "s4",
+      "n": 26,
+      "session": 4,
+      "title": "CPU latency and a demo",
+      "text": "Session 4 CPU latency and a demo Measure median and 95th percentile latency on a processor Serve routing and extraction behind a small web service with a demo page Write a model card with results by class and language 04",
+      "href": "../slides/day3.html#s4"
+    },
+    {
+      "deck": "day3",
+      "id": "debrief-qlora",
+      "n": 27,
+      "session": 4,
+      "title": "A 4-bit base cost 0.007 macro F1 against a float32 base",
+      "text": "Debrief · Lab 3.3 A 4-bit base cost 0.007 macro F1 against a float32 base Block Mean error Bytes per weight 16 0.0036 0.625 64 0.0047 0.531 256 0.0058 0.508 Whole matrix 0.0080 0.500 Adapters on the 4-bit base: macro F1 0.696, against 0.704 on float32 (Lab 3.2). One 4-bit layer's output was within 10% of the float layer's on random input. For 7 billion parameters and 16 GB, only the adapter runs fit; the 4-bit base leaves the most room. Course run, variant 0: the first query projection of the course encoder.",
+      "href": "../slides/day3.html#debrief-qlora"
+    },
+    {
+      "deck": "day3",
+      "id": "latency",
+      "n": 28,
+      "session": 4,
+      "title": "Compare the 95th percentile with the target, not the median",
+      "text": "Processor latency Compare the 95th percentile with the target, not the median Time one request at a time on one thread, as the service will see them, after a warm-up. The median is the typical request; the 95th percentile is the slow one in twenty, which staff notice. Say where you measured: the machine, the threads and the load. Timings are machine dependent. Example Median 12 ms, 95th percentile 65 ms, target 50 ms: the target is not met, although the median looks comfortable.",
+      "href": "../slides/day3.html#latency"
+    },
+    {
+      "deck": "day3",
+      "id": "predict-and-review",
+      "n": 29,
+      "session": 4,
+      "title": "Mask, route, extract, and hand unsure requests to a person",
+      "text": "One function Mask, route, extract, and hand unsure requests to a person Mask numbers and file codes → Normalise the Day 1 function → Route department and confidence → Extract district, street, landmark, asset, date Below the threshold, a person decides. The service sends low-confidence requests to intake staff instead of guessing; the share it sends is a figure for the model card.",
+      "href": "../slides/day3.html#predict-and-review"
+    },
+    {
+      "deck": "day3",
+      "id": "small-service",
+      "n": 30,
+      "session": 4,
+      "title": "A small service, a demo page and a smoke test",
+      "text": "Serving A small service, a demo page and a smoke test One endpoint, POST /predict, and a page that calls it. Listen on 127.0.0.1: a demo, not a hardened public service. Refuse empty or oversized text; never log the request text or an identifier. A smoke test starts the service, sends a request and checks the answer's fields. Tools The lab uses the standard library's HTTP server so that nothing is installed; Gradio or Streamlit give a richer demo in a few lines for the capstone.",
+      "href": "../slides/day3.html#small-service"
+    },
+    {
+      "deck": "day3",
+      "id": "service-card",
+      "n": 31,
+      "session": 4,
+      "title": "The service's model card says where it is weaker",
+      "text": "Documentation The service's model card says where it is weaker Intended use : suggest a department and list places and assets to intake staff. Not for decisions about citizens. Results by department and by variety, with the weaker variety named and its figure. Data handling : identifiers masked before training and never logged. Limits , and who decides when the service is unsure. Segregation of duties The service suggests; intake staff confirm the routing. The person who signs off the model card is not the person who trained the model.",
+      "href": "../slides/day3.html#service-card"
+    },
+    {
+      "deck": "day3",
+      "id": "capstone-kickoff",
+      "n": 32,
+      "session": 4,
+      "title": "Your service for next month's requests, defended in ten minutes",
+      "text": "Capstone Your service for next month's requests, defended in ten minutes 600 synthetic requests of next month, with more Gulf dialect: labs/capstone/. Submit a public repository: the three-way comparison, extraction, an adapter run, the service and demo, a model card, training logs and the commit history kept. Defence: 6 minutes of talk, then 4 of questions on a held-out slice you have not seen. Criterion Weight Three-way routing comparison 25 Entity extraction 20 Adaptation 15 Service and demo 20 Model card and responsible use 20",
+      "href": "../slides/day3.html#capstone-kickoff"
+    },
+    {
+      "deck": "day3",
+      "id": "review-day3",
+      "n": 33,
+      "session": 4,
+      "title": "Day 3 in one question",
+      "text": "Review Day 3 in one question Your service meets the latency target, but its model card shows Gulf-dialect routing well below the other varieties. What belongs in the card? The macro F1 over all varieties only Results with the Gulf requests removed The Gulf figure named as the weaker variety, with who decides when the service is unsure The latency, since the target is met",
+      "href": "../slides/day3.html#review-day3"
+    },
+    {
+      "deck": "day3",
+      "id": "lab-3-4",
+      "n": 34,
+      "session": 4,
+      "title": "Serve, time and document the service",
+      "text": "Lab 3.4 · 35 min Serve, time and document the service Added lab, and the capstone's start. Join the supplied router and extractor in one function, time it against a processor latency target, serve it with a demo page, and write a model card with results by class and language. D3_4_service.ipynb One predict function: route and extract 6 min Median and 95th percentile latency against the target 7 min A small web service with a demo page 8 min A smoke test through the service 5 min The model card: results by class and language 9 min ✱ Stretch: Batch requests and measure throughput against latency",
+      "href": "../slides/day3.html#lab-3-4"
+    },
+    {
+      "deck": "day3",
+      "id": "wrap-up",
+      "n": 35,
+      "session": 4,
+      "title": "Three things to keep",
+      "text": "Day 3 · wrap-up Three things to keep Entities whole Score extraction by entity, type and language, and read the errors by kind. Memory by arithmetic Count bytes per parameter before you choose full fine-tuning, an adapter or a 4-bit base. A card that says where The 95th percentile against the target, results by variety, and a person for the unsure cases.",
+      "href": "../slides/day3.html#wrap-up"
+    },
+    {
+      "deck": "day3",
+      "id": "next",
+      "n": 36,
+      "session": 4,
+      "title": "Capstone day: your service, defended",
+      "text": "Next Capstone day: your service, defended Ten minutes each: six of talk, four on a held-out slice. Bring the repository, the demo command and the model card.",
+      "href": "../slides/day3.html#next"
+    },
+    {
+      "deck": "capstone",
+      "id": "title",
+      "n": 1,
+      "session": 0,
+      "title": "Capstone: a routing and extraction service and its defence",
+      "text": "SDAIA Academy · Applied Natural Language Processing Engineering Capstone: a routing and extraction service and its defence Capstone: Ten-minute defences: six minutes of talk, four of questions on a held-out slice AI Engineering Track3 teaching days + capstone day6 min talk and demo · 4 min Q&ADEV-LLM-202",
+      "href": "../slides/capstone.html#title"
+    },
+    {
+      "deck": "capstone",
+      "id": "agenda",
+      "n": 2,
+      "session": 0,
+      "title": "How the day runs",
+      "text": "Capstone day How the day runs Opening and final preparation the Lab 3.4 debrief, the rubric, the rules, a rehearsal on a slice of your own Sixteen defences six minutes of talk, four of questions on a held-out slice Review and the follow-up task what the defences showed, then the tracked task",
+      "href": "../slides/capstone.html#agenda"
+    },
+    {
+      "deck": "capstone",
+      "id": "debrief-service",
+      "n": 3,
+      "session": 0,
+      "title": "The supplied service met the latency target with room to spare",
+      "text": "Debrief · Lab 3.4 The supplied service met the latency target with room to spare Measure Course run Median latency, one thread 4 ms 95th percentile (target 50 ms) 7 ms Routing macro F1, test split 0.73 Sent to a person (confidence below 0.6) 22% Fast enough is not good enough: one request in five still went to staff. The card named the weaker variety and the weakest department from the figures, not by hand. Course run on one machine; latency is machine dependent.",
+      "href": "../slides/capstone.html#debrief-service"
+    },
+    {
+      "deck": "capstone",
+      "id": "what-you-hand-in",
+      "n": 4,
+      "session": 0,
+      "title": "A public repository, with its history and logs kept",
+      "text": "What the assessor already has A public repository, with its history and logs kept 1 · Three routers Baseline, prompted model, fine-tuned encoder: per-class F1 by language, latency and cost in one table. 2 · Entities Entity-level F1 by type and language, with an error list. 3 · An adapter Low-rank or quantised, with memory and scores against full fine-tuning. 4 · The service 95th percentile against the target, a smoke test, a demo that starts from one command. 5 · The model card Results by class and language, the weaker variety named, masking before training. 6 · The evidence Training logs and the commit history, not squashed.",
+      "href": "../slides/capstone.html#what-you-hand-in"
+    },
+    {
+      "deck": "capstone",
+      "id": "rubric",
+      "n": 5,
+      "session": 0,
+      "title": "The rubric",
+      "text": "How the capstone is scored The rubric Three-way routing comparison, leak-free split 25% Entity extraction by type and language 20% Adaptation: memory and scores 15% Service: latency, smoke test, demo 20% Model card and responsible use 20% Every figure comes from a run. Say which command produced it and on which machine.",
+      "href": "../slides/capstone.html#rubric"
+    },
+    {
+      "deck": "capstone",
+      "id": "rules",
+      "n": 6,
+      "session": 0,
+      "title": "Your service, your figures, your explanation",
+      "text": "Three rules for today Your service, your figures, your explanation AI-full, defended An assistant may have written any of it. You explain every line the assessor points at. Synthetic and masked only No key, no .env file and no real personal data in the repository; only masked text went to a hosted model. No stand-in as a model A figure from the scripted stand-in is labelled as such, never reported as the prompted model's.",
+      "href": "../slides/capstone.html#rules"
+    },
+    {
+      "deck": "capstone",
+      "id": "format",
+      "n": 7,
+      "session": 0,
+      "title": "Ten minutes for each defence",
+      "text": "Format Ten minutes for each defence Six minutes of talk The table that decided your router, the extractor's weakest type, what the adapter saved, the latency you measured, and the card's limits. Four minutes of questions The assessor hands you a held-out slice. You run your service on it, the assessor scores it, and you explain three of its errors. Have it ready. A clean clone open, the service started, and the command that writes predictions for a file.",
+      "href": "../slides/capstone.html#format"
+    },
+    {
+      "deck": "capstone",
+      "id": "running-order",
+      "n": 8,
+      "session": 0,
+      "title": "Defences 1 to 8",
+      "text": "Running order Defences 1 to 8 # Participant Repository 1 2 3 4 5 6 7 8",
+      "href": "../slides/capstone.html#running-order"
+    },
+    {
+      "deck": "capstone",
+      "id": "running-order-2",
+      "n": 9,
+      "session": 0,
+      "title": "Defences 9 to 16",
+      "text": "Running order Defences 9 to 16 # Participant Repository 9 10 11 12 13 14 15 16",
+      "href": "../slides/capstone.html#running-order-2"
+    },
+    {
+      "deck": "capstone",
+      "id": "final-prep",
+      "n": 10,
+      "session": 0,
+      "title": "Final preparation · 45 minutes",
+      "text": "Before the first defence Final preparation · 45 minutes Rehearse the six minutes once, start the service from a clean clone, and score it on a file of your own.",
+      "href": "../slides/capstone.html#final-prep"
+    },
+    {
+      "deck": "capstone",
+      "id": "now-presenting",
+      "n": 11,
+      "session": 0,
+      "title": "Talk",
+      "text": "Now defending Talk Held-out slice and questions",
+      "href": "../slides/capstone.html#now-presenting"
+    },
+    {
+      "deck": "capstone",
+      "id": "review",
+      "n": 12,
+      "session": 0,
+      "title": "What the defences showed",
+      "text": "Trainer review What the defences showed Strongest patterns What several services got right. Common gaps What most services would fix next. One surprise An error or a design nobody expected.",
+      "href": "../slides/capstone.html#review"
+    },
+    {
+      "deck": "capstone",
+      "id": "follow-up",
+      "n": 13,
+      "session": 0,
+      "title": "Take one part of the service further",
+      "text": "The tracked follow-up task · three hours Take one part of the service further Within four weeks, one of two: run the adaptation recipe of Session 3.3 on a free notebook accelerator with a small open-weight model of your choice, or repeat the three-way comparison on an approved text task from your own work Hand in: the table you produced, the memory or latency you measured, and one page on what changed against the course figures Never: real personal data in a public repository, or Restricted data in a generative AI tool",
+      "href": "../slides/capstone.html#follow-up"
+    },
+    {
+      "deck": "capstone",
+      "id": "what-next",
+      "n": 14,
+      "session": 0,
+      "title": "Keep going",
+      "text": "After the course Keep going Your service stays yours: keep it reproducible and add the next measurement you named today Fine-tuning, distillation and small models: DEV-LLM-301 Arabic and multilingual language applications: DEV-LLM-302",
+      "href": "../slides/capstone.html#what-next"
+    },
+    {
+      "deck": "capstone",
+      "id": "thanks",
+      "n": 15,
+      "session": 0,
+      "title": "Thank you",
+      "text": "SDAIA Academy Thank you Applied Natural Language Processing Engineering",
+      "href": "../slides/capstone.html#thanks"
+    }
+  ]
+}

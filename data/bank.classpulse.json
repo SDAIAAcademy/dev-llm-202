@@ -1,0 +1,1378 @@
+{
+  "format": "classpulse-bank",
+  "version": 1,
+  "course": {
+    "name": "Applied Natural Language Processing Engineering",
+    "los": [
+      {
+        "code": "LO1",
+        "description": "Explain how tokenisation, embeddings and attention turn a sentence into a prediction, given an Arabic and an English sentence and a small encoder"
+      },
+      {
+        "code": "LO2",
+        "description": "Implement semantic search and measure recall at ten for two embedding models, given 2,000 requests and 50 labelled queries"
+      },
+      {
+        "code": "LO3",
+        "description": "Measure a classical baseline, a prompted generative model and a fine-tuned encoder against each other on a routing task, given a labelled set with eight departments"
+      },
+      {
+        "code": "LO4",
+        "description": "Implement a token-classification model that extracts named entities, given annotated bilingual requests"
+      },
+      {
+        "code": "LO5",
+        "description": "Apply low-rank and quantised low-rank adapters to fit training into limited memory, given a small open-weight model on a free notebook accelerator"
+      },
+      {
+        "code": "LO6",
+        "description": "Build a routing and extraction service with a demo interface and a model card, given a CPU latency target"
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "check-tokens-q1",
+      "type": "single",
+      "prompt": "A citizen writes the dialect word for \"it overflowed\", which never occurs in the tokeniser's training text. What does a BPE tokeniser with a character base do with it?",
+      "options": [
+        "It drops the word and keeps the rest",
+        "It splits the word into known smaller pieces",
+        "It adds the word to its vocabulary",
+        "It replaces it with the closest known word"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The merges only ever join known pieces, and every character is a known piece, so any word can be written as pieces; a rare word just costs more of them.",
+      "misconceptions": [
+        "Treats BPE as a word list that drops what it does not know",
+        "",
+        "Assumes the vocabulary grows while the tokeniser is in use",
+        "Confuses a tokeniser with a spelling corrector"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796815491000,
+      "updatedAt": 1796815491000,
+      "slide": 12
+    },
+    {
+      "id": "check-normalise-q1",
+      "type": "single",
+      "prompt": "A routing model is trained on folded text. Which of these steps should the shared normaliser perform before both training and service?",
+      "options": [
+        "Remove every digit from the request",
+        "Translate Gulf dialect into Modern Standard Arabic",
+        "Fold alef forms in the training data only",
+        "Map Arabic-Indic digits to Western digits"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Mapping digits keeps the number and removes a spelling difference; it must run on training and service text alike.",
+      "misconceptions": [
+        "Drops information the router needs: districts and streets are written in digits",
+        "Changes meaning: a translation step is a model, not a normaliser",
+        "Applies only at training time, so service text would differ from training text",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796815491000,
+      "updatedAt": 1796815491000,
+      "slide": 21
+    },
+    {
+      "id": "check-search-q1",
+      "type": "single",
+      "prompt": "An embedding model reaches recall at 10 of 0.40 on English queries and 0.08 on Arabic ones. What should you report first?",
+      "options": [
+        "That it finds few earlier reports for Arabic queries",
+        "That its average recall is 0.24 across languages",
+        "That 40% of its English results are correct",
+        "That it would pass at a cut-off of fifty"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Recall per language shows who the search fails; the average hides it, and recall is not precision.",
+      "misconceptions": [
+        "",
+        "Averages away the language gap that matters to Arabic-speaking requesters",
+        "Reads recall as precision: recall counts relevant items found, not the share of results that are right",
+        "Assumes a ranking metric can be raised to the target by returning more results"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796815491000,
+      "updatedAt": 1796815491000,
+      "slide": 30
+    },
+    {
+      "id": "check-attention-q1",
+      "type": "single",
+      "prompt": "An encoder without position embeddings reads two requests with the same tokens in a different order, and mean-pools the outputs. What do you get?",
+      "options": [
+        "Two different vectors, because attention follows word order",
+        "An error, because softmax needs ordered input",
+        "The same vector for both requests",
+        "The vector of whichever token comes first"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Without positions each output depends only on the set of tokens, and averaging removes the order that is left; position embeddings are what tells the two apart.",
+      "misconceptions": [
+        "Assumes attention weights depend on where a token sits",
+        "Confuses the softmax with a step that depends on sequence length",
+        "",
+        "Treats mean pooling as if it kept the first token's vector"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796815491000,
+      "updatedAt": 1796815491000,
+      "slide": 38
+    },
+    {
+      "id": "check-masks-q1",
+      "type": "single",
+      "prompt": "A decoder reads a request of ten tokens. Under its causal mask, which tokens can the attention row of the third token use?",
+      "options": [
+        "All ten tokens",
+        "Only the third token",
+        "The first three tokens",
+        "Tokens three to ten"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A causal mask hides every later position, so token three attends to tokens one, two and itself; that is what lets a decoder predict the next token without seeing it.",
+      "misconceptions": [
+        "Describes the full mask of an encoder, not a causal one",
+        "Forgets that a token may attend to itself and to everything before it",
+        "",
+        "Reverses the mask: a causal row looks back, never ahead"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796815491000,
+      "updatedAt": 1796815491000,
+      "slide": 10
+    },
+    {
+      "id": "check-baseline-q1",
+      "type": "single",
+      "prompt": "A router scores 93% accuracy on a test set where one department holds 3% of the requests. Its recall on that department is zero. Which figure would have shown this at once?",
+      "options": [
+        "Macro F1 over the departments",
+        "Micro F1 over all requests",
+        "The training loss at the last epoch",
+        "Accuracy on a test set twice as large"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Macro F1 averages the departments equally, so a department with F1 zero caps it at seven eighths whatever the department's size.",
+      "misconceptions": [
+        "",
+        "Micro F1 pools all requests, so for one label per request it equals accuracy",
+        "Training loss says how the model fits its training data, not which class it misses",
+        "A larger test set changes the precision of the estimate, not what it measures"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796815491000,
+      "updatedAt": 1796815491000,
+      "slide": 19
+    },
+    {
+      "id": "check-prompt-q1",
+      "type": "single",
+      "prompt": "Asked for one code, the hosted model answers \"This is probably DRAIN, though it could be ROADS.\" What should the parser return?",
+      "options": [
+        "DRAIN, the first code in the answer",
+        "ROADS, the last code in the answer",
+        "Nothing yet: retry until one code comes back",
+        "UNKNOWN, scored as a wrong answer"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The answer holds two codes, so it is not a valid label; counting it as UNKNOWN keeps the score honest and shows how often the prompt fails to close the answer.",
+      "misconceptions": [
+        "Taking the first code found rewards a hedge and hides it from the score",
+        "Taking the last code found is as arbitrary as taking the first",
+        "Retrying until one code appears changes the measured model, and costs calls",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796815491000,
+      "updatedAt": 1796815491000,
+      "slide": 27
+    },
+    {
+      "id": "check-split-q1",
+      "type": "single",
+      "prompt": "A team scores its router on a random split and on a split by citizen file. Many citizens resubmit their requests. Which score should the team promise the intake?",
+      "options": [
+        "The random split's, because it is higher",
+        "The split by citizen file's",
+        "The average of the two",
+        "The training-set score, because it uses the most data"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "In use, requests come from citizens whose requests were not in training; only the split by citizen file measures that.",
+      "misconceptions": [
+        "The higher score includes requests the model saw in training",
+        "",
+        "An average mixes a leaked score into the promise",
+        "Training scores say nothing about new citizens"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796815491000,
+      "updatedAt": 1796815491000,
+      "slide": 34
+    },
+    {
+      "id": "review-day2-q1",
+      "type": "single",
+      "prompt": "A sequence-classification head and a token-classification head sit on the same encoder. What differs between them?",
+      "options": [
+        "They need different tokenisers",
+        "Only the token head can be fine-tuned",
+        "The token head needs a causal mask",
+        "The last layer and what it labels: one request, or every token"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The body and its vectors are shared; the sequence head maps one pooled vector to eight departments, the token head maps every token's vector to a tag.",
+      "misconceptions": [
+        "Both heads read vectors from the same encoder body",
+        "Either head can be trained with or without freezing the body",
+        "Both are encoder heads with a full mask; causal masks belong to decoders",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796815491000,
+      "updatedAt": 1796815491000,
+      "slide": 35
+    },
+    {
+      "id": "check-entities-q1",
+      "type": "single",
+      "prompt": "The gold entity is District 12 (DIST). The extractor tags District 12 near as one DIST entity. How does entity-level scoring count it?",
+      "options": [
+        "As found, because the type matches and it covers the gold span",
+        "As a boundary error: one miss and one extra",
+        "As a type error",
+        "As two thirds found, one per matching piece"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "An entity counts only when type and both boundaries match, so a span that is too long misses the gold entity and adds a wrong one.",
+      "misconceptions": [
+        "Overlap is not enough: entity level needs both boundaries",
+        "",
+        "The type is right; only the span is wrong",
+        "Token accuracy credits the matching pieces; entity scoring does not"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796815491000,
+      "updatedAt": 1796815491000,
+      "slide": 8
+    },
+    {
+      "id": "check-lora-q1",
+      "type": "single",
+      "prompt": "You train a model with low-rank adapters instead of full fine-tuning. Which memory shrinks the most?",
+      "options": [
+        "The memory for the model's weights",
+        "The memory for activations",
+        "The memory for the tokeniser",
+        "Gradients and optimiser state"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Only the adapter and head have gradients and Adam moments; the frozen base keeps its weights but needs neither.",
+      "misconceptions": [
+        "The frozen weights are still loaded in full for every forward pass",
+        "Activations depend on batch size and sequence length, which did not change",
+        "The tokeniser and its vocabulary are untouched by adapters",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796815491000,
+      "updatedAt": 1796815491000,
+      "slide": 16
+    },
+    {
+      "id": "check-quantise-q1",
+      "type": "single",
+      "prompt": "Why does 4-bit quantisation keep one scale per block of weights rather than one scale for the whole matrix?",
+      "options": [
+        "One large weight would widen the step for every weight",
+        "Blocks make the stored file smaller",
+        "Blocks make dequantising faster",
+        "The adapter needs blocks to train"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The step is the largest value divided by seven; with one scale for the matrix, a single outlier makes the step coarse everywhere and small weights round to zero.",
+      "misconceptions": [
+        "",
+        "Scales take extra bytes, so blocks make the file larger, not smaller",
+        "Dequantising is the same multiplication whatever the block size",
+        "The adapter trains in higher precision whatever the base's blocks"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796815491000,
+      "updatedAt": 1796815491000,
+      "slide": 24
+    },
+    {
+      "id": "review-day3-q1",
+      "type": "single",
+      "prompt": "Your service meets the latency target, but its model card shows Gulf-dialect routing well below the other varieties. What belongs in the card?",
+      "options": [
+        "The macro F1 over all varieties only",
+        "Results with the Gulf requests removed",
+        "The Gulf figure named as the weaker variety, with who decides when the service is unsure",
+        "The latency, since the target is met"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO6"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A card states where the service is weaker, with the figure, and how a person stays in the loop for those requests.",
+      "misconceptions": [
+        "An average hides the citizens the service fails",
+        "Dropping a variety from the test set hides the problem instead of reporting it",
+        "",
+        "Latency says nothing about which citizens are routed wrongly"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796815491000,
+      "updatedAt": 1796815491000,
+      "slide": 33
+    },
+    {
+      "id": "q-bpe-trace",
+      "type": "single",
+      "prompt": "A toy tokeniser has four merges, applied in rank order: rank 0 joins o + r, rank 1 joins d + r, rank 2 joins dr + a, rank 3 joins dra + in. Starting from single characters, how does it cut the word drains?",
+      "options": [
+        "dra · i · n · s",
+        "drain · s",
+        "dr · a · i · n · s",
+        "drains, as one token"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 90,
+      "displayMode": "full",
+      "explanation": "Ranks 1 and 2 build dra; rank 3 needs a symbol in, which no merge ever made, so i, n and s stay single: four tokens.",
+      "misconceptions": [
+        "",
+        "Applies rank 3 as if i and n had already been joined into one symbol",
+        "Stops after rank 1, though rank 2 can still apply to dr and a",
+        "Assumes any word built from known letters ends as one token"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796815491000,
+      "updatedAt": 1796815491000,
+      "slide": 10
+    },
+    {
+      "id": "q-normalise-mismatch",
+      "type": "single",
+      "prompt": "A team normalises its training requests (no diacritics, one alef form, Western digits) but the live service passes raw text to the model. Which requests will the service handle worse than the test scores promised?",
+      "options": [
+        "Every request, equally, because the model was trained on different data",
+        "Only English requests, because the normaliser was written for Arabic",
+        "Requests that hold diacritics, other alef forms or Arabic-Indic digits",
+        "None: a subword tokeniser splits unseen spellings, so nothing changes"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 90,
+      "displayMode": "full",
+      "explanation": "Only text the normaliser would have changed reaches the model in a form it never saw in training; the rest is identical.",
+      "misconceptions": [
+        "Ignores that requests without those characters are unchanged by the normaliser",
+        "Expects the gap in English, though the normaliser changes almost nothing in English text",
+        "",
+        "Splitting into pieces avoids unknown tokens but still gives different tokens than in training"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796815491000,
+      "updatedAt": 1796815491000,
+      "slide": 20
+    },
+    {
+      "id": "q-attention-row-sum",
+      "type": "tf",
+      "prompt": "In self-attention, the weights in one row of the attention matrix, after the softmax, add up to one.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 45,
+      "displayMode": "full",
+      "explanation": "The softmax turns each row of scores into weights that are positive and sum to one, so each output is a weighted average of value vectors.",
+      "misconceptions": [
+        "",
+        "Confuses the attention weights with the raw scores before the softmax"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796815491000,
+      "updatedAt": 1796815491000,
+      "slide": 35
+    },
+    {
+      "id": "q-family-for-tagging",
+      "type": "single",
+      "prompt": "The intake wants a tag on every token of a request (district, street, asset code, or none), and nothing generated. Which kind of model fits best?",
+      "options": [
+        "A decoder with a causal mask, prompted to list the entities it finds in the request",
+        "An encoder with a token-classification head",
+        "An encoder-decoder that rewrites the request with tags inserted",
+        "A decoder whose next-token scores are read as tags"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 90,
+      "displayMode": "full",
+      "explanation": "Tagging needs a decision per token that can use the words on both sides; an encoder's full mask gives every token that context.",
+      "misconceptions": [
+        "Generation can list entities but gives no tag per token and must be parsed",
+        "",
+        "Rewriting the text adds generation where only labels are needed",
+        "A causal mask hides the words after each token, which often decide its tag"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796815491000,
+      "updatedAt": 1796815491000,
+      "slide": 6
+    },
+    {
+      "id": "q-recall-at-ten",
+      "type": "single",
+      "prompt": "A search query has four relevant requests in the collection. The top ten results hold three of them. What is the recall at ten for this query?",
+      "options": [
+        "0.30",
+        "0.40",
+        "1.00",
+        "0.75"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 90,
+      "displayMode": "full",
+      "explanation": "Recall at ten is the share of the relevant requests found in the top ten: three of four, 0.75.",
+      "misconceptions": [
+        "Divides by the ten results, which is precision at ten",
+        "Counts all four relevant requests as found",
+        "Counts the query as solved because at least one relevant request appeared",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796815491000,
+      "updatedAt": 1796815491000,
+      "slide": 28
+    },
+    {
+      "id": "q-recall-by-language",
+      "type": "single",
+      "prompt": "A search scores a recall at ten of 0.60 over all queries, 0.85 for English queries and 0.30 for Arabic ones. What should the report lead with?",
+      "options": [
+        "The overall 0.60, since it covers every query",
+        "The Arabic figure, with the misses read to find why they were missed",
+        "The English figure, since it shows what the model can do",
+        "A larger embedding model before anything else, since 0.60 is low for search"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 90,
+      "displayMode": "full",
+      "explanation": "The average hides that Arabic queries mostly fail; reading the misses says whether the cause is spelling, language or phrasing.",
+      "misconceptions": [
+        "An average over languages hides the citizens the search fails",
+        "",
+        "Reports the best case as if it held for everyone",
+        "Changes the model before knowing why the Arabic queries miss"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796815491000,
+      "updatedAt": 1796815491000
+    },
+    {
+      "id": "q-cosine-dot",
+      "type": "tf",
+      "prompt": "When every vector has length one, ranking by cosine similarity and ranking by dot product give the same order.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 45,
+      "displayMode": "full",
+      "explanation": "Cosine is the dot product divided by both lengths; with lengths of one the two are equal.",
+      "misconceptions": [
+        "",
+        "Thinks cosine and dot product measure different things even for unit vectors"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796815491000,
+      "updatedAt": 1796815491000,
+      "slide": 25
+    },
+    {
+      "id": "q-flat-index",
+      "type": "single",
+      "prompt": "A team indexes 2,000 requests, each a vector of 128 numbers, and searches them a few times a second. Which index should it start with?",
+      "options": [
+        "An exact flat index that compares the query with every vector",
+        "An approximate graph index, because exact search does not scale",
+        "A clustered index with a hundred clusters, searched one cluster at a time",
+        "No index: store the vectors in a spreadsheet and sort by hand"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 90,
+      "displayMode": "full",
+      "explanation": "At 2,000 vectors an exact search is a few hundred thousand multiplications, fast and with no recall lost to approximation.",
+      "misconceptions": [
+        "",
+        "Pays for approximation, and its lost recall, at a size where exact search is fast",
+        "Clusters can miss neighbours in other clusters, and buy nothing at this size",
+        "Gives up the vector search the task asks for"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796815491000,
+      "updatedAt": 1796815491000,
+      "slide": 27
+    },
+    {
+      "id": "q-f1-waste",
+      "type": "single",
+      "prompt": "A router sends 50 requests to the waste department and 40 of them belong there. The test set holds 80 waste requests. What are precision, recall and F1 for waste?",
+      "options": [
+        "Precision 0.50, recall 0.80, F1 0.62",
+        "Precision 0.80, recall 0.50, F1 0.62",
+        "Precision 0.80, recall 0.50, F1 0.65",
+        "Precision 0.80, recall 0.80, F1 0.80"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 90,
+      "displayMode": "full",
+      "explanation": "Precision 40 / 50 = 0.80, recall 40 / 80 = 0.50, F1 = 2 × 0.80 × 0.50 / 1.30 = 0.62.",
+      "misconceptions": [
+        "Swaps precision and recall",
+        "",
+        "Takes the arithmetic mean of precision and recall instead of the harmonic mean",
+        "Uses the 50 routed requests as the denominator of recall too"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796815491000,
+      "updatedAt": 1796815491000,
+      "slide": 26
+    },
+    {
+      "id": "q-micro-accuracy",
+      "type": "single",
+      "prompt": "Every request gets exactly one department. A colleague reports micro F1 over all departments. Which other figure is it the same as?",
+      "options": [
+        "Macro F1",
+        "The F1 of the largest department",
+        "Accuracy",
+        "The mean of precision and recall"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 90,
+      "displayMode": "full",
+      "explanation": "Pooling the counts of all classes makes every wrong answer one false positive and one false negative, so micro precision, recall and F1 all equal accuracy.",
+      "misconceptions": [
+        "Macro averages per-class F1 equally, which micro does not",
+        "Micro pools every class, not only the largest",
+        "",
+        "Micro F1 is a harmonic mean of pooled counts, not an arithmetic mean"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796815491000,
+      "updatedAt": 1796815491000,
+      "slide": 17
+    },
+    {
+      "id": "q-random-split-ok",
+      "type": "tf",
+      "prompt": "When citizens often resubmit the same request, a random split is acceptable, because the resubmissions are real data the service will see.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 45,
+      "displayMode": "full",
+      "explanation": "A random split puts copies on both sides, so the test grades memory; in use, a new citizen's request was never in training.",
+      "misconceptions": [
+        "Confuses data that occurs in use with data that may sit on both sides of a split",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796815491000,
+      "updatedAt": 1796815491000,
+      "slide": 31
+    },
+    {
+      "id": "q-latency-compare",
+      "type": "single",
+      "prompt": "The table shows 2 ms per request for the fine-tuned encoder on a laptop and 4 seconds for a hosted model measured last week. What should the table say about this comparison?",
+      "options": [
+        "That the hosted model is 2,000 times slower than the encoder and should be dropped from the comparison",
+        "Nothing: the latency column is enough as it stands",
+        "That the two figures should be averaged into one latency for the comparison",
+        "That the hosted time includes the network and a shared queue on another day"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 90,
+      "displayMode": "full",
+      "explanation": "The two figures measure different things in different conditions; the table must say so before anyone decides on them.",
+      "misconceptions": [
+        "Draws a ratio from figures that were not measured the same way",
+        "Leaves a reader to compare unlike figures",
+        "Averages two different quantities into one meaningless number",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796815491000,
+      "updatedAt": 1796815491000,
+      "slide": 33
+    },
+    {
+      "id": "q-parse-unknown",
+      "type": "single",
+      "prompt": "The routing prompt asks for one of eight codes. Which answer should the parser turn into UNKNOWN?",
+      "options": [
+        "The department is ROADS, the road surface",
+        "LIGHT.",
+        "I cannot tell from this request",
+        "food"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 90,
+      "displayMode": "full",
+      "explanation": "The other three each hold exactly one valid code once case, punctuation and the words around it are set aside; this one holds none.",
+      "misconceptions": [
+        "Rejects a valid code because of the words around it",
+        "Rejects a valid code because of a full stop",
+        "",
+        "Rejects a valid code because of its case"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796815491000,
+      "updatedAt": 1796815491000,
+      "slide": 25
+    },
+    {
+      "id": "q-bio-asset",
+      "type": "single",
+      "prompt": "The asset code MH-2051 is one ASSET entity, and the tokeniser cuts it into four pieces: MH, -, 20, 51. Which tags should the pieces get?",
+      "options": [
+        "B-ASSET, O, O, O",
+        "B-ASSET, B-ASSET, B-ASSET, B-ASSET",
+        "I-ASSET, I-ASSET, I-ASSET, I-ASSET",
+        "B-ASSET, I-ASSET, I-ASSET, I-ASSET"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 90,
+      "displayMode": "full",
+      "explanation": "The first piece begins the entity and every other piece inside the span continues it.",
+      "misconceptions": [
+        "Tags only the first piece and drops the rest of the span",
+        "Starts a new entity at every piece, giving four entities",
+        "Never marks where the entity begins",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796815491000,
+      "updatedAt": 1796815491000,
+      "slide": 6
+    },
+    {
+      "id": "q-mask-before-training",
+      "type": "single",
+      "prompt": "A team masks contact numbers in the service before the model sees a request, but trains on unmasked text. What is the remaining risk?",
+      "options": [
+        "None, since the service never shows a contact number to the model at any point",
+        "The numbers can stay in the model's weights, its checkpoints and its training logs",
+        "The model will run slower on masked text",
+        "The masks will be counted as entities"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 90,
+      "displayMode": "full",
+      "explanation": "A model can memorise what it trains on, and files from training keep it; masking before training keeps identifiers out of all of them.",
+      "misconceptions": [
+        "Looks only at serving and forgets training artefacts",
+        "",
+        "Masking changes the text, not the model's speed",
+        "Masks are not entity labels unless the annotation makes them so"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796815491000,
+      "updatedAt": 1796815491000,
+      "slide": 5
+    },
+    {
+      "id": "q-token-vs-entity",
+      "type": "tf",
+      "prompt": "An extractor can reach a token accuracy above 0.95 while its entity-level F1 is far lower.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 45,
+      "displayMode": "full",
+      "explanation": "Most tokens are outside every entity and easy to tag O; entity-level F1 counts only whole entities with the right type and boundaries.",
+      "misconceptions": [
+        "",
+        "Assumes the two scores measure the same thing on the same scale"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796815491000,
+      "updatedAt": 1796815491000,
+      "slide": 7
+    },
+    {
+      "id": "q-error-kind",
+      "type": "single",
+      "prompt": "The gold entity is Street 61 (STREET). The extractor marks Street 61 as a DIST entity. Which error kind is it?",
+      "options": [
+        "Missed",
+        "Extra",
+        "Wrong type",
+        "Wrong boundary"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 90,
+      "displayMode": "full",
+      "explanation": "The span is exactly right and only the type differs.",
+      "misconceptions": [
+        "A miss means no prediction overlaps the entity",
+        "An extra means the prediction overlaps no entity",
+        "",
+        "The boundaries match; only the label is wrong"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796815491000,
+      "updatedAt": 1796815491000,
+      "slide": 7
+    },
+    {
+      "id": "q-memory-fp16",
+      "type": "single",
+      "prompt": "A model has 2 billion parameters. About how much memory do its weights take in float16?",
+      "options": [
+        "4 GB",
+        "8 GB",
+        "1 GB",
+        "32 GB"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 90,
+      "displayMode": "full",
+      "explanation": "float16 takes two bytes per parameter: 2 billion × 2 bytes = 4 GB.",
+      "misconceptions": [
+        "",
+        "Uses four bytes per parameter, which is float32",
+        "Uses half a byte per parameter, which is 4-bit",
+        "Counts training memory with Adam in float32, sixteen bytes per parameter"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796815491000,
+      "updatedAt": 1796815491000,
+      "slide": 8
+    },
+    {
+      "id": "q-lora-count",
+      "type": "single",
+      "prompt": "A projection matrix is 512 by 2,048. How many numbers does a rank-4 low-rank adapter on it train?",
+      "options": [
+        "2,048",
+        "1,048,576",
+        "10,240",
+        "8,192"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 90,
+      "displayMode": "full",
+      "explanation": "A is 4 × 512 and B is 2,048 × 4: 4 × (512 + 2,048) = 10,240.",
+      "misconceptions": [
+        "Counts only A",
+        "Counts the frozen matrix itself",
+        "",
+        "Counts only B"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796815491000,
+      "updatedAt": 1796815491000,
+      "slide": 13
+    },
+    {
+      "id": "q-4bit-faster",
+      "type": "tf",
+      "prompt": "Storing the frozen base in 4 bits makes each training step faster.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 45,
+      "displayMode": "full",
+      "explanation": "The weights are dequantised in every forward pass, which adds work; the saving is memory.",
+      "misconceptions": [
+        "Assumes fewer bits always mean less computation",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796815491000,
+      "updatedAt": 1796815491000,
+      "slide": 23
+    },
+    {
+      "id": "q-budget-13b",
+      "type": "single",
+      "prompt": "A team must adapt a 13-billion-parameter model on an accelerator with 24 GB. Counting weights, gradients and optimiser state only, which configuration fits?",
+      "options": [
+        "Full fine-tuning in float32 with Adam",
+        "An adapter on a float16 base",
+        "Full fine-tuning in float16 with Adam in float16",
+        "An adapter on a 4-bit base"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 90,
+      "displayMode": "full",
+      "explanation": "A 4-bit base in blocks of 64 takes about 13 × 0.53 ≈ 7 GB, leaving room for the adapter and activations; the float16 base alone is 26 GB.",
+      "misconceptions": [
+        "Needs about 16 bytes per parameter, over 200 GB",
+        "The float16 base alone needs 26 GB, above the budget",
+        "Even at 8 bytes per parameter it needs over 100 GB",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796815491000,
+      "updatedAt": 1796815491000,
+      "slide": 23
+    },
+    {
+      "id": "q-p95-target",
+      "type": "single",
+      "prompt": "A service's latency, one request at a time on one thread: median 20 ms, 95th percentile 70 ms. The target is a 95th percentile of at most 50 ms. What do you report?",
+      "options": [
+        "Target met: the median is well under 50 ms",
+        "Target not met: the 95th percentile, 70 ms, is above 50 ms",
+        "Target met on average: the mean of the two is 45 ms",
+        "No conclusion until the test runs on more threads"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO6"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 90,
+      "displayMode": "full",
+      "explanation": "The target is stated on the 95th percentile, which is above it; the median does not decide.",
+      "misconceptions": [
+        "Compares the median with a target set on the 95th percentile",
+        "",
+        "Averages two percentiles into a figure the target does not use",
+        "More threads change the measurement, not the result on one thread"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796815491000,
+      "updatedAt": 1796815491000,
+      "slide": 28
+    },
+    {
+      "id": "q-demo-interfaces",
+      "type": "tf",
+      "prompt": "A course demo service should listen on every network interface, so that colleagues can try it from their own machines.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO6"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 45,
+      "displayMode": "full",
+      "explanation": "A demo is not a hardened public service; listening on 127.0.0.1 keeps it reachable from this computer only.",
+      "misconceptions": [
+        "Treats a demo as if it had the security of a production service",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796815491000,
+      "updatedAt": 1796815491000,
+      "slide": 30
+    },
+    {
+      "id": "q-card-signoff",
+      "type": "single",
+      "prompt": "Who should sign off the model card of the routing service before it is used?",
+      "options": [
+        "The person who trained the model, because they know its figures best",
+        "The assistant that drafted the card",
+        "Someone accountable for the intake who did not train the model",
+        "Nobody: the card is generated from measured figures"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO6"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 90,
+      "displayMode": "full",
+      "explanation": "Segregation of duties: the person who checks and accepts the card is not the person whose work it describes.",
+      "misconceptions": [
+        "Lets the developer approve their own work",
+        "An assistant cannot be accountable for a decision",
+        "",
+        "Generated figures still need someone to accept what they mean for use"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796815491000,
+      "updatedAt": 1796815491000,
+      "slide": 31
+    },
+    {
+      "id": "q-below-threshold",
+      "type": "single",
+      "prompt": "The service is 0.45 confident that a request belongs to drainage. Its threshold is 0.6. What should it return?",
+      "options": [
+        "The department REVIEW, so that a member of intake staff decides",
+        "DRAIN, the most likely department",
+        "The second most likely department",
+        "An error message, and the citizen is asked to write the request again"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO6"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 90,
+      "displayMode": "full",
+      "explanation": "Below the threshold the service does not guess: a person decides, and the share sent to people is reported in the card.",
+      "misconceptions": [
+        "",
+        "Sends a request the model is unsure about to a department anyway",
+        "Picks a less likely answer, which is worse",
+        "Puts the model's uncertainty on the citizen"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796815491000,
+      "updatedAt": 1796815491000,
+      "slide": 29
+    }
+  ]
+}

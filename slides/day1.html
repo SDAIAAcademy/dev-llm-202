@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="deck" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 1 · Representing text · Applied Natural Language Processing Engineering</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="day1.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<div class="deck" data-course="Applied Natural Language Processing Engineering" data-track="ai-engineering" data-day="Day 1">
+<section class="slide title" id="title" data-auto="title" data-minutes="2" data-label="Welcome" data-n="1">
+  <div class="kicker">SDAIA Academy · Applied Natural Language Processing Engineering</div>
+  <h1>Representing text</h1>
+  <p class="lead mt">Day 1: From characters to tokens, from tokens to vectors, from vectors to attention</p>
+  <div class="meta"><span class="track">AI Engineering Track</span><span>3 teaching days + capstone day</span><span>4 sessions · 4 labs</span><span>DEV-LLM-202</span></div>
+  <aside class="notes"><p>Welcome the room. Ask who has shipped a feature that reads free text in Arabic and English, and what broke first. Today is about what happens to a request before any model decides: tokens, spellings, vectors and attention.</p></aside>
+</section>
+
+<section class="slide" id="three-days-one-service" data-label="The course" data-minutes="2" data-n="2">
+  <div class="kicker">The course</div>
+  <h2>Three days to a measured service, then a defence</h2>
+  <div class="cols cols-4">
+    <div class="card c-teal"><h4>Day 1 · Represent</h4><p class="small mb0">Tokenisers, Arabic normalisation, embeddings and search, attention.</p></div>
+    <div class="card c-cyan"><h4>Day 2 · Decide</h4><p class="small mb0">Checkpoints, baselines, a prompted model, fine-tuning; three routers in one table.</p></div>
+    <div class="card c-coral"><h4>Day 3 · Adapt and ship</h4><p class="small mb0">Entities, adapters in limited memory, latency, a demo and a model card.</p></div>
+    <div class="card c-purple"><h4>Capstone day</h4><p class="small mb0">Your routing and extraction service, defended in ten minutes on a held-out slice.</p></div>
+  </div>
+  <div class="callout note mt"><b>Graded labs.</b> Labs 1.1, 1.3, 2.4, 3.1 and 3.2 are marked from your lab note, run with your own <code>DLL_VARIANT</code>.</div>
+  <aside class="notes"><p>Each session is 60 minutes: about 25 minutes here and a 35-minute lab. The assessment: supervised check 15%, graded labs 35%, capstone 40%, live defence 10%. Passing needs 70% overall, 60% on the capstone and a pass on the supervised check.</p></aside>
+</section>
+
+<section class="slide" id="ai-policy" data-label="How we work" data-minutes="1" data-n="3">
+  <div class="kicker">How we work with AI</div>
+  <h2>AI off, tutor or full, depending on the task</h2>
+  <div class="cols cols-3">
+    <div class="card c-coral"><h4>AI-off</h4><p class="small mb0">Lab 1.1, the first tokenisation lab, and the supervised check.</p></div>
+    <div class="card c-teal"><h4>AI-tutor</h4><p class="small mb0">The other labs: an assistant may explain, not write your code.</p></div>
+    <div class="card c-purple"><h4>AI-full</h4><p class="small mb0">The capstone, which you defend live.</p></div>
+  </div>
+  <div class="callout warn mt"><b>Data rule.</b> Only synthetic, masked text goes to a hosted model. Nothing classified Restricted or higher goes into a generative AI tool.</div>
+  <aside class="notes"><p>Read the three levels aloud. The course's data rule uses the levels of the national Data Classification Policy: nothing classified Restricted, Secret or Top Secret goes into a generative AI tool. In this course everything is synthetic, but the habit of masking first is assessed.</p></aside>
+</section>
+
+<section class="slide" id="the-request-intake" data-label="Case study" data-minutes="2" data-n="4">
+  <div class="kicker">Case study</div>
+  <h2>A municipality's request intake, in three varieties</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li><b>2,000 synthetic requests</b> from 687 incidents: English, Modern Standard Arabic and Gulf dialect.</li>
+      <li><b>Eight departments</b> to route to: roads, lighting, waste, parks, drainage, building control, food safety, traffic signs.</li>
+      <li><b>Five entity types</b> to extract: district, street, landmark, asset code, date.</li>
+      <li>Places are numbered codes (<code>Street 215</code>, <code>District 4</code>); requesters are file codes. Nobody has a name.</li>
+    </ul>
+    <div class="card c-teal"><h4>One incident, two requests</h4><p class="small">Street light LP-0412 is not working on Street 215 in District 4.</p><p class="small mb0 ar" dir="rtl">عمود الإنارة LP-0412 لا يعمل في شارع 215 في الحي 4.</p></div>
+  </div>
+  <aside class="notes"><p>The data is generated by labs/prepare_data.py with a fixed seed, so every figure on the slides can be reproduced. Planted problems the labs uncover: resubmitted requests, some mislabelled training rows, two rare departments, Arabic spelling noise, decoy numbers and requests that describe an effect rather than the problem. Contact numbers use a prefix no country has.</p></aside>
+</section>
+
+<section class="slide" id="setup-check" data-label="Setup" data-minutes="1" data-n="5">
+  <div class="kicker">Lab environment</div>
+  <h2>Colab or a laptop processor; nothing to download</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>Colab: open a lab from the course page; its first cell clones the repository.</li>
+      <li>Laptop: clone, then <code>uv sync</code> in <code>labs/</code>, then open <code>00_setup_check.ipynb</code>.</li>
+      <li>The course ships its own small encoder (about 1.6 MB): no model download, no key.</li>
+    </ul>
+    <pre class="code s" data-file="terminal (laptop)"><code class="language-bash">git <span class="hljs-built_in">clone</span> https://github.com/SDAIAAcademy/dev-llm-202
+<span class="hljs-built_in">cd</span> dev-llm-202/labs
+uv <span class="hljs-built_in">sync</span>
+uv run jupyter lab</code></pre>
+  </div>
+  <aside class="notes"><p>Everyone runs 00_setup_check now; it takes about a minute. On Windows with long paths, set UV_PROJECT_ENVIRONMENT to a short folder before uv sync. A proxy that blocks the package index: use Colab. Ask participants to choose a DLL_VARIANT number now (the course team assigns them) and to keep it for every graded lab.</p></aside>
+</section>
+
+<section class="slide" id="agenda" data-auto="agenda" data-minutes="1" data-label="Agenda" data-n="6">
+  <div class="kicker">Today</div>
+  <h2>Representing text</h2>
+  <div class="agenda"><div class="item"><div><b>Session 1 · Subword tokenisers</b><small>How byte-pair encoding cuts text, and what that costs per language</small></div></div><div class="item"><div><b>Session 2 · Arabic script, diacritics and normalisation</b><small>One word, many spellings: what to fold together before a model sees it</small></div></div><div class="item"><div><b>Session 3 · Embeddings, vector indexes and semantic search</b><small>Requests as vectors, an index to search them, and recall at ten to score it</small></div></div><div class="item"><div><b>Session 4 · Attention and positions</b><small>Inside one encoder layer: queries, keys, values and where word order comes from</small></div></div></div>
+</section>
+
+<!-- ======================= SESSION 1 ======================= -->
+<section class="slide section" id="s1" data-auto="section" data-session="1" data-minutes="1" data-n="7">
+  <div class="kicker">Session 1</div>
+  <h1>Subword tokenisers</h1>
+  <ul class="bullets outcomes"><li>Explain how byte-pair encoding builds a vocabulary from merges</li><li>Count tokens per word for English and Arabic by hand and in code</li><li>Price the same request in three tokenisers</li></ul>
+  <div class="sess-no">01</div>
+</section>
+
+<section class="slide" id="why-subwords" data-lo="LO1" data-label="Why subwords" data-minutes="3" data-n="8" data-session="1">
+  <div class="kicker">What a model reads</div>
+  <h2>Models read subword pieces, not words or letters</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li><b>Whole words</b>: the vocabulary never ends (spellings, typos, dialect, codes), and every unseen word is lost.</li>
+      <li><b>Letters or bytes</b>: nothing is lost, but sequences get long and every step of the model costs more.</li>
+      <li><b>Subwords</b>: frequent words stay whole, rare ones split into known pieces. A fixed vocabulary covers any text.</li>
+    </ul>
+    <div class="stack">
+      <div class="tokens"><span>Street</span><span>light</span><span>is</span><span>not</span><span>working</span></div>
+      <div class="tokens"><span>street</span><span>li</span><span>h</span><span>g</span><span>t</span></div>
+      <p class="caption">The course's bilingual tokeniser on a frequent phrase and on the misspelling "streetlihgt".</p>
+    </div>
+  </div>
+  <aside class="notes"><p>Ask: what does a word-level model do with "streetlihgt"? It maps it to one unknown id and loses it. The subword tokeniser keeps "street" whole and spells out the typo in small pieces it knows.</p></aside>
+</section>
+
+<section class="slide" id="bpe-merges" data-lo="LO1" data-label="BPE" data-minutes="3" data-n="9" data-session="1">
+  <div class="kicker">Byte-pair encoding</div>
+  <h2>A vocabulary learnt as an ordered list of merges</h2>
+  <div class="cols cols-2">
+    <ol class="bullets">
+      <li>Start from single characters.</li>
+      <li>Count every pair of neighbours in the training text.</li>
+      <li>Merge the most frequent pair into one new symbol; record the merge.</li>
+      <li>Repeat until the vocabulary has the size you chose.</li>
+    </ol>
+    <table class="t small">
+      <tr><th class="num">Rank</th><th>Merge</th><th>New symbol</th></tr>
+      <tr><td class="num">0</td><td>e + e</td><td>ee</td></tr>
+      <tr><td class="num">1</td><td>s + t</td><td>st</td></tr>
+      <tr><td class="num">2</td><td>st + r</td><td>str</td></tr>
+      <tr><td class="num">3</td><td>str + ee</td><td>stree</td></tr>
+      <tr><td class="num">4</td><td>stree + t</td><td>street</td></tr>
+    </table>
+  </div>
+  <div class="callout tip mt"><b>The order is the model.</b> Rank 0 was the most frequent pair in training; a tokeniser applies merges in that order.</div>
+  <aside class="notes"><p>The merge list here is a toy one for the example, not the course tokeniser's. The course tokenisers have 4,000 entries; the bilingual one was trained on English and Modern Standard Arabic, the English-only one on English alone.</p></aside>
+</section>
+
+<section class="slide" id="apply-merges" data-lo="LO1" data-label="Apply merges" data-minutes="3" data-n="10" data-session="1">
+  <div class="kicker">Step by step</div>
+  <h2>Tokenising a new word: apply the merges by rank</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>Characters</b><code>s t r e e t s</code></div>
+    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>Ranks 0 to 2</b><code>str ee t s</code></div>
+    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>Ranks 3 and 4</b><code>street s</code></div>
+  </div>
+  <div class="callout tip mt frag"><b>Takeaway.</b> No merge joins <code>street</code> and <code>s</code>, so the word ends as two pieces: it costs two tokens.</div>
+  <aside class="notes"><p>Press once per step. At each rank, look for the pair anywhere in the word and merge every occurrence. Point out that the result depends only on the merge list, so you can check a hand result against the tokeniser itself. In Lab 1.1 you do this on paper for two words, with AI off.</p></aside>
+</section>
+
+<section class="slide" id="three-tokenisers" data-lo="LO1" data-label="Three tokenisers" data-minutes="3" data-n="11" data-session="1">
+  <div class="kicker">What it costs</div>
+  <h2>The same request costs different amounts per tokeniser</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>English-only BPE</h4><p class="small mb0">Learnt from English. Arabic falls apart into short pieces.</p></div>
+    <div class="card c-cyan"><h4>Bilingual BPE</h4><p class="small mb0">Learnt from both languages; the course encoder's tokeniser.</p></div>
+    <div class="card c-amber"><h4>Bytes</h4><p class="small mb0">No vocabulary at all: every UTF-8 byte is a token. Arabic letters take two bytes.</p></div>
+  </div>
+  <ul class="bullets mt">
+    <li>Hosted models are priced and limited <b>per token</b>; context windows are counted in tokens.</li>
+    <li>Measure <b>tokens per word</b> by language and dialect before you budget a service.</li>
+  </ul>
+  <aside class="notes"><p>Do not give figures here: Lab 1.1 measures them on 50 parallel triples. Ask the room to guess which variety costs most with the English-only tokeniser, and to write the guess down for the debrief.</p></aside>
+</section>
+
+<section class="slide" id="check-tokens" data-label="Checkpoint" data-lo="LO1" data-minutes="3" data-n="12" data-session="1">
+  <div class="kicker">Checkpoint</div>
+  <h2>What happens to a word the tokeniser never saw?</h2>
+  <div class="quiz" data-type="single" data-lo="LO1" data-id="check-tokens-q1">
+    <p class="lead">A citizen writes the dialect word for "it overflowed", which never occurs in the tokeniser's training text. What does a BPE tokeniser with a character base do with it?</p>
+    <div class="opts">
+      <div class="opt" data-why="Treats BPE as a word list that drops what it does not know" data-k="A">It drops the word and keeps the rest</div>
+      <div class="opt" data-ok data-k="B">It splits the word into known smaller pieces</div>
+      <div class="opt" data-why="Assumes the vocabulary grows while the tokeniser is in use" data-k="C">It adds the word to its vocabulary</div>
+      <div class="opt" data-why="Confuses a tokeniser with a spelling corrector" data-k="D">It replaces it with the closest known word</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> The merges only ever join known pieces, and every character is a known piece, so any word can be written as pieces; a rare word just costs more of them.</div>
+  </div>
+  <aside class="notes"><p>Answer: B. If many choose C, stress that the vocabulary is fixed after training. Unknown characters (a letter absent from training) become [UNK]; that is why the course normalises text before tokenising.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-1-1" data-auto="lab" data-lab="1.1" data-minutes="35" data-label="Lab 1.1" data-n="13" data-session="1">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 1.1 · 35 min</div><h2>Compare token counts of three tokenisers on parallel text</h2><p class="lead small">Count by hand without AI, then in code, the tokens three tokenisers give for 50 English, Modern Standard Arabic and Gulf-dialect requests that say the same thing, and price the difference.</p><a class="nb" href="../labs/D1_1_tokenisers.ipynb">D1_1_tokenisers.ipynb</a></div><ul class="checklist"><li>Tokenise two words by hand from the merge list, AI off <span class="min">7 min</span></li><li>Count tokens for 50 parallel triples with three tokenisers <span class="min">8 min</span></li><li>Tokens per word by tokeniser and variety <span class="min">7 min</span></li><li>Turn the token gap into a cost ratio for 10,000 requests <span class="min">6 min</span></li><li>Find the words split worst and say why <span class="min">7 min</span></li><li class="stretch">✱ Stretch: Train a fourth tokeniser on Arabic only and place it in the table</li></ul></div>
+  <aside class="notes"><p>Graded lab, AI off for the whole lab. Step 1 is on paper: walk the room and check that people apply merges in rank order, not left to right. Typical problems: counting [CLS] and [SEP] as tokens (the exercise excludes them), counting characters instead of UTF-8 bytes for the byte tokeniser. Each participant's two words depend on their variant. Early finishers: the stretch trains an Arabic-only tokeniser.</p></aside>
+</section>
+
+<!-- ======================= SESSION 2 ======================= -->
+<section class="slide section" id="s2" data-auto="section" data-session="2" data-minutes="1" data-n="14">
+  <div class="kicker">Session 2</div>
+  <h1>Arabic script, diacritics and normalisation</h1>
+  <ul class="bullets outcomes"><li>Identify diacritics, tatweel, alef forms and Arabic-Indic digits in raw requests</li><li>Implement a normaliser step by step and test each step</li><li>Measure what normalising changes in vocabulary, tokens and duplicates</li></ul>
+  <div class="sess-no">02</div>
+</section>
+
+<section class="slide" id="debrief-tokens" data-lo="LO1" data-label="Debrief 1.1" data-minutes="3" data-n="15" data-session="2">
+  <div class="kicker">Debrief · Lab 1.1</div>
+  <h2>Arabic cost 2.8 times English in the English-only tokeniser</h2>
+  <div class="cols cols-2">
+    <table class="t small">
+      <tr><th>Tokens per word</th><th class="num">en</th><th class="num">msa</th><th class="num">gulf</th></tr>
+      <tr><td>English-only</td><td class="num">1.14</td><td class="num">3.85</td><td class="num">3.70</td></tr>
+      <tr class="hl"><td>Bilingual</td><td class="num">1.14</td><td class="num">1.15</td><td class="num">1.79</td></tr>
+      <tr><td>Bytes</td><td class="num">5.38</td><td class="num">8.50</td><td class="num">8.16</td></tr>
+    </table>
+    <ul class="bullets">
+      <li>Per request, Modern Standard Arabic cost <b>2.81 times</b> English with the English-only tokeniser and <b>0.84 times</b> with the bilingual one.</li>
+      <li>Gulf dialect still costs more (1.18 times): the bilingual tokeniser never saw it.</li>
+    </ul>
+  </div>
+  <p class="caption">Course run, variant 0: 50 parallel triples, normalised.</p>
+  <aside class="notes"><p>Compare with the guesses written down before the lab. The worst-split words were dialect words, words glued to a prefix, and asset codes such as LP-6883, cut into digits. Ask two participants for the reason they gave for one word.</p></aside>
+</section>
+
+<section class="slide" id="many-spellings" data-lo="LO1" data-label="Spellings" data-minutes="4" data-n="16" data-session="2">
+  <div class="kicker">Arabic script</div>
+  <h2>One Arabic word reaches you in many spellings</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li><b>Diacritics</b> (short vowels, shadda, sukun) are optional and usually left out, sometimes added.</li>
+      <li><b>Tatweel</b> stretches a word for looks: <span class="ar">حـاوية</span>.</li>
+      <li><b>Letter forms</b> people type interchangeably: alef with or without hamza, final <span class="ar">ة</span> or <span class="ar">ه</span>, final <span class="ar">ى</span> or <span class="ar">ي</span>.</li>
+      <li><b>Digits</b> in Arabic-Indic form (<span class="ar">٤١٢</span>) or Western (412).</li>
+    </ul>
+    <div class="card c-coral"><h4>To a tokeniser these differ</h4><p class="small ar mb0" dir="rtl">الإنارة · الانارة · الاناره · الإنَارة · الإنـارة</p></div>
+  </div>
+  <aside class="notes"><p>Each variant gets its own tokens, its own embedding and its own row in a count matrix, so the model learns five words where there is one. Ask an Arabic reader in the room which of the five they would type on a phone.</p></aside>
+</section>
+
+<section class="slide" id="strip-marks" data-lo="LO1" data-label="Diacritics" data-minutes="3" data-n="17" data-session="2">
+  <div class="kicker">Normalise, step 1</div>
+  <h2>Remove what carries no routing information</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>Diacritics: the marks from fathatan to sukun, and the superscript alef.</li>
+      <li>Tatweel: one character, only for display.</li>
+      <li>Test each rule on its own, on a word that has the mark and one that does not.</li>
+    </ul>
+    <pre class="code s" data-file="the idea"><code class="language-python">MARKS = {<span class="hljs-built_in">chr</span>(c) <span class="hljs-keyword">for</span> c <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">0x064B</span>, <span class="hljs-number">0x0653</span>)}
+MARKS |= {<span class="hljs-string">&quot;ٰ&quot;</span>, <span class="hljs-string">&quot;ـ&quot;</span>}  <span class="hljs-comment"># superscript alef, tatweel</span>
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">strip</span>(<span class="hljs-params">text</span>):
+    <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;&quot;</span>.join(ch <span class="hljs-keyword">for</span> ch <span class="hljs-keyword">in</span> text <span class="hljs-keyword">if</span> ch <span class="hljs-keyword">not</span> <span class="hljs-keyword">in</span> MARKS)</code></pre>
+  </div>
+  <aside class="notes"><p>The code shows the idea with code points; in Lab 1.2 participants write their own version and the checks test it on real requests. Remind them that English text must come through untouched.</p></aside>
+</section>
+
+<section class="slide" id="fold-letters" data-lo="LO1" data-label="Letters and digits" data-minutes="4" data-n="18" data-session="2">
+  <div class="kicker">Normalise, step 2</div>
+  <h2>Fold letter forms and digits to one spelling</h2>
+  <table class="t">
+    <tr><th>Rule</th><th>From</th><th>To</th></tr>
+    <tr><td>Alef forms</td><td class="ar">أ إ آ ٱ</td><td class="ar">ا</td></tr>
+    <tr><td>Final ta marbuta</td><td class="ar">ة</td><td class="ar">ه</td></tr>
+    <tr><td>Alef maqsura</td><td class="ar">ى</td><td class="ar">ي</td></tr>
+    <tr><td>Arabic-Indic digits</td><td class="ar">٠ ... ٩</td><td>0 ... 9</td></tr>
+  </table>
+  <div class="callout tip mt"><b>One function, everywhere.</b> The same normaliser runs on training data, on queries and in the service. A model trained on folded text sees unfolded text as new words.</div>
+  <aside class="notes"><p>These are the course's rules; tools such as CAMeL Tools and Farasa offer configurable versions of the same steps. The course encoder was trained on text folded exactly this way, which is why Lab 1.1 normalised the triples first.</p></aside>
+</section>
+
+<section class="slide" id="what-folding-loses" data-lo="LO1" data-label="What it loses" data-minutes="3" data-n="19" data-session="2">
+  <div class="kicker">The price</div>
+  <h2>Folding merges words that differ only in their marks</h2>
+  <div class="cols cols-2">
+    <div class="card c-coral"><h4>Two words, one form</h4><p class="small mb0"><span class="ar">عِلْم</span> (science) and <span class="ar">عَلَم</span> (flag) both become <span class="ar">علم</span>.</p></div>
+    <div class="card c-teal"><h4>Usually worth it</h4><p class="small mb0">Requests rarely carry diacritics, and context separates most pairs. Measure what folding merges before you decide.</p></div>
+  </div>
+  <ul class="bullets mt">
+    <li>Count <b>vocabulary</b>, <b>tokens</b> and <b>exact duplicates</b> before and after.</li>
+    <li>Duplicates found after folding are a gift: they are resubmissions you could not see before.</li>
+  </ul>
+  <aside class="notes"><p>Lab 1.2 ends with two such pairs from its own list; do not name them here. Ask: would you fold for a legal search engine? Probably not: there the marks can matter.</p></aside>
+</section>
+
+<section class="slide" id="normalise-where" data-lo="LO1 LO2" data-label="Where" data-minutes="3" data-n="20" data-session="2">
+  <div class="kicker">Where it runs</div>
+  <h2>Normalise once, at the edge, and log the version</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>Request arrives</b>raw text kept as evidence</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>Normalise</b>one versioned function</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>Tokenise and model</b>trained on the same function</div>
+  </div>
+  <div class="callout warn mt"><b>What goes wrong.</b> A changed normaliser silently shifts every score. Treat it as part of the model and retest when it changes.</div>
+  <aside class="notes"><p>Keep the raw text for audit and for the citizen's record; the folded text is what the models see. In the capstone, the model card states which normaliser the service uses.</p></aside>
+</section>
+
+<section class="slide" id="check-normalise" data-label="Checkpoint" data-lo="LO1" data-minutes="4" data-n="21" data-session="2">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which change belongs in the normaliser?</h2>
+  <div class="quiz" data-type="single" data-lo="LO1" data-id="check-normalise-q1">
+    <p class="lead">A routing model is trained on folded text. Which of these steps should the shared normaliser perform before both training and service?</p>
+    <div class="opts">
+      <div class="opt" data-why="Drops information the router needs: districts and streets are written in digits" data-k="A">Remove every digit from the request</div>
+      <div class="opt" data-why="Changes meaning: a translation step is a model, not a normaliser" data-k="B">Translate Gulf dialect into Modern Standard Arabic</div>
+      <div class="opt" data-why="Applies only at training time, so service text would differ from training text" data-k="C">Fold alef forms in the training data only</div>
+      <div class="opt" data-ok data-k="D">Map Arabic-Indic digits to Western digits</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Mapping digits keeps the number and removes a spelling difference; it must run on training and service text alike.</div>
+  </div>
+  <aside class="notes"><p>Answer: D. Option C is the most common trap: any rule applied only to training text makes the service see words the model never learnt.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-1-2" data-auto="lab" data-lab="1.2" data-minutes="35" data-label="Lab 1.2" data-n="22" data-session="2">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 1.2 · 35 min</div><h2>Normalise Arabic requests and measure the change</h2><p class="lead small">Added lab. Find the spelling variants in 1,179 Arabic requests, write the normaliser one rule at a time, and measure vocabulary size, tokens and exact duplicates before and after.</p><a class="nb" href="../labs/D1_2_normalise.ipynb">D1_2_normalise.ipynb</a></div><ul class="checklist"><li>Count the spellings of five frequent words <span class="min">6 min</span></li><li>Remove diacritics and tatweel; test <span class="min">7 min</span></li><li>Fold alef, ta marbuta and alef maqsura; map the digits <span class="min">8 min</span></li><li>Vocabulary and tokens before and after <span class="min">7 min</span></li><li>Duplicates found, and two merges that lose meaning <span class="min">7 min</span></li><li class="stretch">✱ Stretch: List three Gulf-dialect words the normaliser leaves different from their Modern Standard forms</li></ul></div>
+  <aside class="notes"><p>Not graded; AI tutor. Typical problems: removing the shadda but not the superscript alef, mapping only one of the two digit sets, folding before stripping marks (order matters for alef with a mark). The final check compares the participant's normaliser with nlp_utils.normalise on every request. Early finishers: the stretch lists three Gulf-dialect words the normaliser leaves different from their Modern Standard forms.</p></aside>
+</section>
+
+<!-- ======================= SESSION 3 ======================= -->
+<section class="slide section" id="s3" data-auto="section" data-session="3" data-label="Session 3 · Semantic search" data-minutes="1" data-n="23">
+  <div class="kicker">Session 3</div>
+  <h1>Embeddings, vector indexes and semantic search</h1>
+  <ul class="bullets outcomes"><li>Embed requests with a count-based model and with the course encoder</li><li>Search a vector index for the nearest requests</li><li>Measure recall at ten per model and per language</li></ul>
+  <div class="sess-no">03</div>
+</section>
+
+<section class="slide" id="debrief-normalise" data-lo="LO1" data-label="Debrief 1.2" data-minutes="3" data-n="24" data-session="3">
+  <div class="kicker">Debrief · Lab 1.2</div>
+  <h2>Folding halved the Arabic vocabulary</h2>
+  <div class="cols cols-3">
+    <div class="stat center"><div class="big">−51.6%</div><div class="lbl">distinct words: 2,256 to 1,092</div></div>
+    <div class="stat center"><div class="big">−29.9%</div><div class="lbl">tokens: 30,896 to 21,660</div></div>
+    <div class="stat center"><div class="big">7 → 39</div><div class="lbl">exact duplicates found</div></div>
+  </div>
+  <p class="caption">Course run: 1,179 Arabic requests. The word for street alone came in 31 spellings.</p>
+  <aside class="notes"><p>The 32 extra duplicates are resubmissions whose only difference was spelling noise: Day 2 shows why they matter for splitting data. Ask who found a merge that loses meaning.</p></aside>
+</section>
+
+<section class="slide" id="requests-as-vectors" data-lo="LO2" data-label="Vectors" data-minutes="4" data-n="25" data-session="3">
+  <div class="kicker">Embeddings</div>
+  <h2>A request becomes a vector; similar requests lie close</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>An <b>embedding</b> maps a text to a fixed-length list of numbers.</li>
+      <li>Two texts are compared by the <b>cosine</b> of their vectors: 1 is the same direction, 0 unrelated.</li>
+      <li>Unit-length vectors make cosine a plain dot product.</li>
+      <li>A good embedding puts an English request and its Arabic rendering close together.</li>
+    </ul>
+    <div class="figure">
+      <svg viewBox="0 0 320 220" role="img" aria-label="Three request vectors: two about lighting point in nearly the same direction, one about waste points away">
+        <line x1="40" y1="190" x2="290" y2="190" stroke="#94a3b8"/><line x1="40" y1="190" x2="40" y2="20" stroke="#94a3b8"/>
+        <line x1="40" y1="190" x2="250" y2="60" stroke="#0f766e" stroke-width="4"/><text x="200" y="52" font-size="14" fill="#0f766e">light (en)</text>
+        <line x1="40" y1="190" x2="240" y2="40" stroke="#0891b2" stroke-width="4"/><text x="130" y="40" font-size="14" fill="#0891b2">light (ar)</text>
+        <line x1="40" y1="190" x2="270" y2="170" stroke="#e8573f" stroke-width="4"/><text x="200" y="160" font-size="14" fill="#e8573f">waste</text>
+      </svg>
+      <div class="caption">Illustration in two dimensions; the course vectors have 128.</div>
+    </div>
+  </div>
+  <aside class="notes"><p>The course encoder was trained partly to pull an English request and its Arabic rendering together, so cross-lingual neighbours are what it should be good at. Gulf dialect was left out of its training on purpose: watch for that in the results.</p></aside>
+</section>
+
+<section class="slide" id="two-embedders" data-lo="LO2" data-label="Two models" data-minutes="3" data-n="26" data-session="3">
+  <div class="kicker">Two ways to embed</div>
+  <h2>Count-based against learnt vectors</h2>
+  <div class="cols cols-2">
+    <div class="card c-amber"><h4>Model A: TF-IDF, reduced</h4><p class="small mb0">Count character n-grams, weight rare ones up, reduce to 128 dimensions with a truncated SVD. Knows spelling, not meaning; no link between languages.</p></div>
+    <div class="card c-teal"><h4>Model B: the course encoder</h4><p class="small mb0">Run the encoder, average its token vectors (mean pooling), scale to unit length. Learnt from a separate corpus, with English and Arabic pairs.</p></div>
+  </div>
+  <div class="callout note mt"><b>Same size on purpose.</b> Both give 128 numbers per request, so the index and the search are identical and only the model differs.</div>
+  <aside class="notes"><p>Libraries such as Sentence Transformers package the encoder and pooling steps; the lab writes them out so nothing is hidden. Mean pooling must ignore padding positions: the attention mask does that.</p></aside>
+</section>
+
+<section class="slide" id="vector-index" data-lo="LO2" data-label="Index" data-minutes="4" data-n="27" data-session="3">
+  <div class="kicker">Vector index</div>
+  <h2>An index returns the nearest vectors to a query</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>A <b>flat inner-product index</b> compares the query with every stored vector: exact, and fast enough for thousands.</li>
+      <li>Approximate indexes (clusters, graphs) trade a little recall for speed at millions.</li>
+      <li>Store the request id beside each vector; the index returns positions.</li>
+    </ul>
+    <pre class="code s" data-file="search.py"><code class="language-python"><span class="hljs-keyword">import</span> faiss
+
+index = faiss.IndexFlatIP(<span class="hljs-number">128</span>)      <span class="hljs-comment"># exact, inner product</span>
+index.add(vectors)                  <span class="hljs-comment"># float32, unit length</span>
+scores, rows = index.search(query_vectors, <span class="hljs-number">10</span>)
+found = [[ids[r] <span class="hljs-keyword">for</span> r <span class="hljs-keyword">in</span> row] <span class="hljs-keyword">for</span> row <span class="hljs-keyword">in</span> rows]</code></pre>
+  </div>
+  <aside class="notes"><p>FAISS and LanceDB are interchangeable here: the catalog names both. With unit vectors the inner product is the cosine. Warn about float64 arrays: FAISS wants float32.</p></aside>
+</section>
+
+<section class="slide" id="recall-at-ten" data-lo="LO2" data-label="Recall at 10" data-minutes="4" data-n="28" data-session="3">
+  <div class="kicker">Scoring search</div>
+  <h2>Recall at ten: the share of the right answers in the first ten</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>Each labelled query has a set of <b>relevant</b> requests.</li>
+      <li>Recall at 10 = relevant found in the top 10 ÷ all relevant; average over queries.</li>
+      <li>Report it <b>per language</b>: an average can hide a language that fails.</li>
+    </ul>
+    <div class="card c-teal"><h4>Worked example</h4><p class="small mb0">A query has 4 relevant requests; 3 of them appear in the top 10. Recall at 10 for that query is 3 ÷ 4 = 0.75.</p></div>
+  </div>
+  <aside class="notes"><p>Ask why recall and not precision here: the intake officer wants to see every earlier report of the same incident, and ten results are cheap to scan. In the lab, the relevant set of a query is every other report of the same incident.</p></aside>
+</section>
+
+<section class="slide" id="same-incident" data-lo="LO2" data-label="The task" data-minutes="3" data-n="29" data-session="3">
+  <div class="kicker">The search task</div>
+  <h2>Find the earlier reports of the same incident</h2>
+  <ul class="bullets">
+    <li>50 queries: 25 English, 25 Arabic, each a new report of an incident already in the stream.</li>
+    <li>The same incident may be described in another language, another dialect, or by its effect.</li>
+    <li>What makes two reports the <b>same incident</b> is often a code: the street, the district, the asset.</li>
+  </ul>
+  <div class="callout warn mt"><b>What goes wrong.</b> Two requests about the same kind of problem in different places look alike to any embedding. Read the misses before you blame the model.</div>
+  <aside class="notes"><p>This is a hard task on purpose. Expect modest recall from both models. The lab asks each participant to read three misses and name the cause; their variant decides which misses they read.</p></aside>
+</section>
+
+<section class="slide" id="check-search" data-label="Checkpoint" data-lo="LO2" data-minutes="3" data-n="30" data-session="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>What does this recall at ten tell you?</h2>
+  <div class="quiz" data-type="single" data-lo="LO2" data-id="check-search-q1">
+    <p class="lead">An embedding model reaches recall at 10 of 0.40 on English queries and 0.08 on Arabic ones. What should you report first?</p>
+    <div class="opts">
+      <div class="opt" data-ok data-k="A">That it finds few earlier reports for Arabic queries</div>
+      <div class="opt" data-why="Averages away the language gap that matters to Arabic-speaking requesters" data-k="B">That its average recall is 0.24 across languages</div>
+      <div class="opt" data-why="Reads recall as precision: recall counts relevant items found, not the share of results that are right" data-k="C">That 40% of its English results are correct</div>
+      <div class="opt" data-why="Assumes a ranking metric can be raised to the target by returning more results" data-k="D">That it would pass at a cut-off of fifty</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Recall per language shows who the search fails; the average hides it, and recall is not precision.</div>
+  </div>
+  <aside class="notes"><p>Answer: A. The figures are made up for the question, not the lab's. Honest reporting by language is part of the course's responsible-use rule and of the capstone rubric.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-1-3" data-auto="lab" data-lab="1.3" data-minutes="35" data-label="Lab 1.3" data-n="31" data-session="3">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 1.3 · 35 min</div><h2>Build and score semantic search over 2,000 requests</h2><p class="lead small">Embed the 2,000 requests with two models, index them with FAISS, run 50 labelled queries and report recall at ten per model and per language, then read three misses.</p><a class="nb" href="../labs/D1_3_semantic_search.ipynb">D1_3_semantic_search.ipynb</a></div><ul class="checklist"><li>Model A: TF-IDF reduced to 128 dimensions <span class="min">6 min</span></li><li>Model B: the course encoder, mean-pooled <span class="min">6 min</span></li><li>Index both with FAISS and search <span class="min">6 min</span></li><li>Recall at ten per model and language <span class="min">10 min</span></li><li>Read three misses and name the cause <span class="min">7 min</span></li><li class="stretch">✱ Stretch: Swap the exact index for an approximate one and measure what recall it loses</li></ul></div>
+  <aside class="notes"><p>Graded lab; AI tutor. Typical problems: forgetting to normalise before the encoder, float64 arrays rejected by FAISS, recall computed against the query itself. The variant changes which misses each participant reads. Early finishers: the stretch swaps the exact index for an approximate one and measures what recall it loses.</p></aside>
+</section>
+
+<!-- ======================= SESSION 4 ======================= -->
+<section class="slide section" id="s4" data-auto="section" data-session="4" data-minutes="1" data-n="32">
+  <div class="kicker">Session 4</div>
+  <h1>Attention and positions</h1>
+  <ul class="bullets outcomes"><li>Compute one attention head by hand and check it against the model</li><li>Explain what position embeddings add to token embeddings</li><li>Follow a sentence from tokens to a predicted department</li></ul>
+  <div class="sess-no">04</div>
+</section>
+
+<section class="slide" id="debrief-search" data-lo="LO2" data-label="Debrief 1.3" data-minutes="3" data-n="33" data-session="4">
+  <div class="kicker">Debrief · Lab 1.3</div>
+  <h2>The encoder found more, and twice as much in Arabic</h2>
+  <div class="cols cols-2">
+    <table class="t small">
+      <tr><th>Recall at 10</th><th class="num">all</th><th class="num">en</th><th class="num">ar</th></tr>
+      <tr><td>A: TF-IDF + SVD</td><td class="num">0.12</td><td class="num">0.19</td><td class="num">0.05</td></tr>
+      <tr class="hl"><td>B: course encoder</td><td class="num">0.21</td><td class="num">0.29</td><td class="num">0.12</td></tr>
+    </table>
+    <ul class="bullets">
+      <li>Both are low: the top ten fill with the same problem in other places.</li>
+      <li>The misses were reports in another language, or told by their effect.</li>
+    </ul>
+  </div>
+  <p class="caption">Course run, variant 0: 50 queries, 2,000 requests.</p>
+  <aside class="notes"><p>Ask for causes from the lab notes. A keyword filter on the street or district code, combined with the embedding, would fix many misses: hybrid retrieval is the topic of DEV-LLM-203. Here the point is measuring honestly by language.</p></aside>
+</section>
+
+<section class="slide" id="queries-keys-values" data-lo="LO1" data-label="Q, K, V" data-minutes="4" data-n="34" data-session="4">
+  <div class="kicker">Attention</div>
+  <h2>Each token asks a question of every other token</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>Each token vector is projected three ways: a <b>query</b>, a <b>key</b> and a <b>value</b>.</li>
+      <li>Scores: query of one token · key of every token, divided by √d.</li>
+      <li>Softmax turns a row of scores into weights that sum to 1.</li>
+      <li>The output for a token is the weighted sum of the values.</li>
+      <li>Several <b>heads</b> do this in parallel on slices of the vector; the course encoder has 4 heads in each of its 2 layers.</li>
+    </ul>
+    <div class="card c-navy tint"><h4>One head</h4><p class="mb0"><code>softmax(Q·Kᵀ / √d) · V</code></p><p class="small mb0">With d = 32 per head in the course encoder.</p></div>
+  </div>
+  <aside class="notes"><p>Dividing by the square root of d keeps the scores from growing with the vector size, which would make the softmax pick one token almost always. In Lab 1.4 participants compute head 0 of layer 0 by hand and check it against the weights the model returns.</p></aside>
+</section>
+
+<section class="slide" id="one-head-by-hand" data-lo="LO1" data-label="By hand" data-minutes="4" data-n="35" data-session="4">
+  <div class="kicker">Step by step</div>
+  <h2>One row of attention, worked with three tokens</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>Scores</b>q·k for three tokens: 2.0, 1.0, 0.0</div>
+    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>Softmax</b>0.67, 0.24, 0.09</div>
+    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>Mix</b>0.67·v₁ + 0.24·v₂ + 0.09·v₃</div>
+  </div>
+  <div class="callout tip mt frag"><b>Check.</b> Every row of weights sums to 1; compare your row with the model's own attention output to the second decimal.</div>
+  <aside class="notes"><p>The scores here are chosen for the example (already divided by √d). e to the 2, 1 and 0 is 7.39, 2.72 and 1; their sum is 11.11, which gives the three weights. Press once per step.</p></aside>
+</section>
+
+<section class="slide" id="positions" data-lo="LO1" data-label="Positions" data-minutes="4" data-n="36" data-session="4">
+  <div class="kicker">Word order</div>
+  <h2>Attention alone ignores order; positions put it back</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>Shuffle the tokens and attention gives the same outputs, shuffled: it has no sense of order.</li>
+      <li>The encoder adds a learnt <b>position embedding</b> to each token embedding before the first layer.</li>
+      <li>The course encoder learnt 64 positions: longer requests must be cut.</li>
+    </ul>
+    <div class="card c-teal"><h4>The first step</h4><p class="small mb0">word embedding + position embedding + segment embedding, then layer normalisation. Lab 1.4 rebuilds it and checks it equals the model's.</p></div>
+  </div>
+  <aside class="notes"><p>Ask what "District 4 Street 12" and "District 12 Street 4" would look like without positions: the same bag of tokens. Positions are why the order of a code and its number survives.</p></aside>
+</section>
+
+<section class="slide" id="vector-to-department" data-lo="LO1 LO3" data-label="To a decision" data-minutes="3" data-n="37" data-session="4">
+  <div class="kicker">From vector to decision</div>
+  <h2>A sentence becomes a department in four steps</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>Tokens</b>ids from the tokeniser</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>Layers</b>embeddings, positions, two attention layers</div>
+    <div class="arrow">→</div>
+    <div class="step c-purple"><b>Pool</b>one 128-number vector</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>Head</b>a score per department; the largest wins</div>
+  </div>
+  <div class="callout note mt"><b>Day 2</b> trains that last step properly and compares it with a baseline and a prompted model.</div>
+  <aside class="notes"><p>In Lab 1.4 the head is a logistic regression on frozen vectors, enough to trace one decision end to end. Fine-tuning, where every layer moves, comes in Session 2.4.</p></aside>
+</section>
+
+<section class="slide" id="check-attention" data-label="Checkpoint" data-lo="LO1" data-minutes="3" data-n="38" data-session="4">
+  <div class="kicker">Checkpoint</div>
+  <h2>What do positions change?</h2>
+  <div class="quiz" data-type="single" data-lo="LO1" data-id="check-attention-q1">
+    <p class="lead">An encoder without position embeddings reads two requests with the same tokens in a different order, and mean-pools the outputs. What do you get?</p>
+    <div class="opts">
+      <div class="opt" data-why="Assumes attention weights depend on where a token sits" data-k="A">Two different vectors, because attention follows word order</div>
+      <div class="opt" data-why="Confuses the softmax with a step that depends on sequence length" data-k="B">An error, because softmax needs ordered input</div>
+      <div class="opt" data-ok data-k="C">The same vector for both requests</div>
+      <div class="opt" data-why="Treats mean pooling as if it kept the first token's vector" data-k="D">The vector of whichever token comes first</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Without positions each output depends only on the set of tokens, and averaging removes the order that is left; position embeddings are what tells the two apart.</div>
+  </div>
+  <aside class="notes"><p>Answer: C. If B comes up, show again that softmax runs over a row of scores, whatever the order.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-1-4" data-auto="lab" data-lab="1.4" data-minutes="35" data-label="Lab 1.4" data-n="39" data-session="4">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 1.4 · 35 min</div><h2>Trace a sentence through the small encoder</h2><p class="lead small">Added lab. Follow one Arabic and one English request through the course encoder: ids, embeddings plus positions, one attention head computed by hand and checked, the pooled vector and a linear head's department.</p><a class="nb" href="../labs/D1_4_attention_trace.ipynb">D1_4_attention_trace.ipynb</a></div><ul class="checklist"><li>Tokens, ids and embedding rows for two requests <span class="min">6 min</span></li><li>Add positions and check the model's first step <span class="min">6 min</span></li><li>One attention head by hand, checked against the model <span class="min">10 min</span></li><li>Which tokens each token attends to <span class="min">6 min</span></li><li>From the pooled vector to a department <span class="min">7 min</span></li><li class="stretch">✱ Stretch: Shuffle the word order and see which numbers change</li></ul></div>
+  <aside class="notes"><p>Not graded; AI tutor. Typical problems: forgetting the token-type (segment) embedding in the first step, using the wrong slice of the query matrix for head 0, not dividing by √d. The lab loads the encoder with eager attention so that it returns its weights. Early finishers: the stretch shuffles the word order and sees which numbers change.</p></aside>
+</section>
+
+<section class="slide" id="wrap-up" data-minutes="2" data-n="40" data-session="4">
+  <div class="kicker">Day 1 · wrap-up</div>
+  <h2>Three things to keep</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>Count tokens by language</h4><p class="small mb0">The same request costs different amounts per tokeniser and dialect; budget from measurements.</p></div>
+    <div class="card c-coral"><h4>Normalise once</h4><p class="small mb0">One versioned function for training, search and service; measure what it merges.</p></div>
+    <div class="card c-purple"><h4>Score search per language</h4><p class="small mb0">Recall at ten by language shows who the search fails; an average hides it.</p></div>
+  </div>
+  <aside class="notes"><p>Ask each participant for one number from today they would put in front of the head of request intake, and why.</p></aside>
+</section>
+
+<section class="slide dark" id="next" data-label="Next" data-minutes="1" data-n="41" data-session="4">
+  <div class="kicker">Next</div>
+  <h2>Day 2: models that decide</h2>
+  <p class="lead">Checkpoints and their cards, baselines first, a prompted model and a fine-tuned encoder, compared in one table. Finish Lab 1.4 if needed and read the Lab 2.4 introduction.</p>
+  <aside class="notes"><p>Guided self-study after Day 1 (60 minutes): finish Lab 1.4, write the lab notes for Labs 1.1 and 1.3, and try the stretch of Lab 1.3. Remind them that Lab 2.4 is graded.</p></aside>
+</section>
+</div>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-09T11:24:51Z","version":"2027.1.0","commit":"d63ae93"},"course":{"id":"dev-llm-202","code":"DEV-LLM-202","title":"Applied Natural Language Processing Engineering","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/dev-llm-202/","repo":"SDAIAAcademy/dev-llm-202","home":"../index.html"},"deck":{"id":"day1","kind":"day","day":1,"label":"Day 1","title":"Representing text","prev":null,"next":"day2.html","md":"day1.md","alt":{}},"sessions":[{"n":1,"label":"Session 1","title":"Subword tokenisers","slide":"s1","outcomes":["Explain how byte-pair encoding builds a vocabulary from merges","Count tokens per word for English and Arabic by hand and in code","Price the same request in three tokenisers"],"minutes":60,"lab":{"id":"1.1","title":"Compare token counts of three tokenisers on parallel text","minutes":35,"href":"../labs/D1_1_tokenisers.ipynb"}},{"n":2,"label":"Session 2","title":"Arabic script, diacritics and normalisation","slide":"s2","outcomes":["Identify diacritics, tatweel, alef forms and Arabic-Indic digits in raw requests","Implement a normaliser step by step and test each step","Measure what normalising changes in vocabulary, tokens and duplicates"],"minutes":60,"lab":{"id":"1.2","title":"Normalise Arabic requests and measure the change","minutes":35,"href":"../labs/D1_2_normalise.ipynb"}},{"n":3,"label":"Session 3","title":"Embeddings, vector indexes and semantic search","slide":"s3","outcomes":["Embed requests with a count-based model and with the course encoder","Search a vector index for the nearest requests","Measure recall at ten per model and per language"],"minutes":60,"lab":{"id":"1.3","title":"Build and score semantic search over 2,000 requests","minutes":35,"href":"../labs/D1_3_semantic_search.ipynb"}},{"n":4,"label":"Session 4","title":"Attention and positions","slide":"s4","outcomes":["Compute one attention head by hand and check it against the model","Explain what position embeddings add to token embeddings","Follow a sentence from tokens to a predicted department"],"minutes":60,"lab":{"id":"1.4","title":"Trace a sentence through the small encoder","minutes":35,"href":"../labs/D1_4_attention_trace.ipynb"}}],"slides":[{"id":"title","n":1,"title":"Representing text","kind":"title","session":0,"hash":"60d9a836","md":"#### [day1#title] Representing text\n\n*SDAIA Academy · Applied Natural Language Processing Engineering*\n\nDay 1: From characters to tokens, from tokens to vectors, from vectors to attention\n\nAI Engineering Track · 3 teaching days + capstone day · 4 sessions · 4 labs · DEV-LLM-202","notes":"Welcome the room. Ask who has shipped a feature that reads free text in Arabic and English, and what broke first. Today is about what happens to a request before any model decides: tokens, spellings, vectors and attention.","minutes":2,"lo":[]},{"id":"three-days-one-service","n":2,"title":"Three days to a measured service, then a defence","kind":"content","session":0,"hash":"5137e6b5","md":"#### [day1#three-days-one-service] Three days to a measured service, then a defence\n\n*The course*\n\n- **Day 1 · Represent.** Tokenisers, Arabic normalisation, embeddings and search, attention.\n- **Day 2 · Decide.** Checkpoints, baselines, a prompted model, fine-tuning; three routers in one table.\n- **Day 3 · Adapt and ship.** Entities, adapters in limited memory, latency, a demo and a model card.\n- **Capstone day.** Your routing and extraction service, defended in ten minutes on a held-out slice.\n\n> **Graded labs.** Labs 1.1, 1.3, 2.4, 3.1 and 3.2 are marked from your lab note, run with your own `DLL_VARIANT`.","notes":"Each session is 60 minutes: about 25 minutes here and a 35-minute lab. The assessment: supervised check 15%, graded labs 35%, capstone 40%, live defence 10%. Passing needs 70% overall, 60% on the capstone and a pass on the supervised check.","minutes":2,"lo":[]},{"id":"ai-policy","n":3,"title":"AI off, tutor or full, depending on the task","kind":"content","session":0,"hash":"8548682d","md":"#### [day1#ai-policy] AI off, tutor or full, depending on the task\n\n*How we work with AI*\n\n- **AI-off.** Lab 1.1, the first tokenisation lab, and the supervised check.\n- **AI-tutor.** The other labs: an assistant may explain, not write your code.\n- **AI-full.** The capstone, which you defend live.\n\n> **Data rule.** Only synthetic, masked text goes to a hosted model. Nothing classified Restricted or higher goes into a generative AI tool.","notes":"Read the three levels aloud. The course's data rule uses the levels of the national Data Classification Policy: nothing classified Restricted, Secret or Top Secret goes into a generative AI tool. In this course everything is synthetic, but the habit of masking first is assessed.","minutes":1,"lo":[]},{"id":"the-request-intake","n":4,"title":"A municipality's request intake, in three varieties","kind":"content","session":0,"hash":"4365ba52","md":"#### [day1#the-request-intake] A municipality's request intake, in three varieties\n\n*Case study*\n\n- **2,000 synthetic requests** from 687 incidents: English, Modern Standard Arabic and Gulf dialect.\n- **Eight departments** to route to: roads, lighting, waste, parks, drainage, building control, food safety, traffic signs.\n- **Five entity types** to extract: district, street, landmark, asset code, date.\n- Places are numbered codes (`Street 215`, `District 4`); requesters are file codes. Nobody has a name.\n\n- **One incident, two requests.** Street light LP-0412 is not working on Street 215 in District 4. عمود الإنارة LP-0412 لا يعمل في شارع 215 في الحي 4.","notes":"The data is generated by labs/prepare_data.py with a fixed seed, so every figure on the slides can be reproduced. Planted problems the labs uncover: resubmitted requests, some mislabelled training rows, two rare departments, Arabic spelling noise, decoy numbers and requests that describe an effect rather than the problem. Contact numbers use a prefix no country has.","minutes":2,"lo":[]},{"id":"setup-check","n":5,"title":"Colab or a laptop processor; nothing to download","kind":"content","session":0,"hash":"1a1dc7c3","md":"#### [day1#setup-check] Colab or a laptop processor; nothing to download\n\n*Lab environment*\n\n- Colab: open a lab from the course page; its first cell clones the repository.\n- Laptop: clone, then `uv sync` in `labs/`, then open `00_setup_check.ipynb`.\n- The course ships its own small encoder (about 1.6 MB): no model download, no key.\n\n```bash\n# file: terminal (laptop)\ngit clone https://github.com/SDAIAAcademy/dev-llm-202\ncd dev-llm-202/labs\nuv sync\nuv run jupyter lab\n```","notes":"Everyone runs 00_setup_check now; it takes about a minute. On Windows with long paths, set UV_PROJECT_ENVIRONMENT to a short folder before uv sync. A proxy that blocks the package index: use Colab. Ask participants to choose a DLL_VARIANT number now (the course team assigns them) and to keep it for every graded lab.","minutes":1,"lo":[]},{"id":"agenda","n":6,"title":"Representing text","kind":"content","session":0,"hash":"71b8a483","md":"#### [day1#agenda] Representing text\n\n*Today*\n\n- **Session 1 · Subword tokenisers**: How byte-pair encoding cuts text, and what that costs per language\n- **Session 2 · Arabic script, diacritics and normalisation**: One word, many spellings: what to fold together before a model sees it\n- **Session 3 · Embeddings, vector indexes and semantic search**: Requests as vectors, an index to search them, and recall at ten to score it\n- **Session 4 · Attention and positions**: Inside one encoder layer: queries, keys, values and where word order comes from","notes":"","minutes":1,"lo":[]},{"id":"s1","n":7,"title":"Subword tokenisers","kind":"section","session":1,"hash":"15550d20","md":"#### [day1#s1] Subword tokenisers\n\n*Session 1*\n\n- Explain how byte-pair encoding builds a vocabulary from merges\n- Count tokens per word for English and Arabic by hand and in code\n- Price the same request in three tokenisers","notes":"","minutes":1,"lo":["LO1"]},{"id":"why-subwords","n":8,"title":"Models read subword pieces, not words or letters","kind":"content","session":1,"hash":"9d38271e","md":"#### [day1#why-subwords] Models read subword pieces, not words or letters\n\n*What a model reads*\n\n- **Whole words**: the vocabulary never ends (spellings, typos, dialect, codes), and every unseen word is lost.\n- **Letters or bytes**: nothing is lost, but sequences get long and every step of the model costs more.\n- **Subwords**: frequent words stay whole, rare ones split into known pieces. A fixed vocabulary covers any text.\n\n`Street` `light` `is` `not` `working`\n\n`street` `li` `h` `g` `t`\n\nThe course's bilingual tokeniser on a frequent phrase and on the misspelling \"streetlihgt\".","notes":"Ask: what does a word-level model do with \"streetlihgt\"? It maps it to one unknown id and loses it. The subword tokeniser keeps \"street\" whole and spells out the typo in small pieces it knows.","minutes":3,"lo":["LO1"]},{"id":"bpe-merges","n":9,"title":"A vocabulary learnt as an ordered list of merges","kind":"content","session":1,"hash":"278f3b73","md":"#### [day1#bpe-merges] A vocabulary learnt as an ordered list of merges\n\n*Byte-pair encoding*\n\n1. Start from single characters.\n2. Count every pair of neighbours in the training text.\n3. Merge the most frequent pair into one new symbol; record the merge.\n4. Repeat until the vocabulary has the size you chose.\n\n| Rank | Merge | New symbol |\n| --- | --- | --- |\n| 0 | e + e | ee |\n| 1 | s + t | st |\n| 2 | st + r | str |\n| 3 | str + ee | stree |\n| 4 | stree + t | street |\n\n> **The order is the model.** Rank 0 was the most frequent pair in training; a tokeniser applies merges in that order.","notes":"The merge list here is a toy one for the example, not the course tokeniser's. The course tokenisers have 4,000 entries; the bilingual one was trained on English and Modern Standard Arabic, the English-only one on English alone.","minutes":3,"lo":["LO1"]},{"id":"apply-merges","n":10,"title":"Tokenising a new word: apply the merges by rank","kind":"content","session":1,"hash":"a87d73fb","md":"#### [day1#apply-merges] Tokenising a new word: apply the merges by rank\n\n*Step by step*\n\n**Characters** `s t r e e t s` → **Ranks 0 to 2** `str ee t s` → **Ranks 3 and 4** `street s`\n\n> **Takeaway.** No merge joins `street` and `s`, so the word ends as two pieces: it costs two tokens.","notes":"Press once per step. At each rank, look for the pair anywhere in the word and merge every occurrence. Point out that the result depends only on the merge list, so you can check a hand result against the tokeniser itself. In Lab 1.1 you do this on paper for two words, with AI off.","minutes":3,"lo":["LO1"]},{"id":"three-tokenisers","n":11,"title":"The same request costs different amounts per tokeniser","kind":"content","session":1,"hash":"60d53080","md":"#### [day1#three-tokenisers] The same request costs different amounts per tokeniser\n\n*What it costs*\n\n- **English-only BPE.** Learnt from English. Arabic falls apart into short pieces.\n- **Bilingual BPE.** Learnt from both languages; the course encoder's tokeniser.\n- **Bytes.** No vocabulary at all: every UTF-8 byte is a token. Arabic letters take two bytes.\n\n- Hosted models are priced and limited **per token**; context windows are counted in tokens.\n- Measure **tokens per word** by language and dialect before you budget a service.","notes":"Do not give figures here: Lab 1.1 measures them on 50 parallel triples. Ask the room to guess which variety costs most with the English-only tokeniser, and to write the guess down for the debrief.","minutes":3,"lo":["LO1"]},{"id":"check-tokens","n":12,"title":"What happens to a word the tokeniser never saw?","kind":"quiz","session":1,"hash":"9f69a814","md":"#### [day1#check-tokens] What happens to a word the tokeniser never saw?\n\n*Checkpoint*\n\n**Question:** A citizen writes the dialect word for \"it overflowed\", which never occurs in the tokeniser's training text. What does a BPE tokeniser with a character base do with it?\n\n- A. It drops the word and keeps the rest\n- B. It splits the word into known smaller pieces\n- C. It adds the word to its vocabulary\n- D. It replaces it with the closest known word","notes":"Answer: B. If many choose C, stress that the vocabulary is fixed after training. Unknown characters (a letter absent from training) become [UNK]; that is why the course normalises text before tokenising.","minutes":3,"lo":["LO1"]},{"id":"lab-1-1","n":13,"title":"Compare token counts of three tokenisers on parallel text","kind":"lab","session":1,"hash":"9522cc0d","md":"#### [day1#lab-1-1] Compare token counts of three tokenisers on parallel text\n\nLab 1.1 · 35 min\n\nCount by hand without AI, then in code, the tokens three tokenisers give for 50 English, Modern Standard Arabic and Gulf-dialect requests that say the same thing, and price the difference.\n\n[D1_1_tokenisers.ipynb](https://sdaiaacademy.github.io/dev-llm-202/labs/D1_1_tokenisers.ipynb)\n\n- [ ] Tokenise two words by hand from the merge list, AI off (7 min)\n- [ ] Count tokens for 50 parallel triples with three tokenisers (8 min)\n- [ ] Tokens per word by tokeniser and variety (7 min)\n- [ ] Turn the token gap into a cost ratio for 10,000 requests (6 min)\n- [ ] Find the words split worst and say why (7 min)\n- [ ] ✱ Stretch: Train a fourth tokeniser on Arabic only and place it in the table","notes":"Graded lab, AI off for the whole lab. Step 1 is on paper: walk the room and check that people apply merges in rank order, not left to right. Typical problems: counting [CLS] and [SEP] as tokens (the exercise excludes them), counting characters instead of UTF-8 bytes for the byte tokeniser. Each participant's two words depend on their variant. Early finishers: the stretch trains an Arabic-only tokeniser.","minutes":35,"lo":[]},{"id":"s2","n":14,"title":"Arabic script, diacritics and normalisation","kind":"section","session":2,"hash":"17b5728d","md":"#### [day1#s2] Arabic script, diacritics and normalisation\n\n*Session 2*\n\n- Identify diacritics, tatweel, alef forms and Arabic-Indic digits in raw requests\n- Implement a normaliser step by step and test each step\n- Measure what normalising changes in vocabulary, tokens and duplicates","notes":"","minutes":1,"lo":["LO1","LO2"]},{"id":"debrief-tokens","n":15,"title":"Arabic cost 2.8 times English in the English-only tokeniser","kind":"content","session":2,"hash":"e66cf6f5","md":"#### [day1#debrief-tokens] Arabic cost 2.8 times English in the English-only tokeniser\n\n*Debrief · Lab 1.1*\n\n| Tokens per word | en | msa | gulf |\n| --- | --- | --- | --- |\n| English-only | 1.14 | 3.85 | 3.70 |\n| Bilingual | 1.14 | 1.15 | 1.79 |\n| Bytes | 5.38 | 8.50 | 8.16 |\n\n- Per request, Modern Standard Arabic cost **2.81 times** English with the English-only tokeniser and **0.84 times** with the bilingual one.\n- Gulf dialect still costs more (1.18 times): the bilingual tokeniser never saw it.\n\nCourse run, variant 0: 50 parallel triples, normalised.","notes":"Compare with the guesses written down before the lab. The worst-split words were dialect words, words glued to a prefix, and asset codes such as LP-6883, cut into digits. Ask two participants for the reason they gave for one word.","minutes":3,"lo":["LO1"]},{"id":"many-spellings","n":16,"title":"One Arabic word reaches you in many spellings","kind":"content","session":2,"hash":"45b9d4e8","md":"#### [day1#many-spellings] One Arabic word reaches you in many spellings\n\n*Arabic script*\n\n- **Diacritics** (short vowels, shadda, sukun) are optional and usually left out, sometimes added.\n- **Tatweel** stretches a word for looks: حـاوية.\n- **Letter forms** people type interchangeably: alef with or without hamza, final ة or ه, final ى or ي.\n- **Digits** in Arabic-Indic form (٤١٢) or Western (412).\n\n- **To a tokeniser these differ.** الإنارة · الانارة · الاناره · الإنَارة · الإنـارة","notes":"Each variant gets its own tokens, its own embedding and its own row in a count matrix, so the model learns five words where there is one. Ask an Arabic reader in the room which of the five they would type on a phone.","minutes":4,"lo":["LO1"]},{"id":"strip-marks","n":17,"title":"Remove what carries no routing information","kind":"content","session":2,"hash":"ef65765f","md":"#### [day1#strip-marks] Remove what carries no routing information\n\n*Normalise, step 1*\n\n- Diacritics: the marks from fathatan to sukun, and the superscript alef.\n- Tatweel: one character, only for display.\n- Test each rule on its own, on a word that has the mark and one that does not.\n\n```python\n# file: the idea\nMARKS = {chr(c) for c in range(0x064B, 0x0653)}\nMARKS |= {\"ٰ\", \"ـ\"}  # superscript alef, tatweel\n\ndef strip(text):\n    return \"\".join(ch for ch in text if ch not in MARKS)\n```","notes":"The code shows the idea with code points; in Lab 1.2 participants write their own version and the checks test it on real requests. Remind them that English text must come through untouched.","minutes":3,"lo":["LO1"]},{"id":"fold-letters","n":18,"title":"Fold letter forms and digits to one spelling","kind":"content","session":2,"hash":"d67d0b3e","md":"#### [day1#fold-letters] Fold letter forms and digits to one spelling\n\n*Normalise, step 2*\n\n| Rule | From | To |\n| --- | --- | --- |\n| Alef forms | أ إ آ ٱ | ا |\n| Final ta marbuta | ة | ه |\n| Alef maqsura | ى | ي |\n| Arabic-Indic digits | ٠ ... ٩ | 0 ... 9 |\n\n> **One function, everywhere.** The same normaliser runs on training data, on queries and in the service. A model trained on folded text sees unfolded text as new words.","notes":"These are the course's rules; tools such as CAMeL Tools and Farasa offer configurable versions of the same steps. The course encoder was trained on text folded exactly this way, which is why Lab 1.1 normalised the triples first.","minutes":4,"lo":["LO1"]},{"id":"what-folding-loses","n":19,"title":"Folding merges words that differ only in their marks","kind":"content","session":2,"hash":"b806450d","md":"#### [day1#what-folding-loses] Folding merges words that differ only in their marks\n\n*The price*\n\n- **Two words, one form.** عِلْم (science) and عَلَم (flag) both become علم.\n- **Usually worth it.** Requests rarely carry diacritics, and context separates most pairs. Measure what folding merges before you decide.\n\n- Count **vocabulary**, **tokens** and **exact duplicates** before and after.\n- Duplicates found after folding are a gift: they are resubmissions you could not see before.","notes":"Lab 1.2 ends with two such pairs from its own list; do not name them here. Ask: would you fold for a legal search engine? Probably not: there the marks can matter.","minutes":3,"lo":["LO1"]},{"id":"normalise-where","n":20,"title":"Normalise once, at the edge, and log the version","kind":"content","session":2,"hash":"40f002d3","md":"#### [day1#normalise-where] Normalise once, at the edge, and log the version\n\n*Where it runs*\n\n1. **Request arrives** raw text kept as evidence\n2. **Normalise** one versioned function\n3. **Tokenise and model** trained on the same function\n\n> **What goes wrong.** A changed normaliser silently shifts every score. Treat it as part of the model and retest when it changes.","notes":"Keep the raw text for audit and for the citizen's record; the folded text is what the models see. In the capstone, the model card states which normaliser the service uses.","minutes":3,"lo":["LO1","LO2"]},{"id":"check-normalise","n":21,"title":"Which change belongs in the normaliser?","kind":"quiz","session":2,"hash":"e746b864","md":"#### [day1#check-normalise] Which change belongs in the normaliser?\n\n*Checkpoint*\n\n**Question:** A routing model is trained on folded text. Which of these steps should the shared normaliser perform before both training and service?\n\n- A. Remove every digit from the request\n- B. Translate Gulf dialect into Modern Standard Arabic\n- C. Fold alef forms in the training data only\n- D. Map Arabic-Indic digits to Western digits","notes":"Answer: D. Option C is the most common trap: any rule applied only to training text makes the service see words the model never learnt.","minutes":4,"lo":["LO1"]},{"id":"lab-1-2","n":22,"title":"Normalise Arabic requests and measure the change","kind":"lab","session":2,"hash":"75d53509","md":"#### [day1#lab-1-2] Normalise Arabic requests and measure the change\n\nLab 1.2 · 35 min\n\nAdded lab. Find the spelling variants in 1,179 Arabic requests, write the normaliser one rule at a time, and measure vocabulary size, tokens and exact duplicates before and after.\n\n[D1_2_normalise.ipynb](https://sdaiaacademy.github.io/dev-llm-202/labs/D1_2_normalise.ipynb)\n\n- [ ] Count the spellings of five frequent words (6 min)\n- [ ] Remove diacritics and tatweel; test (7 min)\n- [ ] Fold alef, ta marbuta and alef maqsura; map the digits (8 min)\n- [ ] Vocabulary and tokens before and after (7 min)\n- [ ] Duplicates found, and two merges that lose meaning (7 min)\n- [ ] ✱ Stretch: List three Gulf-dialect words the normaliser leaves different from their Modern Standard forms","notes":"Not graded; AI tutor. Typical problems: removing the shadda but not the superscript alef, mapping only one of the two digit sets, folding before stripping marks (order matters for alef with a mark). The final check compares the participant's normaliser with nlp_utils.normalise on every request. Early finishers: the stretch lists three Gulf-dialect words the normaliser leaves different from their Modern Standard forms.","minutes":35,"lo":[]},{"id":"s3","n":23,"title":"Embeddings, vector indexes and semantic search","kind":"section","session":3,"hash":"e6ddda05","md":"#### [day1#s3] Embeddings, vector indexes and semantic search\n\n*Session 3*\n\n- Embed requests with a count-based model and with the course encoder\n- Search a vector index for the nearest requests\n- Measure recall at ten per model and per language","notes":"","minutes":1,"lo":["LO2"]},{"id":"debrief-normalise","n":24,"title":"Folding halved the Arabic vocabulary","kind":"content","session":3,"hash":"8de7eb68","md":"#### [day1#debrief-normalise] Folding halved the Arabic vocabulary\n\n*Debrief · Lab 1.2*\n\n- **−51.6%** distinct words: 2,256 to 1,092\n- **−29.9%** tokens: 30,896 to 21,660\n- **7 → 39** exact duplicates found\n\nCourse run: 1,179 Arabic requests. The word for street alone came in 31 spellings.","notes":"The 32 extra duplicates are resubmissions whose only difference was spelling noise: Day 2 shows why they matter for splitting data. Ask who found a merge that loses meaning.","minutes":3,"lo":["LO1"]},{"id":"requests-as-vectors","n":25,"title":"A request becomes a vector; similar requests lie close","kind":"content","session":3,"hash":"e9cf8527","md":"#### [day1#requests-as-vectors] A request becomes a vector; similar requests lie close\n\n*Embeddings*\n\n- An **embedding** maps a text to a fixed-length list of numbers.\n- Two texts are compared by the **cosine** of their vectors: 1 is the same direction, 0 unrelated.\n- Unit-length vectors make cosine a plain dot product.\n- A good embedding puts an English request and its Arabic rendering close together.\n\nFigure: Illustration in two dimensions; the course vectors have 128.","notes":"The course encoder was trained partly to pull an English request and its Arabic rendering together, so cross-lingual neighbours are what it should be good at. Gulf dialect was left out of its training on purpose: watch for that in the results.","minutes":4,"lo":["LO2"]},{"id":"two-embedders","n":26,"title":"Count-based against learnt vectors","kind":"content","session":3,"hash":"2cc426a3","md":"#### [day1#two-embedders] Count-based against learnt vectors\n\n*Two ways to embed*\n\n- **Model A: TF-IDF, reduced.** Count character n-grams, weight rare ones up, reduce to 128 dimensions with a truncated SVD. Knows spelling, not meaning; no link between languages.\n- **Model B: the course encoder.** Run the encoder, average its token vectors (mean pooling), scale to unit length. Learnt from a separate corpus, with English and Arabic pairs.\n\n> **Same size on purpose.** Both give 128 numbers per request, so the index and the search are identical and only the model differs.","notes":"Libraries such as Sentence Transformers package the encoder and pooling steps; the lab writes them out so nothing is hidden. Mean pooling must ignore padding positions: the attention mask does that.","minutes":3,"lo":["LO2"]},{"id":"vector-index","n":27,"title":"An index returns the nearest vectors to a query","kind":"content","session":3,"hash":"e60963c4","md":"#### [day1#vector-index] An index returns the nearest vectors to a query\n\n*Vector index*\n\n- A **flat inner-product index** compares the query with every stored vector: exact, and fast enough for thousands.\n- Approximate indexes (clusters, graphs) trade a little recall for speed at millions.\n- Store the request id beside each vector; the index returns positions.\n\n```python\n# file: search.py\nimport faiss\n\nindex = faiss.IndexFlatIP(128)      # exact, inner product\nindex.add(vectors)                  # float32, unit length\nscores, rows = index.search(query_vectors, 10)\nfound = [[ids[r] for r in row] for row in rows]\n```","notes":"FAISS and LanceDB are interchangeable here: the catalog names both. With unit vectors the inner product is the cosine. Warn about float64 arrays: FAISS wants float32.","minutes":4,"lo":["LO2"]},{"id":"recall-at-ten","n":28,"title":"Recall at ten: the share of the right answers in the first ten","kind":"content","session":3,"hash":"fd9c99ad","md":"#### [day1#recall-at-ten] Recall at ten: the share of the right answers in the first ten\n\n*Scoring search*\n\n- Each labelled query has a set of **relevant** requests.\n- Recall at 10 = relevant found in the top 10 ÷ all relevant; average over queries.\n- Report it **per language**: an average can hide a language that fails.\n\n- **Worked example.** A query has 4 relevant requests; 3 of them appear in the top 10. Recall at 10 for that query is 3 ÷ 4 = 0.75.","notes":"Ask why recall and not precision here: the intake officer wants to see every earlier report of the same incident, and ten results are cheap to scan. In the lab, the relevant set of a query is every other report of the same incident.","minutes":4,"lo":["LO2"]},{"id":"same-incident","n":29,"title":"Find the earlier reports of the same incident","kind":"content","session":3,"hash":"b1bc95ba","md":"#### [day1#same-incident] Find the earlier reports of the same incident\n\n*The search task*\n\n- 50 queries: 25 English, 25 Arabic, each a new report of an incident already in the stream.\n- The same incident may be described in another language, another dialect, or by its effect.\n- What makes two reports the **same incident** is often a code: the street, the district, the asset.\n\n> **What goes wrong.** Two requests about the same kind of problem in different places look alike to any embedding. Read the misses before you blame the model.","notes":"This is a hard task on purpose. Expect modest recall from both models. The lab asks each participant to read three misses and name the cause; their variant decides which misses they read.","minutes":3,"lo":["LO2"]},{"id":"check-search","n":30,"title":"What does this recall at ten tell you?","kind":"quiz","session":3,"hash":"83d5ff30","md":"#### [day1#check-search] What does this recall at ten tell you?\n\n*Checkpoint*\n\n**Question:** An embedding model reaches recall at 10 of 0.40 on English queries and 0.08 on Arabic ones. What should you report first?\n\n- A. That it finds few earlier reports for Arabic queries\n- B. That its average recall is 0.24 across languages\n- C. That 40% of its English results are correct\n- D. That it would pass at a cut-off of fifty","notes":"Answer: A. The figures are made up for the question, not the lab's. Honest reporting by language is part of the course's responsible-use rule and of the capstone rubric.","minutes":3,"lo":["LO2"]},{"id":"lab-1-3","n":31,"title":"Build and score semantic search over 2,000 requests","kind":"lab","session":3,"hash":"71f4210a","md":"#### [day1#lab-1-3] Build and score semantic search over 2,000 requests\n\nLab 1.3 · 35 min\n\nEmbed the 2,000 requests with two models, index them with FAISS, run 50 labelled queries and report recall at ten per model and per language, then read three misses.\n\n[D1_3_semantic_search.ipynb](https://sdaiaacademy.github.io/dev-llm-202/labs/D1_3_semantic_search.ipynb)\n\n- [ ] Model A: TF-IDF reduced to 128 dimensions (6 min)\n- [ ] Model B: the course encoder, mean-pooled (6 min)\n- [ ] Index both with FAISS and search (6 min)\n- [ ] Recall at ten per model and language (10 min)\n- [ ] Read three misses and name the cause (7 min)\n- [ ] ✱ Stretch: Swap the exact index for an approximate one and measure what recall it loses","notes":"Graded lab; AI tutor. Typical problems: forgetting to normalise before the encoder, float64 arrays rejected by FAISS, recall computed against the query itself. The variant changes which misses each participant reads. Early finishers: the stretch swaps the exact index for an approximate one and measures what recall it loses.","minutes":35,"lo":[]},{"id":"s4","n":32,"title":"Attention and positions","kind":"section","session":4,"hash":"2384a15c","md":"#### [day1#s4] Attention and positions\n\n*Session 4*\n\n- Compute one attention head by hand and check it against the model\n- Explain what position embeddings add to token embeddings\n- Follow a sentence from tokens to a predicted department","notes":"","minutes":1,"lo":["LO1"]},{"id":"debrief-search","n":33,"title":"The encoder found more, and twice as much in Arabic","kind":"content","session":4,"hash":"f9c46d3b","md":"#### [day1#debrief-search] The encoder found more, and twice as much in Arabic\n\n*Debrief · Lab 1.3*\n\n| Recall at 10 | all | en | ar |\n| --- | --- | --- | --- |\n| A: TF-IDF + SVD | 0.12 | 0.19 | 0.05 |\n| B: course encoder | 0.21 | 0.29 | 0.12 |\n\n- Both are low: the top ten fill with the same problem in other places.\n- The misses were reports in another language, or told by their effect.\n\nCourse run, variant 0: 50 queries, 2,000 requests.","notes":"Ask for causes from the lab notes. A keyword filter on the street or district code, combined with the embedding, would fix many misses: hybrid retrieval is the topic of DEV-LLM-203. Here the point is measuring honestly by language.","minutes":3,"lo":["LO2"]},{"id":"queries-keys-values","n":34,"title":"Each token asks a question of every other token","kind":"content","session":4,"hash":"f0df2418","md":"#### [day1#queries-keys-values] Each token asks a question of every other token\n\n*Attention*\n\n- Each token vector is projected three ways: a **query**, a **key** and a **value**.\n- Scores: query of one token · key of every token, divided by √d.\n- Softmax turns a row of scores into weights that sum to 1.\n- The output for a token is the weighted sum of the values.\n- Several **heads** do this in parallel on slices of the vector; the course encoder has 4 heads in each of its 2 layers.\n\n- **One head.** `softmax(Q·Kᵀ / √d) · V` With d = 32 per head in the course encoder.","notes":"Dividing by the square root of d keeps the scores from growing with the vector size, which would make the softmax pick one token almost always. In Lab 1.4 participants compute head 0 of layer 0 by hand and check it against the weights the model returns.","minutes":4,"lo":["LO1"]},{"id":"one-head-by-hand","n":35,"title":"One row of attention, worked with three tokens","kind":"content","session":4,"hash":"fa5b0b8c","md":"#### [day1#one-head-by-hand] One row of attention, worked with three tokens\n\n*Step by step*\n\n1. **Scores** q·k for three tokens: 2.0, 1.0, 0.0\n2. **Softmax** 0.67, 0.24, 0.09\n3. **Mix** 0.67·v₁ + 0.24·v₂ + 0.09·v₃\n\n> **Check.** Every row of weights sums to 1; compare your row with the model's own attention output to the second decimal.","notes":"The scores here are chosen for the example (already divided by √d). e to the 2, 1 and 0 is 7.39, 2.72 and 1; their sum is 11.11, which gives the three weights. Press once per step.","minutes":4,"lo":["LO1"]},{"id":"positions","n":36,"title":"Attention alone ignores order; positions put it back","kind":"content","session":4,"hash":"e8de6aae","md":"#### [day1#positions] Attention alone ignores order; positions put it back\n\n*Word order*\n\n- Shuffle the tokens and attention gives the same outputs, shuffled: it has no sense of order.\n- The encoder adds a learnt **position embedding** to each token embedding before the first layer.\n- The course encoder learnt 64 positions: longer requests must be cut.\n\n- **The first step.** word embedding + position embedding + segment embedding, then layer normalisation. Lab 1.4 rebuilds it and checks it equals the model's.","notes":"Ask what \"District 4 Street 12\" and \"District 12 Street 4\" would look like without positions: the same bag of tokens. Positions are why the order of a code and its number survives.","minutes":4,"lo":["LO1"]},{"id":"vector-to-department","n":37,"title":"A sentence becomes a department in four steps","kind":"content","session":4,"hash":"c1ac0831","md":"#### [day1#vector-to-department] A sentence becomes a department in four steps\n\n*From vector to decision*\n\n1. **Tokens** ids from the tokeniser\n2. **Layers** embeddings, positions, two attention layers\n3. **Pool** one 128-number vector\n4. **Head** a score per department; the largest wins\n\n> **Day 2** trains that last step properly and compares it with a baseline and a prompted model.","notes":"In Lab 1.4 the head is a logistic regression on frozen vectors, enough to trace one decision end to end. Fine-tuning, where every layer moves, comes in Session 2.4.","minutes":3,"lo":["LO1","LO3"]},{"id":"check-attention","n":38,"title":"What do positions change?","kind":"quiz","session":4,"hash":"7729f29e","md":"#### [day1#check-attention] What do positions change?\n\n*Checkpoint*\n\n**Question:** An encoder without position embeddings reads two requests with the same tokens in a different order, and mean-pools the outputs. What do you get?\n\n- A. Two different vectors, because attention follows word order\n- B. An error, because softmax needs ordered input\n- C. The same vector for both requests\n- D. The vector of whichever token comes first","notes":"Answer: C. If B comes up, show again that softmax runs over a row of scores, whatever the order.","minutes":3,"lo":["LO1"]},{"id":"lab-1-4","n":39,"title":"Trace a sentence through the small encoder","kind":"lab","session":4,"hash":"0c2fad44","md":"#### [day1#lab-1-4] Trace a sentence through the small encoder\n\nLab 1.4 · 35 min\n\nAdded lab. Follow one Arabic and one English request through the course encoder: ids, embeddings plus positions, one attention head computed by hand and checked, the pooled vector and a linear head's department.\n\n[D1_4_attention_trace.ipynb](https://sdaiaacademy.github.io/dev-llm-202/labs/D1_4_attention_trace.ipynb)\n\n- [ ] Tokens, ids and embedding rows for two requests (6 min)\n- [ ] Add positions and check the model's first step (6 min)\n- [ ] One attention head by hand, checked against the model (10 min)\n- [ ] Which tokens each token attends to (6 min)\n- [ ] From the pooled vector to a department (7 min)\n- [ ] ✱ Stretch: Shuffle the word order and see which numbers change","notes":"Not graded; AI tutor. Typical problems: forgetting the token-type (segment) embedding in the first step, using the wrong slice of the query matrix for head 0, not dividing by √d. The lab loads the encoder with eager attention so that it returns its weights. Early finishers: the stretch shuffles the word order and sees which numbers change.","minutes":35,"lo":[]},{"id":"wrap-up","n":40,"title":"Three things to keep","kind":"content","session":4,"hash":"57993b4d","md":"#### [day1#wrap-up] Three things to keep\n\n*Day 1 · wrap-up*\n\n- **Count tokens by language.** The same request costs different amounts per tokeniser and dialect; budget from measurements.\n- **Normalise once.** One versioned function for training, search and service; measure what it merges.\n- **Score search per language.** Recall at ten by language shows who the search fails; an average hides it.","notes":"Ask each participant for one number from today they would put in front of the head of request intake, and why.","minutes":2,"lo":[]},{"id":"next","n":41,"title":"Day 2: models that decide","kind":"content","session":4,"hash":"521f830c","md":"#### [day1#next] Day 2: models that decide\n\n*Next*\n\nCheckpoints and their cards, baselines first, a prompted model and a fine-tuned encoder, compared in one table. Finish Lab 1.4 if needed and read the Lab 2.4 introduction.","notes":"Guided self-study after Day 1 (60 minutes): finish Lab 1.4, write the lab notes for Labs 1.1 and 1.3, and try the stretch of Lab 1.3. Remind them that Lab 2.4 is graded.","minutes":1,"lo":[]}],"activities":[{"id":"check-tokens-q1","slide":"check-tokens","type":"single","prompt":"A citizen writes the dialect word for \"it overflowed\", which never occurs in the tokeniser's training text. What does a BPE tokeniser with a character base do with it?","options":[{"key":"A","text":"It drops the word and keeps the rest"},{"key":"B","text":"It splits the word into known smaller pieces"},{"key":"C","text":"It adds the word to its vocabulary"},{"key":"D","text":"It replaces it with the closest known word"}],"correct":[1],"explanation":"The merges only ever join known pieces, and every character is a known piece, so any word can be written as pieces; a rare word just costs more of them.","misconceptions":["Treats BPE as a word list that drops what it does not know","","Assumes the vocabulary grows while the tokeniser is in use","Confuses a tokeniser with a spelling corrector"],"lo":["LO1"]},{"id":"check-normalise-q1","slide":"check-normalise","type":"single","prompt":"A routing model is trained on folded text. Which of these steps should the shared normaliser perform before both training and service?","options":[{"key":"A","text":"Remove every digit from the request"},{"key":"B","text":"Translate Gulf dialect into Modern Standard Arabic"},{"key":"C","text":"Fold alef forms in the training data only"},{"key":"D","text":"Map Arabic-Indic digits to Western digits"}],"correct":[3],"explanation":"Mapping digits keeps the number and removes a spelling difference; it must run on training and service text alike.","misconceptions":["Drops information the router needs: districts and streets are written in digits","Changes meaning: a translation step is a model, not a normaliser","Applies only at training time, so service text would differ from training text",""],"lo":["LO1"]},{"id":"check-search-q1","slide":"check-search","type":"single","prompt":"An embedding model reaches recall at 10 of 0.40 on English queries and 0.08 on Arabic ones. What should you report first?","options":[{"key":"A","text":"That it finds few earlier reports for Arabic queries"},{"key":"B","text":"That its average recall is 0.24 across languages"},{"key":"C","text":"That 40% of its English results are correct"},{"key":"D","text":"That it would pass at a cut-off of fifty"}],"correct":[0],"explanation":"Recall per language shows who the search fails; the average hides it, and recall is not precision.","misconceptions":["","Averages away the language gap that matters to Arabic-speaking requesters","Reads recall as precision: recall counts relevant items found, not the share of results that are right","Assumes a ranking metric can be raised to the target by returning more results"],"lo":["LO2"]},{"id":"check-attention-q1","slide":"check-attention","type":"single","prompt":"An encoder without position embeddings reads two requests with the same tokens in a different order, and mean-pools the outputs. What do you get?","options":[{"key":"A","text":"Two different vectors, because attention follows word order"},{"key":"B","text":"An error, because softmax needs ordered input"},{"key":"C","text":"The same vector for both requests"},{"key":"D","text":"The vector of whichever token comes first"}],"correct":[2],"explanation":"Without positions each output depends only on the set of tokens, and averaging removes the order that is left; position embeddings are what tells the two apart.","misconceptions":["Assumes attention weights depend on where a token sits","Confuses the softmax with a step that depends on sequence length","","Treats mean pooling as if it kept the first token's vector"],"lo":["LO1"]}],"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":"day1.md","llms":"../llms.txt"},"tasks":[],"tools":[]},"bridge":{"allowedOrigins":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

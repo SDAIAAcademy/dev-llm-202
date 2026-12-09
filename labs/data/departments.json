@@ -1,0 +1,10 @@
+{
+ "ROADS": "Roads and pavements: potholes, broken asphalt, damaged pavement tiles",
+ "LIGHT": "Street lighting: lamps that are off, flickering or on in daytime",
+ "WASTE": "Waste collection: full containers, uncollected rubbish, dumped items, smells",
+ "PARKS": "Parks and green spaces: trees, irrigation, playground equipment",
+ "DRAIN": "Stormwater drainage: flooding, blocked drains, missing manhole covers",
+ "BUILD": "Building control: unlicensed construction, unsafe buildings, construction debris",
+ "FOOD": "Food and health inspection: hygiene in restaurants and shops, expired food, pests",
+ "SIGNS": "Traffic signs and signals: faulty signals, fallen signs, faded road markings"
+}

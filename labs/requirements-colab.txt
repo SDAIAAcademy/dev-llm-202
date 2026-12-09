@@ -1,0 +1,4 @@
+# Colab already has numpy, scikit-learn, torch, tokenizers and Transformers; the labs add these.
+transformers>=4.56
+seqeval>=1.2.2
+faiss-cpu>=1.10
