@@ -1,0 +1,21 @@
+{
+ "rank": 8,
+ "runs": {
+  "adapter r=8": {
+   "seconds": 22.1,
+   "grad_bytes": 102944,
+   "optimiser_bytes": 205888,
+   "trainable": 25736,
+   "macro_f1": 0.7036,
+   "shipped_bytes": 107071
+  },
+  "full fine-tuning": {
+   "seconds": 17.8,
+   "grad_bytes": 3212320,
+   "optimiser_bytes": 6424640,
+   "trainable": 803080,
+   "macro_f1": 0.6789,
+   "shipped_bytes": 3225192
+  }
+ }
+}
