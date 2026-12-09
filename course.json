@@ -712,5 +712,90 @@
     "sessions_per_day": 4,
     "session_lab": true,
     "lab_minutes": 35
-  }
+  },
+  "sources": [
+    {
+      "group": "Methods",
+      "items": [
+        {
+          "title": "Sennrich, Haddow and Birch (2016): Neural Machine Translation of Rare Words with Subword Units (byte-pair encoding)",
+          "url": "https://aclanthology.org/P16-1162/"
+        },
+        {
+          "title": "Vaswani et al. (2017): Attention Is All You Need",
+          "url": "https://arxiv.org/abs/1706.03762"
+        },
+        {
+          "title": "Devlin et al. (2019): BERT, pre-training of deep bidirectional transformers",
+          "url": "https://aclanthology.org/N19-1423/"
+        },
+        {
+          "title": "Hu et al. (2021): LoRA, low-rank adaptation of large language models",
+          "url": "https://arxiv.org/abs/2106.09685"
+        },
+        {
+          "title": "Dettmers et al. (2023): QLoRA, efficient finetuning of quantized language models",
+          "url": "https://arxiv.org/abs/2305.14314"
+        },
+        {
+          "title": "Mitchell et al. (2019): Model Cards for Model Reporting",
+          "url": "https://arxiv.org/abs/1810.03993"
+        }
+      ]
+    },
+    {
+      "group": "Libraries",
+      "items": [
+        {
+          "title": "Hugging Face Transformers documentation",
+          "url": "https://huggingface.co/docs/transformers/index"
+        },
+        {
+          "title": "Hugging Face Tokenizers documentation",
+          "url": "https://huggingface.co/docs/tokenizers/index"
+        },
+        {
+          "title": "PEFT documentation",
+          "url": "https://huggingface.co/docs/peft/index"
+        },
+        {
+          "title": "bitsandbytes documentation",
+          "url": "https://huggingface.co/docs/bitsandbytes/index"
+        },
+        {
+          "title": "FAISS documentation",
+          "url": "https://faiss.ai/"
+        },
+        {
+          "title": "scikit-learn: metrics and scoring",
+          "url": "https://scikit-learn.org/stable/modules/model_evaluation.html"
+        },
+        {
+          "title": "seqeval, entity-level evaluation for sequence labelling",
+          "url": "https://github.com/chakki-works/seqeval"
+        }
+      ]
+    },
+    {
+      "group": "National references",
+      "items": [
+        {
+          "title": "Personal Data Protection Law (SDAIA)",
+          "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/PersonalDataProtectionLaw.pdf"
+        },
+        {
+          "title": "AI Ethics Principles (SDAIA)",
+          "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf"
+        },
+        {
+          "title": "Data Classification Policy (National Data Management Office, SDAIA)",
+          "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/DataClassificationPolicy.pdf"
+        },
+        {
+          "title": "Generative AI Guidelines for Government (SDAIA)",
+          "url": "https://sdaia.gov.sa/en/SDAIA/about/Files/GenAIGuidelinesForGovernmentENCompressed.pdf"
+        }
+      ]
+    }
+  ]
 }
