@@ -136,7 +136,6 @@ Lab 2.3 masks contact numbers and file codes before any request leaves the machi
 
 ## What is not written, and what did not run
 
-- **Not written: the supervised check paper and its key** (two parts of 60 minutes, AI off: trace tokens through a merge list, compute precision, recall and F1 by hand). The practice bank is not the paper.
 - **Not written: an Arabic edition.** The course is in English; requests in the data are in English, Modern Standard Arabic and Gulf dialect.
 - **Ran end to end:** all thirteen notebooks (setup check and twelve labs), solution and participant versions, in full mode, on one Windows AMD64 laptop with 14 logical processors, Python 3.14, PyTorch 2.15 on the processor and Transformers 5.27; and a fresh clone that built, checked and ran the solutions. Not run on Colab, macOS or Linux.
 - **The prompted model is a free third-party endpoint** (`https://text.pollinations.ai/openai`) that answers without a key and, when the course was built, allowed one reply every 45 seconds per network address. The course's run answered 150 of the 410 test requests (departments taken in turn, at least 12 of each) over several hours; Labs 2.3 and 2.4 score the prompted model on those 150 and say so. By default the labs make no network call: they replay the cached answers, and a prompt the cache has not seen is answered by a keyword stand-in that is labelled `standin` and never reported as a model. Live calls are opt-in (`DLL_LLM_PROVIDER=hosted`), and a classroom shares one address. The endpoint may change or disappear; `labs/llm.py` takes any OpenAI-compatible endpoint from `.env`.
@@ -146,7 +145,7 @@ Lab 2.3 masks contact numbers and file codes before any request leaves the machi
 
 ## Trainer pack
 
-The held-out defence slices and their keys, the private seed that generates them, and the marking guide (graded-lab marking by rerunning the participant's variant, capstone descriptors, the defence protocol and its moderation) are kept outside this repository, in the trainer pack, so that they stay private. Ask the course owner for it.
+The supervised check paper and its key, the held-out defence slices and their keys, the generator that writes them, and the marking guide (graded-lab marking by rerunning the participant's variant, capstone descriptors, the defence protocol and its moderation) are kept outside this repository, in the trainer pack, so that they stay private. Ask the course owner for it.
 
 ## This course's own choices
 

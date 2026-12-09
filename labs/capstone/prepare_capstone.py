@@ -6,7 +6,7 @@
 Same generator as labs/data/, another seed and another month. More Gulf-dialect requests than in the
 training month, and new citizen files, so indirect phrasings occur too. Every row carries its
 department and entity spans, so you can score your service on it. The assessor's held-out slices
-at the defence come from yet another seed that is not published.
+at the defence are written separately and kept private.
 """
 from __future__ import annotations
 
